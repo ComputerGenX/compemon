@@ -146,6 +146,13 @@ button:disabled{opacity:.6;cursor:default}
 #app.desk.wide{max-width:none;display:grid;grid-template-columns:auto minmax(420px,520px);grid-template-rows:auto auto 1fr;grid-template-areas:"obj obj" "screen box" "screen keys";justify-content:center;align-items:start;column-gap:16px;row-gap:8px;padding:16px}
 #app.desk.wide #screenwrap{grid-area:screen}#app.desk.wide #box{grid-area:box}#app.desk.wide #keys{grid-area:keys;text-align:left}
 .tbar{height:6px;background:var(--c3);border-radius:3px;overflow:hidden;margin:4px 0}.tbar i{display:block;height:100%;width:100%;background:#6fbf5a}
+
+#dex{position:fixed;inset:0;background:rgba(29,36,56,.8);z-index:30;overflow:auto;padding:12px;display:flex;align-items:flex-start;justify-content:center}
+#dex .bk{width:100%;max-width:760px;background:#fbf6e6;color:var(--c3);border:3px solid var(--c2);border-radius:8px;overflow:hidden}
+#dex .bkhead{background:var(--c2);color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}#dex h2{font-size:19px;margin:5px 0}#dex small{font-size:10px;letter-spacing:1px}
+#dex .bkbody{padding:14px;font-size:13px}#dex button,#dex input,#dex select{font:inherit;padding:8px;border:1px solid #a7b3a4;border-radius:4px;max-width:100%}#dex button{cursor:pointer;background:#fffdf4;color:#1d2438}#dex button:focus-visible{outline:3px solid #436b55;outline-offset:1px}#dex .dex-controls{display:flex;gap:12px;flex-wrap:wrap}#dex label{display:flex;flex-direction:column;gap:5px}#dex .dex-formula{padding:8px;background:#e5eadb;font-size:11px}
+#dex table{border-collapse:collapse;width:100%;font-size:12px}#dex th,#dex td{border:1px solid #c2c9b8;text-align:left;padding:6px}#dex th{background:#d5dfcb}#dex tbody tr:nth-child(even){background:#eff1e5}#dex table button{border:0;padding:4px;background:transparent;text-decoration:underline}#dex .unknown{letter-spacing:3px;color:#65705d}.dex-scroll{overflow-x:auto}#dexDetail{border-top:2px solid var(--c2);margin-top:16px;padding-top:10px;line-height:1.5}.dex-mon{display:flex;align-items:center;gap:14px}.dex-mon img{width:96px;height:96px;image-rendering:pixelated}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.monochrome{--c0:#ededed;--c1:#b7b7b7;--c2:#707070;--c3:#252525}body.monochrome #screen,body.monochrome #box,body.monochrome #objective,body.monochrome #pad,body.monochrome #keys,body.monochrome #toast,body.monochrome .bk{filter:grayscale(1)}body.monochrome #book,body.monochrome #inv,body.monochrome #dex{background:rgba(25,25,25,.75)}
 </style>
 </head>
 <body>
@@ -910,6 +917,57 @@ SPR.cliffvest = { w: 48, h: 48, pal: "cliffvest", rows: [
   "................................................",
   "................................................"
 ] };
+PAL.accrualark = ["#fff5d5", "#cba873", "#64745b", "#253530"];
+SPR.accrualark = { w: 48, h: 48, pal: "accrualark", rows: [
+  "................................................",
+  "................................................",
+  ".....................3..........................",
+  ".....................33......3..................",
+  ".....................313.333313.................",
+  ".....................311333111133...............",
+  ".....................31111111123333.............",
+  "....................3333331122223123............",
+  "....................3000003333331123............",
+  "...................300000011111111223...........",
+  "...................300000111113312223...........",
+  "..................30001111111303322223..........",
+  "..................31111111111333322223..........",
+  "..................31111111111333322233..........",
+  "..................31111111111133222303..........",
+  "..................311111111110000023003.........",
+  "..................311111111100000001111333......",
+  "...................1111112200000001111111133....",
+  "..................3222222220000000111133333.....",
+  ".................333222222200000011113..........",
+  "...3............333322222220000111113...........",
+  "...33........33311233222222211111133............",
+  "...323......3111112233322222221111..............",
+  "...3213.....31111122233332222222223.............",
+  "....3113....31111222223223333332223.............",
+  "....311133..31112222223112222222223.............",
+  "....3111113.311222222223113333222223............",
+  "....31111113222222222223100000022223............",
+  "....31111113222222222222300000022223............",
+  "....31111223222222222222300000013223............",
+  "....32222223322222222222300000013223............",
+  ".....3222223322222222222300000011323............",
+  ".....322222233222222222230000011133.............",
+  ".....322222233222222222230000011133.............",
+  "......33322233322222222230000111133.............",
+  ".........3322333222222223000111113..............",
+  "...........3333333322223111111113...............",
+  "...........33333300333331111111133333...........",
+  "......333333000000031113111111113333333333......",
+  "......322300033330113111311111133332222223......",
+  "......322300000111113333331111332222222223......",
+  "......333331111111332222223333222222223333......",
+  ".......3333113333322222222222222222333223.......",
+  "........33333332222222222222222233322333........",
+  "...........33333333333333333333333333...........",
+  "................3333333333333333................",
+  "................................................",
+  "................................................"
+] };
 
 /* generated by art-src/world.py — edit that file, then rerun it */
 PAL.tp_world = ["#f2ecd6", "#9fc08a", "#3f7a72", "#1d2438"];
@@ -1005,6 +1063,7 @@ const SPECIES = {
   /* Hollow Tunnel only (spec §5.14) */
   salarite:    { name: "Salarite",    type: "perk",   dex: "A rock covered in salt crystals that grow a little each payday. Old miners say it's worth its salt." },
   cliffvest:   { name: "Cliffvest",   type: "shield", dex: "A stone ledge that holds everything until its full term is up, then lets it all drop at once." },
+  accrualark:  { name: "Accrualark", type: "shield", dex: "Builds its nest from shredded pay slips. Adds one twig every payday and calls the egg its retirement plan." },
   cardboo:     { name: "Cardboo",     type: "shield", dex: "Lives in the cardboard box from its last desk, with a mug and a wilted plant. Won't unpack." }
 };
 const STARTERS = ["flexmunk", "coverdillo", "ibexec"];
@@ -1495,7 +1554,7 @@ function newSeed() { const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; f
 function newState() {
   return { v: 3, seed: newSeed(), map: "home", x: 3, y: 4, dir: "down", team: [], bag: {}, pages: { 12: Array(6).fill(false), 13: Array(6).fill(false) },
            scraps: 0, scrapsByChapter: {13:0}, flags: {}, puzzles: {}, stats: {}, badge: 0, active: 0, starter: null, decks: {},
-           money: ECON.startMoney, bench: [], tower: { best: 0, runs: 0 } };
+           money: ECON.startMoney, journal: {seen:[],hired:[]}, bench: [], tower: { best: 0, runs: 0 } };
 }
 const G = newState();
 const _streams = {};
@@ -1562,11 +1621,12 @@ function warpTo(map, x, y) {
 function saveGame() {
   if (typeof B !== "undefined" && B) return false;          // never mid-battle
   if (typeof TITLE_ON !== "undefined" && TITLE_ON) return false;   // the title holds a blank game; saving would erase the real one
+  G.journal=normalizeJournal(G.journal,G);
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(G)); return true; } catch (e) { return false; }
 }
 function loadGame() {
   try { const s = localStorage.getItem(SAVE_KEY); if (!s) return false; const d = normalizeSave(JSON.parse(s)); Object.assign(G, d);
-        if (typeof reconcilePages === "function") reconcilePages(); return true; }
+        if (typeof reconcilePages === "function") reconcilePages(); applyDiscoveryLook(); return true; }
   catch (e) { return false; }
 }
 function hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } }
@@ -2078,6 +2138,7 @@ function firstAlive() { return G.team.findIndex(m => m.hp > 0); }
 /* ---------- rules (no UI) ---------- */
 function startBattle(o) {
   if (!G.team.length) throw new Error("startBattle: the player has no team");
+  rememberCreature(o.foes[0].sp);
   saveGame(); // checkpoint the encounter tile before B disables saving
   G.active = Math.max(0, firstAlive());
   const ch = o.ch || 12;
@@ -2087,7 +2148,7 @@ function startBattle(o) {
   setCustom({ key: battleKey, tick: battleTick });
   hudBuild();
   const f = B.foes[0], intro = o.intro ? [].concat(o.intro) : [];
-  const lines = B.kind === "wild" ? [`A wild ${monName(f).toUpperCase()} appeared!`]
+  const lines = B.kind === "wild" ? [...intro, `A wild ${monName(f).toUpperCase()} appeared!`]
                                   : [...intro, `${B.name} wants to battle!`, `${B.name} sent out ${monName(f).toUpperCase()}!`];
   bmsg([...lines, `Go, ${monName(activeMon()).toUpperCase()}!`], nextTurn);
   return B;
@@ -2148,7 +2209,7 @@ function nextTurn() {
 function foeFainted() {
   const foe = B.foes[B.fi];
   if (B.fi + 1 < B.foes.length) {
-    B.fi++; const nf = B.foes[B.fi]; hudUpdate();
+    B.fi++; const nf = B.foes[B.fi]; rememberCreature(nf.sp); checkpointJournal(); hudUpdate();
     const lines = [`${monName(foe).toUpperCase()} is out of energy!`, `${B.name} sent out ${monName(nf).toUpperCase()}!`];
     if (notesLocked(B)) { B.notesOpen = false; lines.push(`${B.name}'s ${monName(nf).toUpperCase()} used NOTES LOCK! Your notes are sealed for the rest of this battle.`); }
     return bmsg(lines, () => { hudBuild(); nextTurn(); });
@@ -2838,6 +2899,7 @@ function bindWorld() {
   };
   bindChapter13();
   if (typeof bindSecrets === "function") bindSecrets();
+  bindDiscovery();
 }
 /* run after the current input/step finishes, so the text box opens on a clean frame */
 function setTimeout0(fn) { if (INSTANT) fn(); else setTimeout(fn, 0); }
@@ -2867,13 +2929,14 @@ function askGate(g) {
 /* ---------------- start menu ---------------- */
 function openStartMenu() {
   const ch=currentChapter();
-  menu(["TEAM", "BAG", "BOOK", "SAVE / BACKUP", "BATTLE FRIEND", "RESTART", "CLOSE"], i => {
+  menu(["TEAM", "BAG", "BOOK", "SAVE / BACKUP", "BATTLE FRIEND", "RESTART", "COMPÉMON SPREADSHEET", "CLOSE"], i => {
     if (i === 0) return openInventory("team");
     if (i === 1) return openInventory("bag");
     if (i === 2) return openBook(null);
     if (i === 3) return openSaveManager();
     if (i === 4) return openOnlineLobby();
     if (i === 5) return newGame(openStartMenu);
+    if (i === 6) return openSpreadsheet();
   }, `<b>${escH((MAPS[G.map] || {}).name || "")}</b> · Ch ${ch} pages ${G.pages[ch].filter(Boolean).length}/6 · $${G.money || 0} · Badges ${G.badge}`);
 }
 
@@ -2907,6 +2970,7 @@ function drawMapExtras(g, map, cx, cy) {
   if (map === "gym13" && G.flags.gate13) { const [px,py]=T(4,6); drawSprite(g,"t_gate_open",px,py); }
   if (map === "gym") for (const gt of ROOMS.gym.gates) if ((G.puzzles.gym || {})[gt.id]) { const [px, py] = T(gt.x, gt.y); drawSprite(g, "t_gate_open", px, py); }
   if (typeof drawSecrets === "function") drawSecrets(g, map, cx, cy);
+  drawDiscovery(g,map,cx,cy);
   if (SPOT && SPOT.t > 0 && G.map === map) { SPOT.t--; const [px, py] = T(SPOT.npc.x, SPOT.npc.y); g.fillStyle = "#fffdf4"; g.fillRect(px + 4, py - 12, 8, 10); g.fillStyle = PAL.world[3]; g.fillRect(px + 7, py - 10, 2, 4); g.fillRect(px + 7, py - 5, 2, 2); }
 }
 function titleScreen(g) {
@@ -2927,7 +2991,7 @@ function newGame(onCancel) {
   beginNewGame();
 }
 function beginNewGame() {
-  Object.assign(G, newState()); TITLE_ON = false;
+  Object.assign(G, newState()); TITLE_ON = false; applyDiscoveryLook();
   // setItem replaces the previous save atomically at the first successful checkpoint.
   say(["Welcome to ONBOARD HOLLOW!", "Last night a storm tore the Total Rewards Handbook apart. Its pages are scattered across the region.",
        "Director Vesta needs a new hire to rebuild it. That's you.", "Head out the door and find the Onboarding Office — the big building to the north-east.",
@@ -3032,6 +3096,7 @@ function drawInventory() {
       btn(`Coffee ×${bagCount("coffee")} (+20 HP) — Use`, () => { INV.pick = "coffee"; INV.focus = 0; drawInventory(); }) +
       btn(`Lunch ×${bagCount("lunch")} (full HP) — Use`, () => { INV.pick = "lunch"; INV.focus = 0; drawInventory(); }) + `</div>`;
   }
+  if(INV.tab === "bag" && !INV.pick && G.flags.foundCamera) body += `<h4>Key items</h4><div class="ibs">` + btn(`Monochrome Camera — ${G.flags.monochrome ? "Return to color" : "Switch to black & white"}`, () => { toggleMonochrome(); INV.msg=G.flags.monochrome?"Grayscale on. Same game, different lens.":"Color restored."; drawInventory(); }) + `</div>`;
   el.innerHTML = `<div class="bk"><div class="bkhead"><span>🎒 Team & Bag</span><button class="x" aria-label="Close">✕</button></div><div class="bkbody">
     <nav class="tabs"><button class="go tab${INV.tab === "team" ? " cur" : ""}" data-tab="team">Team</button><button class="go tab${INV.tab === "bag" ? " cur" : ""}" data-tab="bag">Bag</button></nav>
     ${body}<p id="invMsg" role="status">${escH(INV.msg)}</p></div></div>`;
@@ -3306,18 +3371,20 @@ function towerDraw() {
 function towerDeadline() { return READ_CLOCK() + ECON.tower.seconds * 1000; }
 /** Start a run with its first question open. */
 function towerStart() {
+  saveGame(); // checkpoint before the timed run begins
   TOWER = { n: 0, right: 0, streak: 0, earned: 0, missed: [], q: towerDraw(), deadline: towerDeadline(), phase: "q", lock: null, hand: null, cont: null };
   return TOWER;
 }
 /** Answer the open question with card i, or i = -1 for a timeout. Returns { right, pay } or null if no question is open. */
 function towerAnswer(i) {
   if (!TOWER || TOWER.phase !== "q") return null;
-  const q = TOWER.q, right = i === q.ans; let pay = 0;
+  const timedOut = i < 0 || READ_CLOCK() >= TOWER.deadline;
+  const q = TOWER.q, right = !timedOut && i === q.ans; let pay = 0;
   record(q, right);
   if (right) { TOWER.streak++; TOWER.right++; pay = towerPay(TOWER.streak); TOWER.earned += pay; }
   else { TOWER.streak = 0; deckFor(q.ch).miss(q.base); const tag = `Ch ${q.ch} p.${q.p}`; if (!TOWER.missed.includes(tag)) TOWER.missed.push(tag); }
   TOWER.n++; TOWER.phase = "r"; TOWER.deadline = null;
-  return { right, pay };
+  return { right, pay, timedOut };
 }
 /** Open the next question and start its timer. */
 function towerNext() { if (!TOWER) return; TOWER.q = towerDraw(); TOWER.deadline = towerDeadline(); TOWER.phase = "q"; TOWER.lock = null; }
@@ -3363,7 +3430,7 @@ function towerResolve(i) {
   if (res) {
     res.hidden = false; res.className = "res " + (r.right ? "ok" : "no");
     res.innerHTML = (r.right ? `✔ Right! +$${r.pay}${t.streak > 1 ? ` (streak ${t.streak})` : ""}<div class="why">${escH(q.e)}</div>`
-      : `${i < 0 ? "⏱ Time's up!" : "✘ Not quite."} The answer was “${escH(q.opts[q.ans])}”.<div class="why read">${escH(q.e)}</div>`) + `<div class="tap" id="tapline"></div>`;
+      : `${r.timedOut ? "⏱ Time's up!" : "✘ Not quite."} The answer was “${escH(q.opts[q.ans])}”.<div class="why read">${escH(q.e)}</div>`) + `<div class="tap" id="tapline"></div>`;
     readCountdown($("tapline"), t.lock); if (res.scrollIntoView) res.scrollIntoView({ block: "nearest" });
   }
   t.cont = gated(t.lock, () => {
@@ -3530,6 +3597,141 @@ function defineSecrets() {
     text: ["HIKER: The old tree near the first trainer hums at night. I swear it's hollow.", "HIKER: And look closely at the trees around town. Things glint behind them."] });
 }
 defineSecrets();
+
+/* Optional discoveries and the Compémon Spreadsheet. No required story gates depend on these. */
+const DISCOVERY = {
+  nest: {map:'path',x:11,y:5,species:'accrualark',level:5,ch:12},
+  camera: {map:'tunnel',x:12,y:1},
+  desk: {map:'home',x:5,y:1}
+};
+const FIELD_NOTES = {
+  flexmunk:'Starter offer at the Onboarding Office; later at the Talent HQ poach board.',
+  coverdillo:'Starter offer, Coverage Causeway grass, or the Talent HQ poach board.',
+  ibexec:'Starter offer or the Talent HQ poach board. Its Niche chapter is still ahead.',
+  deduckt:'Probation Path grass.', advershell:'Probation Path and Coverage Causeway grass.',
+  buzzroll:'Probation Path grass. A recruiter at Talent HQ is looking for one.',
+  vestpup:'Probation Path or Coverage Causeway; also a Talent HQ swap.',
+  smorgasbear:'Swap a Buzzroll at Talent HQ in Cafeteria Falls.',
+  seveyerance:'Upper floors of Severance Spire in Harbor of Plans.',
+  pinkslip:'Upper floors of Severance Spire in Harbor of Plans.',
+  cardboo:'Upper floors of Severance Spire in Harbor of Plans.',
+  salarite:'Hollow Tunnel, behind the humming tree on Probation Path.',
+  cliffvest:'Hollow Tunnel, behind the humming tree on Probation Path.',
+  accrualark:'A twig-lined nest on the east edge of northern Probation Path. Listen closely.'
+};
+/** Sanitize optional journal fields and recover current ownership from older saves. */
+function normalizeJournal(raw,state) {
+  const ids=a=>Array.isArray(a)?a.filter(sp=>typeof sp==='string'&&Object.hasOwn(SPECIES,sp)):[];
+  const hired=[...new Set([...ids(raw?.hired),...(state.team||[]).map(m=>m.sp),...(state.bench||[]).map(m=>m.sp),...(STARTERS.includes(state.starter)?[state.starter]:[])])];
+  return {seen:[...new Set([...ids(raw?.seen),...hired])],hired};
+}
+/** Log an actual sighting. A hire remains in the history after a swap or bench move. */
+function rememberCreature(sp,hired=false) {
+  if(!Object.hasOwn(SPECIES,sp))return;
+  G.journal=normalizeJournal(G.journal,G);
+  if(!G.journal.seen.includes(sp))G.journal.seen.push(sp);
+  if(hired&&!G.journal.hired.includes(sp))G.journal.hired.push(sp);
+}
+/** Persist sightings during a battle without saving temporary HP, pay, or battle progress. */
+function checkpointJournal() {
+  try{const text=localStorage.getItem(SAVE_KEY);if(!text)return;const saved=JSON.parse(text);saved.journal=normalizeJournal(G.journal,G);localStorage.setItem(SAVE_KEY,JSON.stringify(saved));}catch(_){}
+}
+/** Apply the camera's saved look to independent visual surfaces, keeping fixed controls fixed. */
+function applyDiscoveryLook() {document.body.classList.toggle('monochrome',!!(G.flags.foundCamera&&G.flags.monochrome));}
+/** The camera is a reusable key item: change appearance only, never battle rules. */
+function toggleMonochrome() {
+  if(!G.flags.foundCamera)return false;
+  G.flags.monochrome=!G.flags.monochrome;applyDiscoveryLook();saveGame();return G.flags.monochrome;
+}
+function findCamera() {
+  if(G.flags.foundCamera)return say(['The empty camera case reads: “No subscription. No batteries. No color.”','Use the Monochrome Camera in your BAG to switch the look any time.']);
+  G.flags.foundCamera=true;saveGame();
+  say(['Behind the rock: a MONOCHROME CAMERA! Its last photo is a spreadsheet printed in black and white.','Key item added to BAG. Switch between color and grayscale whenever you want. Your team and battle rules stay the same.']);
+}
+/** Unique, repeatable wild encounter: running, losing, or knocking it out never removes the hiring chance. */
+function startNestBattle() {
+  if(!G.team.length)return say(['A bird guards its nest. Come back with your first teammate.']);
+  const n=DISCOVERY.nest;
+  startBattle({kind:'wild',ch:n.ch,foes:[mkMon(n.species,n.level)],intro:['A twig-lined nest shakes. A bird lands on a tiny nest egg!'],onEnd:res=>{
+    if(!res.won)return;
+    G.flags.nestWon=true;saveGame();
+    const page=scrapPageNew;scrapPageNew=false;
+    say([res.hired?'ACCRUALARK signed the contract with a feather. A small chirp: “Diversify your nest egg!”':'ACCRUALARK settles back into its nest. You can return with a contract to try hiring it.'],()=>{if(page)showPage(5);});
+  }});
+}
+function offerNest() {
+  if(!G.team.length)return say(['A bird guards a nest made of shredded pay slips. Vesta can help you find a teammate first.']);
+  say(['Chirp… CHIRP! A bird is counting the twigs in its nest.','A tiny sign says: “ACCRUALS, NOT CRUMBS.”'],()=>menu(['Listen to the bird','Leave it in peace'],i=>{if(i===0)startNestBattle();},'A rare wild creature lives here. HIRE works with a contract, just like in the grass.'));
+}
+/** Add discoveries after the existing tunnel and world interactions are bound. */
+function bindDiscovery() {
+  const base=HOOKS.interact;
+  HOOKS.interact=(map,x,y)=>{
+    const at=p=>p.map===map&&p.x===x&&p.y===y;
+    if(at(DISCOVERY.nest)){offerNest();return true;}
+    if(at(DISCOVERY.camera)){findCamera();return true;}
+    if(at(DISCOVERY.desk)){say(['Your desktop has one file: COMPÉMON_SPREADSHEET_FINAL_FINAL.','It tracks creatures you meet and hire. You can also open it from START.'],()=>openSpreadsheet());return true;}
+    return base?.(map,x,y)||false;
+  };
+}
+/** Small local pixel details give observant players a visible clue. */
+function drawDiscovery(g,map,cx,cy) {
+  const n=DISCOVERY.nest;
+  if(map===n.map){const x=n.x*TILE-cx,y=n.y*TILE-cy;
+    g.fillStyle='#402e2b';g.fillRect(x+3,y+6,11,5);g.fillStyle='#c6a171';g.fillRect(x+2,y+7,12,2);g.fillRect(x+4,y+10,8,2);
+    g.fillStyle='#f6f1d9';g.fillRect(x+6,y+4,3,4);g.fillRect(x+10,y+5,2,3);
+    if(frameNo%180<24){g.fillStyle=PAL.world[3];g.fillRect(x-1,y+2,2,1);g.fillRect(x-3,y+4,2,1);}
+  }
+  const c=DISCOVERY.camera;if(map===c.map&&!G.flags.foundCamera&&frameNo%180<45){const x=c.x*TILE-cx,y=c.y*TILE-cy;g.fillStyle='#fffdf4';g.fillRect(x+7,y+3,1,5);g.fillRect(x+5,y+5,5,1);}
+}
+
+let DEX=null;
+/** Open an original spreadsheet-style creature field guide. */
+function openSpreadsheet() {
+  if(B||ONLINE||TOWER||DEX)return;
+  G.journal=normalizeJournal(G.journal,G);
+  DEX={prev:UI.mode==='custom'?UI.custom:null,focus:document.activeElement};
+  setCustom({key:k=>{
+    if(k==='b'||k==='start')return closeSpreadsheet();
+    const rows=[...document.querySelectorAll('#dexRows button')];if(!rows.length)return;
+    const i=rows.indexOf(document.activeElement);
+    if(k==='a')return (document.activeElement?.closest('#dex button')||rows[Math.max(0,i)]).click();
+    if(k==='down'||k==='right')rows[(i+1)%rows.length].focus();
+    if(k==='up'||k==='left')rows[(i-1+rows.length)%rows.length].focus();
+  }});
+  const el=document.createElement('div');el.id='dex';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','dexTitle');
+  el.innerHTML=`<div class="bk"><header class="bkhead"><div><small>FIELD RESEARCH / PERSONNEL</small><h2 id="dexTitle">Compémon Spreadsheet</h2></div><button id="dexClose" aria-label="Close spreadsheet">✕</button></header><div class="bkbody"><p id="dexCounts"></p><div class="dex-controls"><label>Find a creature <input id="dexSearch" type="search" placeholder="Search known names or types"></label><label>Show <select id="dexFilter"><option value="all">All rows</option><option value="seen">Seen</option><option value="hired">Hired</option><option value="missing">Not yet hired</option></select></label></div><p class="dex-formula">fx = curiosity + fieldwork · select a known creature for notes</p><div class="dex-scroll"><table><caption class="sr-only">Your creature sightings and hiring history</caption><thead><tr><th>#</th><th>Creature</th><th>Type</th><th>Status</th></tr></thead><tbody id="dexRows"></tbody></table></div><section id="dexDetail" aria-live="polite"><p>Unknown rows fill in as you meet creatures. “Hired” includes past teammates, even after a trade.</p></section><p class="src">Progress stays with your save file. ${Object.keys(SPECIES).length} rows. Zero quarterly meetings.</p></div></div>`;
+  document.body.appendChild(el);$('dexClose').onclick=closeSpreadsheet;
+  // Keep native form controls and keyboard focus inside this modal, away from world shortcuts.
+  el.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeSpreadsheet();return;}
+    if(e.key==='Tab'){
+      e.preventDefault();e.stopPropagation();
+      const controls=[...el.querySelectorAll('button,input,select')],i=controls.indexOf(document.activeElement);
+      controls[(i+(e.shiftKey?-1:1)+controls.length)%controls.length].focus();return;
+    }
+    if(/INPUT|SELECT/.test(e.target.tagName)||((e.key==='Enter'||e.key===' ')&&e.target.tagName==='BUTTON'))e.stopPropagation();
+  });
+  $('dexSearch').oninput=drawSpreadsheetRows;$('dexFilter').onchange=drawSpreadsheetRows;
+  drawSpreadsheetRows();$('dexClose').focus();
+}
+/** Close the field guide and restore the previous control mode. */
+function closeSpreadsheet() {
+  if(!DEX)return;const prev=DEX;DEX=null;$('dex')?.remove();setCustom(prev.prev);if(prev.focus?.isConnected)prev.focus.focus();
+}
+function drawSpreadsheetRows() {
+  const j=G.journal,query=$('dexSearch').value.trim().toLowerCase(),filter=$('dexFilter').value;
+  $('dexCounts').textContent=`${j.seen.length}/${Object.keys(SPECIES).length} seen · ${j.hired.length}/${Object.keys(SPECIES).length} hired`;
+  const rows=Object.entries(SPECIES).map(([sp,s],i)=>({sp,s,i,seen:j.seen.includes(sp),hired:j.hired.includes(sp)})).filter(r=>
+    (filter!=='seen'||r.seen)&&(filter!=='hired'||r.hired)&&(filter!=='missing'||!r.hired)&&(!query||(r.seen&&(r.s.name+' '+TYPES[r.s.type].name).toLowerCase().includes(query))));
+  $('dexRows').innerHTML=rows.map(r=>`<tr><td>${String(r.i+1).padStart(3,'0')}</td><td>${r.seen?`<button data-sp="${r.sp}">${escH(r.s.name)}</button>`:'<span class="unknown">???</span>'}</td><td>${r.seen?escH(TYPES[r.s.type].name):'—'}</td><td>${r.hired?'Hired ✓':r.seen?'Seen':'Unknown'}</td></tr>`).join('')||'<tr><td colspan="4">No matching sightings yet.</td></tr>';
+  document.querySelectorAll('#dexRows button').forEach(b=>b.onclick=()=>showCreatureNotes(b.dataset.sp));
+}
+function showCreatureNotes(sp) {
+  if(!G.journal.seen.includes(sp))return;const s=SPECIES[sp],held=[...G.team,...(G.bench||[])].filter(m=>m.sp===sp).length;
+  $('dexDetail').innerHTML=`<div class="dex-mon">${monImg(sp)}<div><h3>${escH(s.name)}</h3><p>${typeTag(s.type)} · Ch ${TYPES[s.type].ch}</p><p>${G.journal.hired.includes(sp)?'Hired before':'Not hired yet'} · ${held} on team / bench now</p></div></div><p>${escH(s.dex)}</p><p><b>Where to look:</b> ${escH(FIELD_NOTES[sp]||'Keep exploring.')}</p>`;
+  $('dexDetail').scrollIntoView?.({block:'nearest'});
+}
 
 /* ============ gym prep: key-idea cards, the coach's study sheet, and the key-idea drill — spec §4.3 ============
    A key-idea card shows one of the leader's real short-answer questions and asks which idea belongs in a strong answer.
@@ -3709,12 +3911,20 @@ function normalizeSave(raw) {
         new Set(d.order).size !== d.order.length || d.order.some(id => !pool.some(q => q.id === id)) ||
         d.back.some(b => !b || !pool.some(q => q.id === b.id) || !Number.isInteger(b.due))) delete state.decks[ch];
   }
+  state.journal=normalizeJournal(raw.journal,state);
   return state;
 }
 /** Export the current story state as a portable file payload. */
 function exportSaveText() {
   if (B || (typeof ONLINE !== "undefined" && ONLINE)) throw new Error("Return to the map before exporting your save.");
-  return JSON.stringify({game:"compemon-total-rewards",format:1,savedAt:new Date().toISOString(),state:normalizeSave(G)},null,2);
+  if (typeof TOWER !== "undefined" && TOWER) throw new Error("Finish or quit the Tower run before exporting your save.");
+  let state = G;
+  if (TITLE_ON) {
+    const saved=localStorage.getItem(SAVE_KEY);
+    if (!saved) throw new Error("Start an adventure before downloading a save.");
+    state=JSON.parse(saved);
+  }
+  return JSON.stringify({game:"compemon-total-rewards",format:1,savedAt:new Date().toISOString(),state:normalizeSave(state)},null,2);
 }
 /** Validate first, persist next, then replace the running game. Failure leaves it unchanged. */
 function importSaveText(text) {
@@ -3724,7 +3934,7 @@ function importSaveText(text) {
   if (file.game !== "compemon-total-rewards" || file.format !== 1) throw new Error("Choose a Compémon save file.");
   const state = normalizeSave(file.state);
   localStorage.setItem(SAVE_KEY,JSON.stringify(state)); // may throw; do not replace G until this succeeds
-  Object.assign(G,state); reconcilePages();
+  Object.assign(G,state); reconcilePages(); applyDiscoveryLook();
   for (const k in _streams) delete _streams[k];
   pending = walk = null; input.held = null; input.keys.length = input.moves.length = 0; TITLE_ON = false;
   bindWorld(); setCustom(null); boxHTML(""); return true;
@@ -3899,6 +4109,7 @@ function toggleFullscreen() {
 function quickSave() {
   if (typeof TITLE_ON !== "undefined" && TITLE_ON) { toast("Nothing to save yet. Choose Continue or New game first."); return false; }
   if ((typeof B !== "undefined" && B) || (typeof ONLINE !== "undefined" && ONLINE)) { toast("Can't save during a battle — the game saved when it began."); return false; }
+  if (typeof TOWER !== "undefined" && TOWER) { toast("Finish or quit the Tower run to save its pay."); return false; }
   const ok = saveGame(); toast(ok ? "Saved." : "Could not save. Check browser storage."); return ok;
 }
 /** A short message in the corner. */
@@ -5737,6 +5948,84 @@ test("sahelp", "M4: a hit made with NOTES open is not counted as mastered in the
     battleAction("notes"); const f = B.foes[B.fi], hp = f.hp; submitSA(sa.model);
     const s = G.stats[k]; return f.hp < hp && s.asked === before.asked + 1 && s.right === before.right || JSON.stringify({ before, after: s });
   } finally { econReset(); }
+});
+
+/* Audit regressions and optional exploration features, 2026-12-01. */
+test('discovery','title backup exports the saved adventure rather than the blank title state',()=>{
+  econReset({team:[mkMon('coverdillo',9)],money:714});saveGame();
+  const before=localStorage.getItem(SAVE_KEY);Object.assign(G,newState());TITLE_ON=true;
+  try {const file=JSON.parse(exportSaveText());return file.state.team[0]?.sp==='coverdillo'&&file.state.money===714&&localStorage.getItem(SAVE_KEY)===before||'backup contains title state';}
+  finally{TITLE_ON=false;}
+});
+test('discovery','Tower rejects an answer after its deadline even before the next frame',()=>{
+  econReset({team:[mkMon('flexmunk',5)]});useFakeClock();FAKE_NOW=0;
+  try{towerStart();const q=TOWER.q;FAKE_NOW=TOWER.deadline+1;const r=towerAnswer(q.ans);return !r.right&&r.pay===0&&TOWER.right===0||'late answer was paid';}
+  finally{TOWER=null;realClock();setCustom(null);boxHTML('');}
+});
+test('discovery','late Tower answer UI says time expired and explains the correct answer',()=>{
+  econReset({team:[mkMon('flexmunk',5)]});useFakeClock();FAKE_NOW=0;
+  try{openTower();const q=TOWER.q;FAKE_NOW=TOWER.deadline+1;towerResolve(q.ans);return /Time.s up/.test($('res').textContent)&&$('res').textContent.includes(q.e)||'expired click has misleading feedback';}
+  finally{TOWER=null;realClock();setCustom(null);boxHTML('');}
+
+});
+test('discovery','Tower quick-save refuses to claim unpaid run earnings are saved',()=>{
+  econReset({team:[mkMon('flexmunk',5)]});saveGame();useFakeClock();FAKE_NOW=0;
+  try{openTower();towerAnswer(TOWER.q.ans);const before=localStorage.getItem(SAVE_KEY);return quickSave()===false&&localStorage.getItem(SAVE_KEY)===before||'partial Tower run was called saved';}
+  finally{TOWER=null;realClock();setCustom(null);boxHTML('');}
+});
+test('discovery','spreadsheet keeps seen and ever-hired history through trades, saves, and old saves',()=>{
+  econReset({team:[mkMon('deduckt',5)],bench:[mkMon('salarite',7)]});saveGame();
+  rememberCreature('pinkslip');doSwap('swapB','team',0);saveGame();
+  const state=normalizeSave(JSON.parse(localStorage.getItem(SAVE_KEY)));
+  if(!state.journal.hired.includes('deduckt')||!state.journal.hired.includes('vestpup')||!state.journal.hired.includes('salarite')||!state.journal.seen.includes('pinkslip'))return 'history lost';
+  const legacy={...newState(),team:[mkMon('flexmunk',5)]};delete legacy.journal;
+  return normalizeSave(legacy).journal.hired.includes('flexmunk')||'legacy ownership missing';
+});
+test('discovery','battle records only creatures actually sent out and keeps the encounter checkpoint',()=>{
+  econReset({team:[mkMon('flexmunk',12)]});const money=G.money;
+  econBattle({kind:'trainer',name:'TEST',foes:[mkMon('deduckt',5),mkMon('buzzroll',5)]});
+  if(!G.journal.seen.includes('deduckt')||G.journal.seen.includes('buzzroll'))return 'unrevealed foe was logged';
+  G.team[0].hp=1;G.money=0;B.foes[0].hp=0;foeFainted();
+  const state=JSON.parse(localStorage.getItem(SAVE_KEY));B=null;setCustom(null);hudClear();boxHTML('');
+  return state.journal.seen.includes('buzzroll')&&state.team[0].hp===maxHpAt(12)&&state.money===money||'new sighting changed battle checkpoint';
+});
+test('discovery','nest remains replayable after running or winning and can hire its exclusive bird',()=>{
+  econReset({team:[mkMon('flexmunk',8)],bag:{contract:3},map:'path',x:10,y:5});bindWorld();G.dir='right';interact();
+  while(UI.mode==='text')advanceText();UI.oi=0;pickMenu();while(B?.phase==='msg')B.advance();
+  if(B?.foes[0].sp!=='accrualark')return 'tree did not start the unique battle';
+  endBattle({won:false,ran:true});if(G.flags.nestWon)return 'running used up the nest';
+  startNestBattle();while(B?.phase==='msg')B.advance();startHire(B);const result=answerHire(B,B.q.ans,0);endBattle({won:true,hired:result.signed});
+  while(UI.mode==='text')advanceText();
+  return G.team.some(m=>m.sp==='accrualark')&&G.journal.hired.includes('accrualark')&&G.flags.nestWon||'bird hire did not survive the encounter';
+});
+test('discovery','tunnel camera is granted before dialogue, toggles grayscale, and survives backup',()=>{
+  econReset({team:[mkMon('flexmunk',8)],map:'tunnel',x:11,y:1});bindWorld();G.dir='right';interact();
+  const saved=JSON.parse(localStorage.getItem(SAVE_KEY));if(!saved.flags.foundCamera)return 'camera not saved before reward dialogue';
+  while(UI.mode==='text')advanceText();toggleMonochrome();
+  const file=exportSaveText();Object.assign(G,newState());applyDiscoveryLook();importSaveText(file);
+  const on=G.flags.monochrome&&getComputedStyle($('screen')).filter.includes('grayscale');
+  toggleMonochrome();return on&&!G.flags.monochrome&&getComputedStyle($('screen')).filter==='none'||'camera cannot toggle or reload';
+});
+test('discovery','spreadsheet hides unknown creatures, filters known rows, and restores input',()=>{
+  econReset({team:[mkMon('flexmunk',5)]});rememberCreature('deduckt');openSpreadsheet();
+  const root=$('dex');if(!root||root.textContent.includes('Accrualark'))return 'unknown identity leaked';
+  $('dexSearch').value='Deduckt';$('dexSearch').dispatchEvent(new Event('input'));
+  const rows=root.querySelectorAll('tbody tr');const ok=rows.length===1&&rows[0].textContent.includes('Seen');
+  handleKey('b');return ok&&!$('dex')&&UI.mode==='walk'||'filter or closing failed';
+});
+
+test('discovery','discoveries can be reached from existing walkable routes',()=>{
+  econReset({team:[mkMon('flexmunk',8)],badge:1});
+  return econReach('hollow',9,8,'path',10,5)&&econReach('tunnel',4,8,'tunnel',11,1)&&econReach('home',3,4,'home',5,2)||'a discovery is unreachable';
+});
+test('discovery','restart clears the camera look and journal without leaking a previous adventure',()=>{
+  econReset({team:[mkMon('accrualark',8)],flags:{foundCamera:true,monochrome:true}});saveGame();applyDiscoveryLook();beginNewGame();
+  return !document.body.classList.contains('monochrome')&&!G.flags.foundCamera&&!G.journal.seen.length||'old discoveries leaked into restart';
+});
+test('discovery','journal import removes duplicates and unknown creature ids',()=>{
+  const state={...newState(),team:[mkMon('flexmunk',5)],journal:{seen:['fake','deduckt','deduckt'],hired:['fake','salarite','salarite']}};
+  const j=normalizeSave(state).journal;
+  return j.seen.join(',')==='deduckt,salarite,flexmunk'&&j.hired.join(',')==='salarite,flexmunk'||'invalid journal contents';
 });
 
 /* ============ boot ============ */
