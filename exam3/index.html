@@ -75,6 +75,9 @@ textarea#saText{width:100%;font:inherit;font-size:15px;border:2px solid var(--c3
 .sascore{font-size:20px;font-weight:bold;margin-bottom:6px}
 ul.rub{list-style:none;margin:0;padding:0;font-size:13px}ul.rub li{padding:2px 0}ul.rub li span{opacity:.6;float:right}
 ul.rub li.n{opacity:.7}
+ul.notes{list-style:none;margin:6px 0 0;padding:6px 8px;font-size:13px;background:#fffdf6;border:2px dashed var(--c2);border-radius:6px}
+ul.notes::before{content:attr(data-cap);display:block;font-size:11px;opacity:.75;margin-bottom:2px}ul.notes li{padding:1px 0}ul.notes li.n{opacity:.7}ul.notes li.y{font-weight:bold}
+.bbar button.on{background:var(--c2)}
 details{margin-top:6px;font-size:13px}
 /* HUD plates over the canvas */
 #hud{position:absolute;inset:0;pointer-events:none;font-size:11px;line-height:1.2}
@@ -113,6 +116,11 @@ img.mon{image-rendering:pixelated;background:var(--c0);border:2px solid var(--c3
 #inv .tabs{display:flex;gap:6px;margin-bottom:6px}#inv .tab{margin:0}#inv .tab.cur{background:var(--c2)}
 #inv .ibs{display:flex;flex-direction:column;gap:6px}
 #inv .ib{font:inherit;text-align:left;background:#fff;border:2px solid var(--c3);border-radius:6px;padding:8px 10px;cursor:pointer;color:var(--c3)}
+#sheet{position:fixed;inset:0;background:rgba(29,36,56,.72);display:flex;justify-content:center;align-items:flex-start;padding:12px;z-index:20;overflow:auto}
+#sheet .bk{background:#fbf6e6;color:var(--c3);border:4px double var(--c3);border-radius:8px;max-width:540px;width:100%;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+#sheet .bkhead{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:2px solid var(--c3);font-weight:bold}
+#sheet .x{font:inherit;font-size:16px;background:var(--c3);color:var(--c0);border:0;border-radius:5px;padding:4px 10px;cursor:pointer}
+#sheet .bkbody{padding:10px 14px 16px;font-size:14px;line-height:1.45}#sheet .sq{border-top:1px solid #c9c0a4;padding-top:6px;margin-top:6px}#sheet ul{margin:2px 0 4px;padding-left:20px;font-size:13px}
 #inv .ib.on{background:var(--c1)}#inv #invMsg{min-height:1.4em;font-weight:bold}#inv .src{font-size:12px;opacity:.7}
 
 .online-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;align-items:center}
@@ -1304,9 +1312,9 @@ const CH12 = { ch: 12, qs: [], sa: [], pages: [] };
      { p: 2, l: "Choice from a menu", re: [/\b(menu|choose|choices?|select|pick)\b/] }]);
   S("sa12-adverse", 5, "What is adverse selection, and why does it raise the cost of a flexible benefit plan?",
     "Adverse selection happens when the employees who expect to use a benefit heavily are the ones who choose the generous coverage, while low users pick leaner options. The generous plan then covers mostly high-cost users, so claims per person rise and the plan costs more than if everyone were in it.",
-    [{ p: 4, l: "Expected heavy users choose it", re: [/\b(expect\w*|plan|likely|know)[^.\n;]{0,40}\b(use|need|claims?)\b/, /\b(high|heavy|sick|frequent)[^.\n;]{0,30}\b(users?|use|needs?)\b/] },
+    [{ p: 4, l: "Expected heavy users choose it", re: [/\b(expect\w*|plan(?:ning)? to|likely|know)[^.\n;]{0,40}\b(use|need|claims?)\b/, /\b(high|heavy|sick|frequent)[^.\n;]{0,30}\b(users?|use|needs?)\b/] },
      { p: 2, l: "They pick generous coverage", re: [/\b(generous|rich|more|better) coverage\b/, /\b(choose|pick|select)[^.\n;]{0,30}\b(coverage|plan|option)\b/] },
-     { p: 2, l: "Cost per person rises", re: [/\b(costs?|premiums?|claims?)[^.\n;]{0,40}\b(rise|go up|increase|higher|more)\b/, /\b(rise|increase|higher|more)[^.\n;]{0,30}\b(costs?|premiums?|claims?)\b/] },
+     { p: 2, l: "Cost per person rises", re: [/\b(costs?|premiums?|claims?)[^.\n;]{0,40}\b(rises?|go(es)? up|increases?|higher|more)\b/, /\b(rise|increase|higher|more)[^.\n;]{0,30}\b(costs?|premiums?|claims?)\b/] },
      { p: 2, l: "Low users choose leaner plans", re: [/\b(low|healthy|light)[^.\n;]{0,40}\b(users?|use|opt|pick|choose|lean\w*|less|cheaper)\b/, /\bskewed (risk )?pool\b/] }]);
   S("sa12-factors", 4, "List two employer factors and two employee factors that shape how a benefit package is designed.",
     "Employer factors: fit with the compensation strategy and budget, staying competitive to attract and retain people, and providing adequate coverage while meeting legal requirements. Employee factors: benefits that fit personal and family needs, fairness across employee groups, and having choice plus a clear understanding of what the benefits are worth.",
@@ -1627,7 +1635,7 @@ function setCustom(c) { UI.mode = c ? "custom" : "walk"; UI.custom = c; }
 /* ---------- input: keyboard + touch pad ---------- */
 const input = { held: null, keys: [], stack: [], moves: [] };
 const KEYMAP = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right",
-                 z: "a", Z: "a", Enter: "a", " ": "a", x: "b", X: "b", Escape: "b", Backspace: "b", Shift: "start", m: "start" };
+                 z: "a", Z: "a", Enter: "a", " ": "a", x: "b", X: "b", Escape: "b", Backspace: "b", Shift: "start", m: "start", n: "notes", N: "notes" };
 function press(k) { input.keys.push(k); }
 function bindInput() {
   if (bindInput.bound) return; bindInput.bound = true;
@@ -1788,14 +1796,130 @@ function rubricContext(text, scope) {
   }).join(". ");
 }
 /* Exclude denied claims; preserve common negative phrases with a positive course meaning. */
+/* Phone shorthand a student may type, expanded before grading (spec §4.1). Whole words only. */
+const SA_SHORTHAND = [
+  [/\bemps\b/g, "employees"], [/\bemp\b/g, "employee"], [/\bees\b/g, "employees"], [/\bee\b/g, "employee"],
+  [/\bers\b/g, "employers"], [/\ber\b/g, "employer"], [/\bcomp\b/g, "compensation"],
+  [/\bwc\b/g, "workers' compensation"], [/\bss\b/g, "social security"], [/\bui\b/g, "unemployment insurance"],
+  [/&/g, " and "], [/\s\+\s/g, " and "], [/\bw\/o\b/g, "without"], [/\bw\//g, "with "], [/\b(b\/c|bc|cuz|bcuz)\b/g, "because"],
+  [/\bpto\b/g, "paid time off"], [/\b(govt|gov)\b/g, "government"], [/\bins\b/g, "insurance"], [/\bppl\b/g, "people"],
+  [/\byrs\b/g, "years"], [/\bhrs\b/g, "hours"], [/\bwks\b/g, "weeks"], [/\bmos\b/g, "months"], [/\bmo\b/g, "month"],
+  [/\bapprox\.?(?=\s|$)/g, "about"], [/~\s*/g, "about "], [/\bu\b/g, "you"], [/\br\b/g, "are"], [/\bthru\b/g, "through"],
+  [/\b(doesnt|dont|cant|isnt|arent|didnt|wont|wouldnt)\b/g, w => w.slice(0, -1) + "'" + w.slice(-1)]
+];
+/* Common English words that are never "corrected" even when they are not course words. */
+const SA_COMMON = new Set(("then than were where there their they them this that with from have will when what which while also more most less some many much " +
+  "each only just into over under very been being does done make made take takes gets give gives keep keeps help helps work works need needs plan plans " +
+  "pick picks care cost costs both same like such other these those about after before because could would should people worker workers family money " +
+  "time year years week weeks month months hours high higher lower pays paid unpaid risk account stock trust share profit rate rates rise rises lose " +
+  "loses less least even ever every once part parts full half whole kind sure know knows want wants said says find found goes went come came seem " +
+  "real true false good better best bad worse worst able cash bonus extra free cheap price prices fees fair fairly here away back down long short " +
+  "present medicine weak weakness late later instance regular power quit decrease prefer preferred lower raise raises plenty " +
+  "progress county donation leasing mediocre monkey sell shoot sounding sturdy fired recessive fastness unlaid hiring layoff layoffs").split(" "));
+let _saVocab = null, _saKnown = null;
+const SA_STATS = { distanceCalls: 0 };   // lets a test prove repeated words are not re-checked (live NOTES ticks)
+const saWords = (s, into) => { for (const w of String(s).toLowerCase().match(/[a-z]{4,}/g) || []) into.add(w); };
+/* Words inside a rubric pattern: escapes such as \\b are removed first; a stem written as "productiv\\w*" is returned
+   separately (known, never a correction target). */
+function saPatternWords(source) {
+  const full = [], stems = [];
+  for (const m of source.replace(/\\[bBsSdDnt]/g, " ").matchAll(/([a-z]{4,})(\\w)?/g)) (m[2] ? stems : full).push(m[1]);
+  return { full, stems };
+}
+/** Correction targets: every word (4+ letters) in the readable short-answer text — questions, model answers, labels,
+    card texts, book pages — and the full words inside rubric patterns. */
+function saVocab() {
+  if (_saVocab) return _saVocab;
+  const v = new Set();
+  for (const ch of Object.values(CHAPTERS)) {
+    for (const sa of ch.sa) { saWords(sa.q, v); saWords(sa.model, v); for (const rb of sa.rub) { saWords(rb.l, v); if (rb.card) saWords(rb.card, v);
+      for (const r of rb.re || rb.count || []) for (const w of saPatternWords(r.source).full) v.add(w); } }
+    for (const pg of ch.pages) saWords(String(pg.html).replace(/<[^>]+>/g, " "), v);
+  }
+  return (_saVocab = v);
+}
+/** Known words, never "corrected": the targets plus pattern stems and side labels. */
+function saKnown() {
+  if (_saKnown) return _saKnown;
+  const k = new Set(saVocab());
+  for (const ch of Object.values(CHAPTERS)) for (const sa of ch.sa) for (const rb of sa.rub) {
+    for (const r of rb.re || rb.count || []) for (const w of saPatternWords(r.source).stems) k.add(w);
+    if (rb.scope) { saWords(rb.scope.own, k); saWords(rb.scope.labels, k); }
+  }
+  return (_saKnown = k);
+}
+/* Optimal string alignment distance (a swap of two neighbours counts as one edit); stops early above `max`. */
+function saDistance(a, b, max) {
+  SA_STATS.distanceCalls++;
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    let rowMin = Infinity;
+    for (let j = 1; j <= b.length; j++) {
+      const c = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      rowMin = Math.min(rowMin, d[i][j]);
+    }
+    if (rowMin > max) return max + 1;
+  }
+  return d[a.length][b.length];
+}
+const _fixCache = new Map();
+/** Repair a near-miss spelling of a course word. Known, short, common, and ambiguous (tied) words never change, and a
+    repair keeps the first letter and never strips a prefix ("unhealthy" stays, "decrease" never becomes "increase").
+    4 letters: only a dropped letter of a 5-letter course word; 5–7 letters: 1 edit; 8+ letters: 2 edits. Cached per word. */
+function fixSpelling(word, vocab = saVocab()) {
+  if (_fixCache.has(word)) return _fixCache.get(word);
+  const n = word.length; let out = word;
+  if (n >= 4 && !vocab.has(word) && !saKnown().has(word) && !SA_COMMON.has(word) && !/\d/.test(word)) {
+    const max = n >= 8 ? 2 : 1; let best = null, bestD = max + 1, tie = false;
+    for (const v of vocab) {
+      if (v[0] !== word[0] || word.endsWith(v) || (n === 4 && v.length !== 5)) continue;
+      const d = saDistance(word, v, max); if (d > max) continue;
+      if (d < bestD) { best = v; bestD = d; tie = false; } else if (d === bestD && v !== best) tie = true;
+    }
+    if (best && !tie) out = best;
+  }
+  _fixCache.set(word, out); return out;
+}
+/** Lowercase, expand phone shorthand, then repair near-miss spellings of course words. */
+function normalizeAnswer(text) {
+  let t = String(text || "").toLowerCase().replace(/[’]/g, "'");
+  for (const [re, rep] of SA_SHORTHAND) t = t.replace(re, rep);
+  const v = saVocab();
+  return t.replace(/[a-z]+(?:'[a-z]+)?/g, w => w.includes("'") ? w : fixSpelling(w, v)).replace(/\s{2,}/g, " ");
+}
+/* Exclude denied claims; keep phrases whose negative wording has a positive course meaning.
+   A denial drops everything from the previous clause break (comma, colon, or a joining word such as because / so / when /
+   if / which) to the end of its sentence segment, so "not because X, Y, or Z" drops X, Y, and Z. A clause that starts with
+   "and"/"or" (the end of a list, "A, B, and C did not…") reaches back to the segment start. Sentences split at "but", so
+   "not X, but Y" keeps Y, and an answer like "Social Security is for retirement, not just disability" keeps retirement. */
+const SA_NEGATION = /\b(no|not|never|cannot|can't|isn't|aren't|don't|doesn't|didn't|won't|wouldn't|wrong to say|(?:is|are|was|'s) (?:false|untrue|incorrect)|a myth)\b/g;
+const SA_CLAUSE_BREAK = /[,;:]|\b(so|because|while|whereas|which|when|if|unless)\b/g;
+function dropDeniedClauses(s) {
+  const breaks = [...s.matchAll(SA_CLAUSE_BREAK)].map(m => [m.index, m.index + m[0].length]), spans = [];
+  for (const m of s.matchAll(SA_NEGATION)) {
+    const before = breaks.filter(b => b[1] <= m.index).pop(); let a = before ? before[1] : 0;
+    if (/^\s*(and|or)\b/.test(s.slice(a, m.index))) a = 0;
+    spans.push([a, s.length]);
+  }
+  spans.sort((x, y) => x[0] - y[0]);
+  const merged = []; for (const sp of spans) { const last = merged[merged.length - 1]; if (last && sp[0] <= last[1]) last[1] = Math.max(last[1], sp[1]); else merged.push([...sp]); }
+  let out = s; for (const [a, b] of merged.reverse()) out = out.slice(0, a) + " " + out.slice(b);
+  return out;
+}
 function affirmativeClaims(text) {
   return text.replace(/[’]/g, "'").replace(/\bdo not understand\b/g, "misunderstand")
-    .replace(/\bnot enough coverage\b/g, "inadequate coverage")
-    .replace(/\bnot (for )?(hours|time) worked\b/g, "other than pay for time worked")
-    .split(/[.\n;]|\bbut\b/).filter(s => !/\b(no|not|never|cannot|can't|isn't|aren't|don't|doesn't|didn't|won't|wouldn't)\b/.test(s)).join(". ");
+    .replace(/\b(not (pick|choose|get|have|select) )?(not )?enough coverage\b/g, m => /not/.test(m) ? "inadequate coverage" : m)
+    .replace(/\bnot (pay |wages? |salary )?(for )?(hours|time) worked\b/g, "other than pay for time worked")
+    .replace(/\b(does not|doesn't|is not|isn't|not) (have to be |need to be |required to be |necessarily )?paid\b(?! by)/g, "unpaid")
+    .replace(/\bnot as high\b/g, "lower")
+    .split(/[.\n;]|\bbut\b/).map(dropDeniedClauses).join(". ");
 }
 function gradeSA(sa, text) {
-  const raw = String(text || "").toLowerCase(), t = affirmativeClaims(raw), words = raw.split(/\s+/).filter(Boolean).length; let got = 0, tot = 0;
+  const raw = String(text || "").toLowerCase(), t = affirmativeClaims(normalizeAnswer(raw)), words = raw.split(/\s+/).filter(Boolean).length; let got = 0, tot = 0;
   const items = sa.rub.map(rb => { let g = 0; const context = rubricContext(t, rb.scope);
     if (rb.count) g = Math.min(rb.p, rb.count.filter(k => k.test(context)).length * rb.each); else if (rb.re.some(k => k.test(context))) g = rb.p;
     got += g; tot += rb.p; return { l: rb.l, ok: Math.round(g * 10) / 10, p: rb.p }; });
@@ -1980,12 +2104,13 @@ function answerMove(b, i) {
 function answerSA(b, text) {
   const sa = b.sa || (b.sa = b.saDeck[b.saI++ % b.saDeck.length]), g = gradeSA(sa, text);
   const score10 = Math.round(g.score * 10), hit = score10 >= 6, me = activeMon(), foe = b.foes[b.fi];
-  record({ ch: b.ch, p: sa.p }, hit);
+  record({ ch: b.ch, p: sa.p }, hit && !b.notesUsed);   // a hit made with NOTES open does not count as mastered
   let dmg = 0, taken = 0, lvl = false;
-  if (hit) { dmg = attackDmg(me, b.ch, score10 / 10); foe.hp = Math.max(0, foe.hp - dmg); lvl = gainXP(me); }
+  const notes = !!b.notesUsed; b.notesUsed = false; b.notesOpen = false;   // NOTES resets for the next question
+  if (hit) { dmg = attackDmg(me, b.ch, score10 / 10 * (notes ? 0.5 : 1)); foe.hp = Math.max(0, foe.hp - dmg); lvl = gainXP(me); }
   else { b.noMiss = false; taken = foeDmg(foe); me.hp = Math.max(0, me.hp - taken); }
   b.sa = null;
-  return { score10, hit, dmg, taken, items: g.items, words: g.words, model: sa.model, lvl, match: typeMatches(me, b.ch) };
+  return { score10, hit, dmg, taken, items: g.items, words: g.words, model: sa.model, lvl, match: typeMatches(me, b.ch), notes };
 }
 function useBook(b) {
   if (!b || b.kind === "leader") return false;
@@ -2024,7 +2149,9 @@ function foeFainted() {
   const foe = B.foes[B.fi];
   if (B.fi + 1 < B.foes.length) {
     B.fi++; const nf = B.foes[B.fi]; hudUpdate();
-    return bmsg([`${monName(foe).toUpperCase()} is out of energy!`, `${B.name} sent out ${monName(nf).toUpperCase()}!`], () => { hudBuild(); nextTurn(); });
+    const lines = [`${monName(foe).toUpperCase()} is out of energy!`, `${B.name} sent out ${monName(nf).toUpperCase()}!`];
+    if (notesLocked(B)) { B.notesOpen = false; lines.push(`${B.name}'s ${monName(nf).toUpperCase()} used NOTES LOCK! Your notes are sealed for the rest of this battle.`); }
+    return bmsg(lines, () => { hudBuild(); nextTurn(); });
   }
   bmsg([`${monName(foe).toUpperCase()} is out of energy!`], victory);
 }
@@ -2122,12 +2249,13 @@ function showSA() {
   boxHTML(`<div class="bq"><span class="qch">Ch ${b.ch} · Leader · p.${sa.p}</span>${escH(sa.q)}</div>
     <textarea id="saText" rows="5" placeholder="Type your answer. Full sentences score best (12+ words)."></textarea>
     <div class="sarow"><span id="wc">0 words</span><button id="saGo" class="go">Answer ▶</button></div>
-    <div class="bbar"><button data-act="team">TEAM</button><button data-act="bag">BAG</button></div>
+    <ul class="notes" id="notesList" hidden></ul>
+    <div class="bbar"><button data-act="team">TEAM</button><button data-act="bag">BAG</button>${notesButton(b)}</div>
     <div class="note">The book is closed in this fight. 6/10 or better hits; higher scores hit harder.</div>`);
   const ta = $("saText"), wc = $("wc");
   ta.value = b.saDraft || "";
-  ta.oninput = () => { b.saDraft = ta.value; const n = ta.value.trim().split(/\s+/).filter(Boolean).length; wc.textContent = n + (n === 1 ? " word" : " words"); };
-  ta.oninput();
+  ta.oninput = () => { b.saDraft = ta.value; const n = ta.value.trim().split(/\s+/).filter(Boolean).length; wc.textContent = n + (n === 1 ? " word" : " words"); if (b.notesOpen) drawNotes(ta.value); };
+  ta.oninput(); drawNotes(ta.value);
   document.querySelectorAll("#box .bbar button").forEach(btn => btn.onclick = () => battleAction(btn.dataset.act));
   $("saGo").onclick = () => submitSA(ta.value);
 }
@@ -2139,7 +2267,7 @@ function submitSA(text) {
   boxHTML(`<div class="sascore"><span id="sc">0</span>/10 ${r.hit ? "— hit!" : "— not enough to land a hit."}</div>
     <ul class="rub">${r.items.map(it => `<li class="${it.ok >= it.p ? "y" : it.ok > 0 ? "h" : "n"}">${it.ok >= it.p ? "✔" : it.ok > 0 ? "◐" : "✘"} ${escH(it.l)} <span>${it.ok}/${it.p}</span></li>`).join("")}</ul>
     ${r.words < 12 ? `<div class="note">Under 12 words: capped at 3.5/10.</div>` : ""}
-    <div class="res ${r.hit ? "ok" : "no"}">${r.hit ? `${escH(monName(me))} hits for <b>${r.dmg}</b>${r.match ? ' <span class="mult">×1.5</span>' : ""}.` : `${escH(monName(foe))} hits back for <b>${r.taken}</b>.`}${r.lvl ? ` <b>${escH(monName(me))} grew to Lv ${me.lvl}!</b>` : ""}</div>
+    <div class="res ${r.hit ? "ok" : "no"}">${r.hit ? `${escH(monName(me))} hits for <b>${r.dmg}</b>${r.match ? ' <span class="mult">×1.5</span>' : ""}.${r.notes ? " <i>(NOTES: half power)</i>" : ""}` : `${escH(monName(foe))} hits back for <b>${r.taken}</b>.`}${r.lvl ? ` <b>${escH(monName(me))} grew to Lv ${me.lvl}!</b>` : ""}</div>
     <details${r.hit ? "" : " open"}><summary>Model answer</summary><p>${escH(r.model)}</p></details><div class="tap" id="tapline"></div>`);
   countUp($("sc"), 0, r.score10, 500); readCountdown($("tapline"), b.lock, "Tap here or press A ▶");
   b.phase = "result"; b.cont = gated(b.lock, () => { b.cont = null; b.lock = null; nextTurn(); });
@@ -2148,6 +2276,7 @@ function submitSA(text) {
 function battleAction(act) {
   if (!B || !["question", "sa"].includes(B.phase)) return;
   if (B.phase === "sa") B.saDraft = $("saText").value;
+  if (act === "notes") return toggleNotes();
   if (act === "run") return tryRun(B);
   if (act === "hire") {
     const why = canHire(B); if (why) return bmsg([HIRE_REASON[why]], showQuestion);
@@ -2173,6 +2302,7 @@ function battleAction(act) {
 }
 function battleKey(k) {
   if (!B) return;
+  if (k === "notes") { if (B.phase === "sa") toggleNotes(); return; }
   if (B.phase === "msg") { if ((k === "a" || k === "b") && B.advance) B.advance(); return; }
   if (B.phase === "result") { if ((k === "a" || k === "b") && B.cont) B.cont(); return; }
   if (B.phase === "menu") {
@@ -2243,6 +2373,35 @@ function drawBattle(g) {
   if (fx.wipe > 0) { const k = fx.wipe / 26; g.fillStyle = W[3]; for (let y = 0; y < VIEW_H; y += 8) g.fillRect(0, y, VIEW_W, Math.ceil(8 * k)); }
 }
 PAL.flash = ["#ffffff", "#ffffff", "#f2ecd6", "#f2ecd6"];
+
+/* ============ NOTES: the key-idea checklist in gym leader fights — spec §4.2 ============
+   NOTES lists the ideas the leader's grader listens for (the rubric labels) and ticks each one live as the answer is typed.
+   Opening NOTES for a question makes that answer hit at half power. A leader's ace seals the notes with Notes Lock. */
+
+/** True when NOTES cannot be used in battle `b`: the leader's ace (last creature) is out and has used Notes Lock. */
+function notesLocked(b) { return !!b && b.kind === "leader" && b.fi === b.foes.length - 1; }
+/** The NOTES button for the leader bar. */
+function notesButton(b) {
+  return `<button data-act="notes" id="notesBtn" class="${b.notesOpen ? "on" : ""}">${notesLocked(b) ? "🔒 NOTES" : b.notesOpen ? "NOTES ▲" : "NOTES"}</button>`;
+}
+/** Open or close NOTES for the current question. Returns false if NOTES cannot be used now. */
+function toggleNotes() {
+  const b = B; if (!b || b.kind !== "leader" || b.phase !== "sa" || notesLocked(b)) return false;
+  b.notesOpen = !b.notesOpen; if (b.notesOpen) b.notesUsed = true;
+  drawNotes($("saText") ? $("saText").value : ""); return true;
+}
+/** Redraw the button and checklist: ✔ idea covered, ◐ partly covered, ✘ not yet. */
+function drawNotes(text) {
+  const b = B, list = $("notesList"), btn = $("notesBtn"); if (!b || !list) return;
+  if (btn) { btn.textContent = notesLocked(b) ? "🔒 NOTES" : b.notesOpen ? "NOTES ▲" : "NOTES"; btn.classList.toggle("on", !!b.notesOpen); }
+  list.hidden = !b.notesOpen || notesLocked(b);
+  if (list.hidden) return;
+  list.dataset.cap = "Key ideas the leader listens for · this answer hits at half power";
+  list.innerHTML = gradeSA(b.sa, text).items.map(it => {
+    const st = it.ok >= it.p ? "y" : it.ok > 0 ? "h" : "n";
+    return `<li class="${st}">${st === "y" ? "✔" : st === "h" ? "◐" : "✘"} ${escH(it.l)}</li>`;
+  }).join("");
+}
 
 /* ============ puzzles: push blocks (storeroom), pair switches (records shed), quiz gates (gym) ============
    Storeroom rows: "#" wall, "." walkway, "L" crate lane, "P" pad (a lane cell), "R" reset tile, "D" door.
@@ -2699,7 +2858,7 @@ function openDrawer(x) {
 }
 function askGate(g) {
   const cook = MAPS.gym.npcs.find(n => n.id === g.trainer);
-  askCards(g.q, "MENU BOARD QUESTION — answer to open the gate", right => {
+  askCards(keyIdeaCard(12, rng("gate")), "MENU BOARD — which key idea belongs in the leader's answer?", right => {
     if (right) { G.puzzles.gym = G.puzzles.gym || {}; G.puzzles.gym[g.id] = true; G.flags[cook.trainer.flag] = true; saveGame(); say(["The gate slides open. The line cook steps aside."]); }
     else { cook.gate = g.id; startTrainer(cook); }
   });
@@ -3014,7 +3173,7 @@ function bindChapter13() {
   HOOKS.spotted=npc=>{if(npc.script===startTrainer13)return startTrainer13(npc);base.spotted(npc);};
   HOOKS.interact=(id,x,y)=>{
     if(["leave13","pension13"].includes(id)&&y===1&&[2,4,6,8].includes(x)){openCase13(id,[2,4,6,8].indexOf(x));return true;}
-    if(id==="gym13"&&x===4&&y===6&&!G.flags.gate13){askCards(prepQ(CH13.qs[16],rng("gate13")),"PLAN REVIEW GATE",right=>{if(right){G.flags.gate13=true;saveGame();say(["The gate opens."]);}else say(["Review the distinction between DB and DC, then try again."]);});return true;}
+    if(id==="gym13"&&x===4&&y===6&&!G.flags.gate13){askCards(keyIdeaCard(13,rng("gate13")),"PLAN REVIEW GATE — which key idea belongs in the leader's answer?",right=>{if(right){G.flags.gate13=true;saveGame();say(["The gate opens."]);}else say(["Review that key idea in the coach's study sheet, then try again."]);});return true;}
     return base.interact(id,x,y);
   };
 }
@@ -3371,6 +3530,107 @@ function defineSecrets() {
     text: ["HIKER: The old tree near the first trainer hums at night. I swear it's hollow.", "HIKER: And look closely at the trees around town. Things glint behind them."] });
 }
 defineSecrets();
+
+/* ============ gym prep: key-idea cards, the coach's study sheet, and the key-idea drill — spec §4.3 ============
+   A key-idea card shows one of the leader's real short-answer questions and asks which idea belongs in a strong answer.
+   The right card is one of that question's key ideas (rubric labels, or clearer card text below); the three wrong cards are
+   key ideas of other questions in the same chapter that score nothing on this question's rubric — never a right idea in disguise. */
+const LEADER_NAMES = { 12: "Leader Marigold", 13: "Leader Bastion" };
+const COACHES = { 12: { name: "COACH JUNIPER", map: "gym", x: 7, y: 12, dir: "left", spr: "aide" },
+                  13: { name: "COACH WREN", map: "gym13", x: 2, y: 10, dir: "right", spr: "villager1" } };
+/* Clearer card text for vague or abbreviated rubric labels ("sa id:item index" → text, or null to keep off cards). */
+const CARD_TEXT = {
+  "sa12-growth:4": null,
+  "sa12-costmgmt:0": "Compare vendors and negotiate fees",
+  "sa13-eligibility:1": "Twelve months of employment",
+  "sa13-retirement:0": "Defined benefit: a benefit set by a formula",
+  "sa13-retirement:1": "Defined benefit: the employer bears investment risk",
+  "sa13-retirement:2": "Defined contribution: an individual account",
+  "sa13-retirement:3": "Defined contribution: the employee bears investment risk",
+  "sa13-insurance:1": "Life insurance: a death benefit for beneficiaries",
+  "sa13-support:0": "Dependent-care support helps with family care",
+  "sa13-package:0": "Balance the budget with employee needs",
+  "sa13-package:1": "Employee access to doctors and providers",
+  "sa13-package:2": "Financial exposure from deductibles and copays",
+  "sa13-package:3": "Whether workers understand the coverage",
+  "sa13-package:4": "Networks and negotiated prices to manage cost"
+};
+for (const ch of [CH12, CH13]) for (const sa of ch.sa) sa.rub.forEach((rb, k) => { const key = sa.id + ":" + k; if (key in CARD_TEXT) rb.card = CARD_TEXT[key]; });
+
+/** The text a rubric item shows on a card and in the study sheet, or null if it stays off cards. */
+function cardText(rb) { return rb.card === null ? null : rb.card || rb.l; }
+/* Ideas from other questions that are still right ideas here in meaning, though no pattern matches them (hand-reviewed). */
+const CARD_CONFLICTS = {
+  "sa12-factors": ["Parity: competitors offer them too", "Choice from a menu", "What coverage and choice", "Advantages (fit, understanding, cost control)"],
+  "sa12-admin": ["Employer pays all or part"],
+  "sa13-dc": ["Defined contribution: an individual account", "Defined contribution: the employee bears investment risk"],
+  "sa12-costmgmt": ["Advantages (fit, understanding, cost control)"]
+};
+const _distractors = {};
+/** Key ideas of other questions in the same chapter that score nothing on this question — graded with side labels
+    (scopes) ignored, so a scoped idea cannot hide — minus the hand-reviewed conflicts (cached). */
+function validDistractors(sa) {
+  if (_distractors[sa.id]) return _distractors[sa.id];
+  const ch = Object.values(CHAPTERS).find(c => c.sa.includes(sa)), own = new Set(sa.rub.map(cardText)), conflicts = new Set(CARD_CONFLICTS[sa.id] || []);
+  const unscoped = { ...sa, rub: sa.rub.map(({ scope, ...rest }) => rest) };
+  const pool = [...new Set(ch.sa.filter(o => o !== sa).flatMap(o => o.rub.map(cardText)).filter(t => t && !own.has(t) && !conflicts.has(t)))];
+  return (_distractors[sa.id] = pool.filter(t => !gradeSA(unscoped, t).items.some(it => it.ok > 0)));
+}
+/** A prepared key-idea card for chapter `ch`, drawn with random source `r`. Carries `sa` (the question's id). */
+function keyIdeaCard(ch, r) {
+  const sas = CHAPTERS[ch].sa;
+  for (let tries = 0; tries < 60; tries++) {
+    const sa = sas[Math.floor(r() * sas.length)], ideas = sa.rub.map(cardText).filter(Boolean), wrong = validDistractors(sa);
+    if (!ideas.length || wrong.length < 3) continue;
+    const right = ideas[Math.floor(r() * ideas.length)];
+    const card = { id: "card-" + sa.id, sa: sa.id, ch, kind: "mc", p: sa.p, d: 2,
+      q: `${LEADER_NAMES[ch]} may ask: “${sa.q}” Which idea belongs in a strong answer?`,
+      a: [right, ...shuffle(wrong, r).slice(0, 3)],
+      e: `Key ideas for this answer: ${ideas.join(" · ")}. Study: Ch ${ch} p.${sa.p}.` };
+    return prepQ(card, r);
+  }
+  throw new Error("No valid key-idea card for chapter " + ch);
+}
+
+/* ---------- the coach ---------- */
+/** A gym coach's greeting, then the prep menu. */
+function talkCoach(ch) {
+  const c = COACHES[ch];
+  say([`${c.name}: ${LEADER_NAMES[ch]} asks short answers with the book closed. Learn the key ideas here first.`,
+       `${c.name}: NOTES help in the fight, but the leader's ace uses Notes Lock. Know those last answers cold.`], () => coachMenu(ch));
+}
+function coachMenu(ch) {
+  menu(["Study sheet", "Key-idea drill", "Leave"], i => {
+    if (i === 0) return openStudySheet(ch, () => coachMenu(ch));
+    if (i === 1) return openDrill(ch, 0);
+  }, `${COACHES[ch].name}: What do you want to work on?`);
+}
+/** Endless key-idea cards; the 3-second read lock applies on misses. Next card or Stop after each. */
+function openDrill(ch, streak) {
+  askCards(keyIdeaCard(ch, rng("drill")), `KEY-IDEA DRILL · Chapter ${ch} · streak ${streak}`, right => {
+    const s = right ? streak + 1 : 0;
+    menu(["Next card", "Stop"], i => i === 0 ? openDrill(ch, s) : coachMenu(ch), right ? `Right! Streak ${s}.` : "Streak reset. Read that idea again before the fight.");
+  });
+}
+
+/* ---------- the study sheet ---------- */
+function closeSheetEl() { const el = $("sheet"); if (el) el.remove(); }
+/** Every leader question for chapter `ch`, its book page, and its key ideas. B (or ✕) closes; onClose runs. */
+function openStudySheet(ch, onClose) {
+  closeSheetEl();
+  const el = document.createElement("div"); el.id = "sheet";
+  const close = () => { closeSheetEl(); setCustom(null); if (onClose) onClose(); };
+  el.innerHTML = `<div class="bk"><div class="bkhead"><span>📋 Study sheet · ${LEADER_NAMES[ch]} · Chapter ${ch}</span><button class="x" aria-label="Close">✕</button></div><div class="bkbody">
+    <p>The leader asks these as short answers, book closed. Write 12+ words and cover the key ideas. NOTES work in the fight until the ace uses Notes Lock.</p>
+    ${CHAPTERS[ch].sa.map(sa => `<div class="sq"><p><b>${escH(sa.q)}</b> <button class="go pg" data-p="${sa.p}">Study: Ch ${ch} p.${sa.p}</button></p>
+      <ul>${sa.rub.map(cardText).filter(Boolean).map(t => `<li>${escH(t)}</li>`).join("")}</ul></div>`).join("")}</div></div>`;
+  document.body.appendChild(el);
+  el.querySelector(".x").onclick = close;
+  el.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { closeSheetEl(); setCustom(null); openBook(() => openStudySheet(ch, onClose), { ch, page: +b.dataset.p }); });
+  setCustom({ key: k => { if (k === "b" || k === "a" || k === "start") close(); } });
+}
+
+for (const [ch, c] of Object.entries(COACHES)) MAPS[c.map].npcs.push({ id: "coach" + ch, x: c.x, y: c.y, spr: c.spr, dir: c.dir, script: () => talkCoach(+ch) });
 
 /* Portable, validated saves. No battle-room credentials belong in a story save. */
 function normalizeSave(raw) {
@@ -5099,6 +5359,384 @@ test("economy", "M1: Tab while walking opens the bag after the step; Tab in a le
 });
 Object.assign(DEMOS, {
   objective13() { bindWorld(); G.team = [mkMon("flexmunk", 9)]; G.starter = "flexmunk"; G.badge = 1; G.map = "harbor"; G.x = 10; G.y = 12; G.bag = { coffee: 0, contract: 0, lunch: 0 }; G.team[0].hp = 2; updateObjective(); say(["A message in the text box, to check it clears the touch pad."]); }
+});
+
+/* Short-answer help: fairer grading, NOTES, Notes Lock, gym coach, key-idea cards.
+   Spec: docs/superpowers/specs/2026-12-01-short-answer-help-design.md */
+
+/* ---- Task 1: fairer grading (spec §4.1) ----
+   Four realistic student answers per leader question: phone (shorthand), typo (misspellings), not (a right answer that
+   also contains a "not" clause), half (half-right; must miss). Written from the model answers in a student voice. */
+const SA_FIX = {
+  "sa12-define": {
+    phone: "benefits = part of total comp other than pay for time worked, er pays all or part. ex: life ins, pto, pension. competitors all offer them so u keep parity, leaving them out is a disadvantage",
+    typo: "Benifits are part of totla compensaton other than pay for time workd. The emplyer pays all or part, like vacaton or pensons. Most competiters ofer them so you stay at parity, and leaving them out is a disadvantge.",
+    not: "Benefits are part of total compensation, not pay for hours worked, and the employer pays for them. Examples are pensions and vacation. They are not a real advantage because competitors offer them too, but leaving them out is a disadvantage.",
+    half: "Benefits are extra things like health insurance and vacation that the employer pays for on top of a paycheck." },
+  "sa12-growth": {
+    phone: "4 reasons: wage controls & unions (wwii wage freeze so ers gave pensions instead of raises), er initiatives like safety & productivity, tax advantages + group buying, and govt programs like social security",
+    typo: "The four reasons are wage contols and unoins during the war, emploer initiatives for safty and productivty, tax advantges and group purchasng, and goverment programs such as social securty.",
+    not: "Wage controls and unions mattered because employers could not give raises during the war so they offered pensions. Employers also added benefits for safety. Tax breaks made benefits cheaper, and government programs like Medicare expanded them.",
+    half: "Benefits grew because of unions and because the government made laws about them." },
+  "sa12-cost": {
+    phone: "benefits r about 30% of total comp, ~42% on top of wages. small places (1-99 emps) lower ~26%, large (500+) higher ~35%",
+    typo: "Benifits cost abuot 30 percent of totl compensaton, or 42 percent of wages and salries. Smal establishments pay less, around 26 percent, and larg ones pay more, around 35 percent.",
+    not: "Benefits are about 30% of total compensation, which is about 42% of wages. Small firms are not as high at about 26%, while large firms are higher at about 35%.",
+    half: "Benefits cost employers about 30% of total compensation, which is a big part of labor costs." },
+  "sa12-flex": {
+    phone: "pros: emps pick what fits their needs & understand benefits better, er has a set contribution to control costs. cons: more admin work, ppl may pick inadequate coverage, adverse selection",
+    typo: "Advantges: employes chose benfits that fit thier needs and get more involed. Disadvantges: more adminstration and complexty, and people may pick inadequte coverage.",
+    not: "Pros: employees choose what fits their needs and understand them better. Cons: they might not pick enough coverage, which is inadequate coverage, and admin costs go up.",
+    half: "Flexible plans let employees choose benefits from a menu, which gives them more options." },
+  "sa12-adverse": {
+    phone: "adverse selection = ppl who expect to use a lot of care pick the generous plan, healthy ppl pick cheaper plans, so costs per person go up",
+    typo: "Adverse selction happens when employes who expct heavy use pick the genrous coverage, while helthy workers choose cheeper plans, so claims per person increse.",
+    not: "People who know they will need a lot of care choose generous coverage. Healthy people do not choose it and pick leaner plans, so premiums rise.",
+    half: "Adverse selection is when employees choose a plan that is not good for them." },
+  "sa12-factors": {
+    phone: "for the er: budget & staying competitive to keep ppl. for emps: family needs & fairness across groups",
+    typo: "Employer factors are the budjet and staying competative to retian people. Employee factors are family neds and fairnes between groups.",
+    not: "The employer cares about the budget and legal compliance. Employees care about family needs and fairness, not just the cost.",
+    half: "The employer has to think about its budget and what the company can afford each year." },
+  "sa12-costmgmt": {
+    phone: "the firm can negotiate fees w/ vendors, review claims, raise deductibles/copays, & add wellness programs",
+    typo: "The firm can negotate better fees with vendrs, audit clams for mistakes, and start welness programs to keep people healthier.",
+    not: "Employers can shop around for vendors, review claims so they do not overpay, and use deductibles and copays.",
+    half: "Employers can save money by cutting benefits that employees do not use very much." },
+  "sa12-admin": {
+    phone: "decide who's eligible, what coverage/choices they get, & who pays (er, emp or both). communicating it matters bc ppl undervalue what they dont understand",
+    typo: "The three decisions are who is eligable, what coverge and choices they get, and who pays for it. Comunication matters so employees understand the valu of their benefits.",
+    not: "Employers decide who is eligible, what coverage people get, and who pays. If employees do not understand their benefits they will not value them, so communication matters.",
+    half: "The employer decides who gets benefits and how much they cost each month." },
+  "sa13-required": {
+    phone: "wc covers work-related injuries, ss is retirement/disability/survivors, medicare = health coverage, unemployment ins = temporary income for laid off workers",
+    typo: "Workers compensaton pays for workplace injurys. Social Securty covers retirment and disablity. Medicar gives health coverage. Unemployment insurance gives temprary income.",
+    not: "Workers' comp covers injuries on the job. Social Security is for retirement, not just disability. Medicare is health coverage, and unemployment is temporary income if you do not have a job.",
+    half: "These are all government programs that help workers when something goes wrong in life." },
+  "sa13-fmla": {
+    phone: "fmla gives up to 12 wks unpaid, job protected leave for qualifying family or medical reasons & health coverage continues. no it doesnt require paid leave",
+    typo: "FMLA provides twelve work weeks of unpiad leave that is job protcted, for qualifing family or medicl reasons, and helth coverage continues.",
+    not: "FMLA gives up to 12 weeks of job-protected leave for qualifying family or medical reasons. It does not have to be paid, and health coverage continues.",
+    half: "FMLA lets workers take time off for family reasons and they get paid during it." },
+  "sa13-eligibility": {
+    phone: "covered er, at least 12 mos of employment, 1250 hrs in the previous 12 months, & 50+ emps within 75 miles",
+    typo: "The employe must work for a coverd employer, be employd for twelve months, work 1,250 hours in the precedng twelve months, and the site needs fifty employes within 75 miles.",
+    not: "You need a covered employer and twelve months of employment. You need 1,250 hours in the last twelve months, not total. The worksite needs 50 employees within 75 miles.",
+    half: "The employee must have worked there for a while and work full time." },
+  "sa13-retirement": {
+    phone: "db = benefit from a formula, er carries the investment risk. dc = contributions into an individual account, emp carries the risk",
+    typo: "Defined benefit plans use a formla and the employer takes the investmnt risk. Defined contribuion plans have an indivdual account and the employe takes the risk.",
+    not: "In a defined benefit plan the employer bears the investment risk and pays from a formula, not from an account. In a defined contribution plan there is an individual account and the employee bears the risk.",
+    half: "Defined benefit plans are pensions and defined contribution plans are like 401(k)s." },
+  "sa13-dc": {
+    phone: "401k = emps defer pay into retirement savings w/ er match. esop = trust holding er stock (concentration risk). profit sharing puts $ in retirement for later distribution",
+    typo: "A 401(k) lets workers defer pay into retirment savings. An ESOP is a trust that holds employer stok. Profit sharing puts money away for a later distrubution.",
+    not: "In a 401(k) employees save part of their pay for retirement, not as cash now. An ESOP holds employer stock in a trust. Profit sharing is deferred, not paid as a current bonus.",
+    half: "A 401(k) is a retirement plan and an ESOP gives employees some stock in the company." },
+  "sa13-insurance": {
+    phone: "medical ins pays for care, life ins pays beneficiaries after a death, short-term disability replaces income for a while, long-term disability protects income longer",
+    typo: "Medical insurence pays for care. Life insurence pays benificiaries after a death. Short-term disabilty replaces incom for a short time. Long-term disabilty replaces income for longer.",
+    not: "Medical insurance covers care. Life insurance pays beneficiaries if you die, not you. Short-term disability gives income when you can't work for a while, and long-term disability gives income for a longer time.",
+    half: "Medical insurance is for when you get sick and life insurance is for your family." },
+  "sa13-support": {
+    phone: "pto lets workers take time away, dependent care helps w/ family care, and financial wellness helps w/ money & retirement",
+    typo: "Paid time off gives workers time away. Dependant care helps with family responsibilites. Finacial wellness helps people manage there finances.",
+    not: "PTO gives workers time off when they need it. Dependent care support helps with family care so parents do not miss work. Financial wellness helps people budget and plan for retirement.",
+    half: "Companies can offer free snacks, a gym, and casual Fridays to keep workers happy." },
+  "sa13-package": {
+    phone: "balance the er budget w/ emp needs, check access to providers, financial exposure from deductibles/copays, and whether ppl understand it",
+    typo: "The employer should balence its budjet with employee needs, look at acess to doctors, the financial exposure from deductables, and if workers understnd the plan.",
+    not: "It should not look only at cost. It should balance the budget with employee needs, check access to providers and the deductibles workers pay, and make sure workers understand it.",
+    half: "The employer should pick the cheapest plan it can find to save money." }
+};
+/* The recon probe's roughening: drop the third letter of some long words, then apply phone shorthand. Seeded per question. */
+function roughen(text, seedText) {
+  let s = 7; for (const c of seedText) s = (s * 31 + c.charCodeAt(0)) % 2147483647;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const typos = text.split(" ").map(w => (w.length >= 6 && rnd() < 0.25) ? w.slice(0, 2) + w.slice(3) : w).join(" ");
+  return typos.replace(/\bemployees\b/gi, "emps").replace(/\bemployee\b/gi, "emp").replace(/\band\b/gi, "&").replace(/\bcompensation\b/gi, "comp")
+    .replace(/\bpaid time off\b/gi, "PTO").replace(/\bwithout\b/gi, "w/o").replace(/\bbecause\b/gi, "bc");
+}
+function allSA() { return [...CH12.sa, ...CH13.sa]; }
+const score10 = (sa, text) => Math.round(gradeSA(sa, text).score * 10);
+
+test("sahelp", "shorthand expands", () => {
+  const n = normalizeAnswer("emps & er pay comp w/o PTO bc govt");
+  return /employees and employer pay compensation without paid time off because government/.test(n) || n;
+});
+test("sahelp", "spelling repairs course words only", () => {
+  const v = saVocab(), checks = [["compensaton", "compensation"], ["emplyer", "employer"], ["disadvantge", "disadvantage"], ["smal", "small"],
+    ["paid", "paid"], ["unpaid", "unpaid"], ["employee", "employee"], ["employer", "employer"], ["not", "not"], ["cat", "cat"], ["employes", "employes"]];
+  const bad = checks.filter(([w, want]) => fixSpelling(w, v) !== want).map(([w, want]) => `${w}→${fixSpelling(w, v)} (want ${want})`);
+  return !bad.length || bad.join("; ");
+});
+test("sahelp", "right answers with typos and shorthand hit", () => {
+  const bad = [];
+  for (const sa of allSA()) {
+    const f = SA_FIX[sa.id]; if (!f) { bad.push(sa.id + ": no fixtures"); continue; }
+    for (const k of ["phone", "typo", "not"]) { const s = score10(sa, f[k]); if (s < 6) bad.push(`${sa.id}.${k}=${s}`); }
+    const para = (typeof SA_PARAPHRASES !== "undefined" && SA_PARAPHRASES[sa.id]) || (typeof SA13_PARAPHRASES !== "undefined" && SA13_PARAPHRASES[sa.id]);
+    if (para) { const s = score10(sa, roughen(para, sa.id)); if (s < 6) bad.push(`${sa.id}.roughened=${s}`); }
+    if (score10(sa, sa.model) < 7) bad.push(sa.id + ".model");
+  }
+  return !bad.length || bad.join(", ");
+});
+test("sahelp", "half-right answers still miss", () => {
+  const bad = allSA().filter(sa => SA_FIX[sa.id] && score10(sa, SA_FIX[sa.id].half) >= 6).map(sa => sa.id + "=" + score10(sa, SA_FIX[sa.id].half));
+  return !bad.length || "half-right hit: " + bad.join(", ");
+});
+
+/* ---- Task 2: NOTES checklist with live ticks and half power (spec §4.2) ---- */
+/* A leader battle at the answer box; `sa` fixes the question so two runs can be compared. */
+function saLeader(sa, foes) {
+  econReset({ team: [mkMon("flexmunk", 9)] }); bindWorld();
+  econBattle({ kind: "leader", name: "LEADER TEST", ch: 12, foes: foes || [mkMon("deduckt", 6), mkMon("smorgasbear", 8)] });
+  if (sa) { B.sa = sa; showSA(); }
+  return B;
+}
+function saType(text) { const ta = $("saText"); ta.value = text; ta.dispatchEvent(new Event("input")); }
+test("sahelp", "NOTES shows the key ideas and ticks them live", () => {
+  try {
+    const sa = CH12.sa[0]; saLeader(sa);
+    if (!document.querySelector('#box [data-act="notes"]')) return "no NOTES button";
+    battleAction("notes"); const list = $("notesList");
+    if (!list || list.hidden || list.querySelectorAll("li").length !== sa.rub.length) return "checklist missing";
+    const before = list.textContent.includes("✔"); saType(sa.model); const after = $("notesList").textContent.includes("✔");
+    return !before && after && B.notesUsed === true || `ticks before ${before}, after ${after}`;
+  } finally { econReset(); }
+});
+test("sahelp", "NOTES halves the hit", () => {
+  try {
+    const sa = CH12.sa[0], hit = opened => { saLeader(sa); if (opened) battleAction("notes"); const f = B.foes[B.fi], hp = f.hp; submitSA(sa.model); return hp - f.hp; };
+    const full = hit(false), half = hit(true), text = $("box").textContent;
+    return full > 0 && Math.abs(half - full / 2) <= 1 && /NOTES: half power/.test(text) || `full ${full}, half ${half}`;
+  } finally { econReset(); }
+});
+test("sahelp", "NOTES opened then closed still halves", () => {
+  try {
+    const sa = CH12.sa[0], hit = toggles => { saLeader(sa); for (let i = 0; i < toggles; i++) battleAction("notes"); const f = B.foes[B.fi], hp = f.hp; submitSA(sa.model); return hp - f.hp; };
+    const full = hit(0), closed = hit(2);
+    return Math.abs(closed - full / 2) <= 1 && $("notesList") === null || `full ${full}, opened-then-closed ${closed}`;
+  } finally { econReset(); }
+});
+test("sahelp", "N key toggles NOTES but types in the answer box", () => {
+  try {
+    bindInput(); saLeader(CH12.sa[0]); input.keys.length = 0;
+    econKey(window, "n"); runFrames(1); const opened = B.notesOpen === true;
+    econKey($("saText"), "n"); runFrames(1);
+    return opened && B.notesOpen === true || `window n opened ${opened}, after textarea n ${B.notesOpen}`;
+  } finally { econReset(); }
+});
+
+/* ---- Task 3: Notes Lock on the leader's ace (spec §4.2) ---- */
+/* Beat the leader's current creature with one strong answer and step through the lines. Returns the lines shown. */
+function saBeatCurrent() {
+  B.foes[B.fi].hp = 1; const seen = [];
+  submitSA(SA_PARAPHRASES[B.sa ? B.sa.id : CH12.sa[0].id] || CH12.sa[0].model);
+  for (let i = 0; i < 20 && B && B.phase !== "sa"; i++) { passRead(); seen.push($("box").textContent); if (B.phase === "result") B.cont(); else if (B.phase === "msg") B.advance(); }
+  return seen.join(" | ");
+}
+test("sahelp", "the ace seals NOTES", () => {
+  useFakeClock();
+  try {
+    bindInput(); saLeader(); if (B.sa == null) showSA(); const text = saBeatCurrent();
+    if (!B || B.phase !== "sa" || B.fi !== 1) return "did not reach the ace";
+    const btn = document.querySelector('#box [data-act="notes"]'), label = btn ? btn.textContent : "";
+    toggleNotes(); battleAction("notes"); btn && btn.click(); input.keys.length = 0; econKey(window, "n"); runFrames(1);
+    return /used NOTES LOCK/.test(text) && label === "🔒 NOTES" && !B.notesOpen && $("notesList").hidden || `lock line ${/NOTES LOCK/.test(text)}, label "${label}", open ${B.notesOpen}`;
+  } finally { econReset(); realClock(); }
+});
+test("sahelp", "NOTES open when the ace enters closes and stays locked", () => {
+  useFakeClock();
+  try {
+    saLeader(); battleAction("notes"); if (!B.notesOpen) return "could not open NOTES on the first creature";
+    saBeatCurrent();
+    return B && B.fi === 1 && !B.notesOpen && $("notesList").hidden && toggleNotes() === false || "NOTES still open on the ace";
+  } finally { econReset(); realClock(); }
+});
+test("sahelp", "a one-creature leader is locked from the start", () => {
+  try { saLeader(null, [mkMon("smorgasbear", 8)]); return notesLocked(B) && toggleNotes() === false && /🔒/.test(document.querySelector('#box [data-act="notes"]').textContent) || "one-creature leader not locked"; }
+  finally { econReset(); }
+});
+
+/* ---- Task 4: key-idea cards, gym coach, study sheet, drill (spec §4.3) ---- */
+test("sahelp", "every key-idea card is valid", () => {
+  const bad = [];
+  for (const ch of [12, 13]) for (const sa of CHAPTERS[ch].sa) {
+    sa.rub.forEach((rb, k) => { const t = cardText(rb); if (t && !(gradeSA(sa, t).items[k].ok > 0)) bad.push(`${sa.id} item ${k} card "${t}" does not score its own idea`); });
+    const pool = validDistractors(sa);
+    if (pool.length < 3) bad.push(`${sa.id}: only ${pool.length} valid distractors`);
+    for (const d of pool) if (gradeSA(sa, d).items.some(it => it.ok > 0)) bad.push(`${sa.id}: distractor "${d}" fits`);
+  }
+  const r = rngFor("CARDS", "test");
+  for (let i = 0; i < 80; i++) {
+    const ch = i % 2 ? 13 : 12, c = keyIdeaCard(ch, r), sa = CHAPTERS[ch].sa.find(s => s.id === c.sa), pool = validDistractors(sa);
+    const right = c.opts[c.ans], wrong = c.opts.filter((_, j) => j !== c.ans);
+    if (!sa.rub.some(rb => cardText(rb) === right) || !wrong.every(w => pool.includes(w)) || new Set(c.opts).size !== 4) bad.push("card " + i + " for " + c.sa);
+  }
+  return !bad.length || bad.slice(0, 6).join("; ");
+});
+test("sahelp", "cards come from the chapter and explain the page", () => {
+  const c = keyIdeaCard(13, rngFor("CARDS", "page")), sa = CH13.sa.find(s => s.id === c.sa);
+  return c.ch === 13 && c.p === sa.p && c.e.includes(`Study: Ch 13 p.${sa.p}`) && /Bastion/i.test(c.q) && sa.rub.filter(rb => cardText(rb)).every(rb => c.e.includes(cardText(rb))) || JSON.stringify(c).slice(0, 300);
+});
+test("sahelp", "coach opens the study sheet with every leader question and page", () => {
+  try {
+    econReset({ team: [mkMon("flexmunk", 8)], map: "gym", x: 6, y: 12 }); bindWorld(); talkCoach(12);
+    for (let i = 0; i < 6 && UI.mode === "text"; i++) advanceText();
+    if (UI.mode !== "menu" || UI.opts[0] !== "Study sheet") return "no coach menu"; UI.oi = 0; pickMenu();
+    const el = $("sheet"), qs = el ? [...el.querySelectorAll(".sq")] : [];
+    const ok = qs.length === CH12.sa.length && CH12.sa.every((sa, i) => qs[i].textContent.includes(`p.${sa.p}`)) && /Notes Lock/.test(el.textContent);
+    handleKey("b"); return ok && !$("sheet") && UI.mode === "menu" && UI.opts[0] === "Study sheet" || `sheet ${!!el}, rows ${qs.length}, mode ${UI.mode}`;
+  } finally { const s = $("sheet"); if (s) s.remove(); econReset(); }
+});
+test("sahelp", "drill repeats with the read lock on misses", () => {
+  useFakeClock(); FAKE_NOW = 0;
+  try {
+    econReset({ team: [mkMon("flexmunk", 8)], map: "gym", x: 6, y: 12 }); bindWorld(); talkCoach(12);
+    for (let i = 0; i < 6 && UI.mode === "text"; i++) advanceText(); UI.oi = 1; pickMenu();
+    if (!QUIZ) return "no drill card"; const first = QUIZ.q.q, w = (QUIZ.q.ans + 1) % 4; QUIZ.hand.select(w); QUIZ.hand.select(w);
+    QUIZ.cont(); const locked = !!QUIZ; passRead(); QUIZ.cont();
+    if (UI.mode !== "menu" || UI.opts[0] !== "Next card") return "no next-card menu"; UI.oi = 0; pickMenu();
+    const again = !!QUIZ; if (QUIZ) { QUIZ.hand.select(QUIZ.q.ans); QUIZ.hand.select(QUIZ.q.ans); QUIZ.cont(); }
+    UI.oi = 1; pickMenu();
+    return locked && again && !QUIZ && UI.mode === "menu" && UI.opts[0] === "Study sheet" && typeof first === "string" || `locked ${locked}, again ${again}, mode ${UI.mode}`;
+  } finally { econReset(); realClock(); }
+});
+test("sahelp", "coaches stand where they block no route", () => {
+  try {
+    econReset({ team: [mkMon("flexmunk", 8)], badge: 1 }); G.puzzles.gym = { gate1: true, gate2: true }; G.flags.gate13 = true; G.pages[13].fill(true);
+    const c12 = MAPS.gym.npcs.find(n => n.id === "coach12"), c13 = MAPS.gym13.npcs.find(n => n.id === "coach13");
+    if (!c12 || !c13) return "coach missing";
+    return econReach("gym", 4, 12, "gym", 4, 3) && econReach("gym13", 4, 10, "gym13", 4, 3) &&
+      Object.values(DIRS).some(([dx, dy]) => canMove(MAPS.gym, c12.x + dx, c12.y + dy)) && Object.values(DIRS).some(([dx, dy]) => canMove(MAPS.gym13, c13.x + dx, c13.y + dy)) || "a coach blocks a route";
+  } finally { econReset(); }
+});
+
+/* ---- demo scenes for the evidence screenshots ---- */
+Object.assign(DEMOS, {
+  coachsheet() { bindWorld(); G.team = [mkMon("flexmunk", 8)]; G.starter = "flexmunk"; G.pages[12].fill(true); G.map = "gym"; G.x = 6; G.y = 12; G.dir = "right"; openStudySheet(12, null); },
+  drill() { bindWorld(); G.team = [mkMon("flexmunk", 8)]; G.starter = "flexmunk"; G.pages[12].fill(true); G.map = "gym"; G.x = 6; G.y = 12; G.dir = "right"; openDrill(12, 2); },
+  notes(QS) {
+    bindWorld(); G.team = [mkMon("flexmunk", 9)]; G.starter = "flexmunk";
+    startBattle({ kind: "leader", name: "LEADER MARIGOLD", ch: 12, foes: [mkMon("deduckt", 6), mkMon("smorgasbear", 8)] }); while (B && B.advance) B.advance();
+    if (QS.get("lock")) { B.fi = 1; hudBuild(); }
+    B.sa = CH12.sa[0]; showSA(); const ta = $("saText"); ta.value = "benefits r part of total comp, other than pay for time worked, and the er pays for them"; ta.oninput();
+    if (!QS.get("lock")) toggleNotes();
+  }
+});
+
+/* ---- Task 5: gym gates ask key-idea cards (spec §4.4) ---- */
+test("sahelp", "Cafeteria gates ask Chapter 12 key-idea cards; wrong starts the cook battle; right saves", () => {
+  useFakeClock();
+  try {
+    const gate = ROOMS.gym.gates[0], open = () => { econReset({ team: [mkMon("flexmunk", 8)], map: "gym", x: gate.x, y: gate.y + 1, dir: "up" }); G.pages[12].fill(true); bindWorld(); askGate(gate); return QUIZ; };
+    let q = open(); if (!q || !q.q.sa || q.q.ch !== 12 || !/Marigold may ask/.test(q.q.q)) return "gate is not a Chapter 12 key-idea card";
+    const w = (q.q.ans + 1) % 4; q.hand.select(w); q.hand.select(w); passRead(); QUIZ.cont(); for (let i = 0; i < 5 && UI.mode === "text"; i++) advanceText();
+    const battle = !!B && B.kind === "trainer"; B = null; setCustom(null); hudClear();
+    q = open(); q.hand.select(q.q.ans); q.hand.select(q.q.ans); QUIZ.cont(); for (let i = 0; i < 5 && UI.mode === "text"; i++) advanceText();
+    return battle && G.puzzles.gym && G.puzzles.gym[gate.id] === true && JSON.parse(localStorage.getItem(SAVE_KEY)).puzzles.gym[gate.id] === true || `battle ${battle}, saved ${G.puzzles.gym && G.puzzles.gym[gate.id]}`;
+  } finally { econReset(); realClock(); }
+});
+test("sahelp", "Harbor gate asks a Chapter 13 key-idea card", () => {
+  try {
+    econReset({ team: [mkMon("coverdillo", 12)], badge: 1, map: "gym13", x: 4, y: 7, dir: "up" }); G.pages[13].fill(true); bindWorld(); interact();
+    return QUIZ && QUIZ.q.ch === 13 && QUIZ.q.sa && /Bastion may ask/.test(QUIZ.q.q) || "harbor gate is not a Chapter 13 key-idea card";
+  } finally { econReset(); }
+});
+
+/* ---- Final review fix pass (ledger "Final:" lines) ---- */
+const SA_MUST_MISS = [
+  /* C1: denials that cross a clause break */
+  ["sa12-growth", "Benefits did not grow because of wage controls, unions, tax advantages, or government programs like Social Security; they grew because workers asked for them."],
+  ["sa12-growth", "It was not because of wartime wage controls, unions, employer safety initiatives, tax breaks or government programs like social security."],
+  ["sa12-growth", "Wage controls during the war, unions, employer initiatives like safety, tax breaks, and government programs did not cause benefits to grow."],
+  ["sa12-adverse", "Adverse selection is not when people who expect heavy use choose generous coverage and low users pick cheaper plans, so costs rise for everyone."],
+  ["sa12-adverse", "It does not happen because the sick people who expect to use a lot of care choose the generous coverage, while healthy people pick leaner plans."],
+  ["sa13-retirement", "It is not true that in a defined benefit plan the employer bears the investment risk from a formula, while in a defined contribution plan with an individual account the employee bears the risk."],
+  ["sa13-fmla", "FMLA does not give twelve weeks, it is not unpaid, and it is not job protected, and health coverage does not continue for family reasons."],
+  ["sa13-fmla", "FMLA does not provide 12 weeks of unpaid job-protected leave, which is what people think, because health coverage continues only for qualifying family or medical reasons."],
+  ["sa12-define", "Benefits are not part of total compensation, they are not other than pay for time worked, the employer does not pay for them, and competitors do not offer them so there is no disadvantage."],
+  ["sa12-define", "Benefits are not part of total compensation: life insurance, pensions and vacation are paid by the employer, and competitors offer them for parity."],
+  ["sa12-cost", "Benefits are not 30% of total compensation, when small establishments pay a lower 26% and large establishments pay a higher 35%."],
+  ["sa13-required", "Workers' compensation does not cover work-related injuries, Social Security does not cover retirement, Medicare is not health coverage, and unemployment insurance does not give temporary income."],
+  ["sa13-insurance", "Medical insurance does not pay for care, life insurance does not pay beneficiaries after a death, short-term disability does not replace income, and long-term disability does not protect income for longer."],
+  /* C2: real words "repaired" into other course words */
+  ["sa12-adverse", "Adverse selection is when unhealthy people who rarely need care pick the leaner plan, and infrequent users choose the generous coverage, so costs decrease."],
+  ["sa12-adverse", "Adverse selection is when people unlikely to use care choose generous coverage while unhealthy workers pick the cheaper plans, so claims decrease."],
+  ["sa13-dc", "A 401(k) is the preferred retirement plan for most workers. An ESOP is a trust that holds employer stock. Profit sharing pays a cash bonus right away each year."],
+  ["sa13-required", "Workers' compensation covers injuries on the job and Social Security covers retirement. Doctors give medicine for health problems, and unemployment is when you lose your job."],
+  ["sa12-costmgmt", "Employers can present the vendors with a lower budget and ask them to negotiate their fees down each year to save money."],
+  ["sa12-costmgmt", "Employers can look at the weakness in their plan and talk to the vendors about the price of coverage every single year."],
+  ["sa13-dc", "A 401(k) lets employees save for retirement. An ESOP gives workers stock. Profit sharing is a cash bonus that is paid out late in the year."],
+  ["sa12-factors", "Employers think about the budget. Employees think about their families, and they quit when a plan is bad for them."],
+  /* I3: positive rewrites that credited wrong claims */
+  ["sa12-cost", "Benefits are not as much as 30% of total compensation. Small firms pay around 26% and big ones pay about 35% of their pay."],
+  ["sa13-fmla", "FMLA gives 12 weeks of leave that is paid by the employer and not paid by the state, with job protection and health coverage that continues."]
+];
+const SA_MUST_HIT = [
+  ["sa13-required", "None of these are the same: workers' compensation covers work-related injuries, social security covers retirement, medicare gives health coverage, unemployment gives temporary income."],
+  /* I1: right answers the regex-junk vocabulary broke */
+  ["sa12-define", "Benefits are indirect compensation that the employer pays for, like health insurance and pensions. Rivals offer them too, so without them you fall behind."],
+  ["sa12-define", "Benefits are indirect pay, part of total compensation. The employer provides them, like a pension. Everyone has them, so if you skip them you fall behind."],
+  ["sa12-adverse", "Adverse selection happens when people who expect to use the plan a lot choose it, which leaves a skewed pool, so premiums go up for the plan."],
+  ["sa12-factors", "The firm thinks about its budget, staying competitive, and legal compliance. Workers think about family needs, fairness, and having a choice."],
+  ["sa12-factors", "Firm factors are budget and competition. Employee factors are personal family needs and fairness between groups of workers in the plan."],
+  ["sa12-costmgmt", "They can outsource administration, self-insure, and shop around with vendors to negotiate better fees for the plan."],
+  ["sa12-flex", "Pros: people choose what fits their needs and understand it better. Cons: more admin work and people may pick inadequate coverage."]
+];
+const saById = id => allSA().find(s => s.id === id);
+test("sahelp", "C1/C2/I3: denied, swapped, and wrong answers miss", () => {
+  const bad = SA_MUST_MISS.filter(([id, t]) => score10(saById(id), t) >= 6).map(([id, t]) => `${id}=${score10(saById(id), t)}: ${t.slice(0, 50)}`);
+  return !bad.length || bad.join(" | ");
+});
+test("sahelp", "C1: every model sentence behind a denial misses", () => {
+  const deny = (model, pre) => model.split(/(?<=\.)\s+/).map(x => pre + x.charAt(0).toLowerCase() + x.slice(1)).join(" ");
+  const bad = [];
+  for (const sa of allSA()) for (const pre of ["It is not true that ", "It is wrong to say that ", "I do not think ", "Benefits did not change because "]) {
+    const s = score10(sa, deny(sa.model, pre)); if (s >= 6) bad.push(`${sa.id} "${pre.trim()}"=${s}`);
+  }
+  return !bad.length || bad.join(", ");
+});
+test("sahelp", "I1: right answers in plain words hit", () => {
+  const bad = SA_MUST_HIT.filter(([id, t]) => score10(saById(id), t) < 6).map(([id, t]) => `${id}=${score10(saById(id), t)}: ${t.slice(0, 50)}`);
+  return !bad.length || bad.join(" | ");
+});
+test("sahelp", "C2: real words outside the course never change", () => {
+  const words = ["decrease", "unhealthy", "infrequent", "unlikely", "unexpected", "uncovered", "ineligible", "inflexible", "independent", "preferred",
+    "medicine", "weakness", "instance", "present", "power", "liability", "late", "quit", "regular", "firm", "progress", "mediocre", "sounding", "fired", "donation"];
+  const bad = words.filter(w => fixSpelling(w) !== w).map(w => `${w}→${fixSpelling(w)}`);
+  return !bad.length || bad.join(", ");
+});
+test("sahelp", "I1: the vocabulary has no regex fragments and knows scope words", () => {
+  const junk = ["bindirect", "bfall", "bskewed", "bunions", "productiv"].filter(w => saVocab().has(w));
+  return !junk.length && saKnown().has("firm") || "junk targets: " + junk.join(", ") + ", knows firm: " + saKnown().has("firm");
+});
+test("sahelp", "I2: no card distractor is a right idea for its question", () => {
+  const unscoped = sa => ({ ...sa, rub: sa.rub.map(({ scope, ...rest }) => rest) });
+  const must = { "sa12-factors": ["Parity: competitors offer them too", "Choice from a menu", "What coverage and choice", "Advantages (fit, understanding, cost control)"],
+    "sa12-admin": ["Employer pays all or part"], "sa13-dc": ["Defined contribution: an individual account", "Defined contribution: the employee bears investment risk"],
+    "sa12-costmgmt": ["Advantages (fit, understanding, cost control)"] };
+  const bad = [];
+  for (const sa of allSA()) {
+    const pool = validDistractors(sa);
+    for (const d of pool) if (gradeSA(unscoped(sa), d).items.some(it => it.ok > 0)) bad.push(`${sa.id}: "${d}" fits without side labels`);
+    for (const d of must[sa.id] || []) if (pool.includes(d)) bad.push(`${sa.id}: "${d}" is a conflict`);
+    if (pool.length < 3) bad.push(`${sa.id}: only ${pool.length} distractors`);
+  }
+  return !bad.length || bad.slice(0, 5).join("; ");
+});
+test("sahelp", "M1: repeated words reuse the spelling result (fast live ticks)", () => {
+  const text = SA_FIX["sa12-define"].typo + " " + SA_FIX["sa13-insurance"].typo;
+  normalizeAnswer(text); const before = SA_STATS.distanceCalls; normalizeAnswer(text);
+  return SA_STATS.distanceCalls === before || `second pass made ${SA_STATS.distanceCalls - before} distance calls`;
+});
+test("sahelp", "M4: a hit made with NOTES open is not counted as mastered in the weak-spot report", () => {
+  try {
+    const sa = CH12.sa[0]; saLeader(sa); const k = "12." + sa.p, before = G.stats[k] ? { ...G.stats[k] } : { asked: 0, right: 0 };
+    battleAction("notes"); const f = B.foes[B.fi], hp = f.hp; submitSA(sa.model);
+    const s = G.stats[k]; return f.hp < hp && s.asked === before.asked + 1 && s.right === before.right || JSON.stringify({ before, after: s });
+  } finally { econReset(); }
 });
 
 /* ============ boot ============ */
