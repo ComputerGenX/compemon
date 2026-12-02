@@ -5081,9 +5081,9 @@ function doSwap(id, from, idx) {
 /* ---------- poach board ---------- */
 /** The Elite Four's former aces, offered after the first Champion win (the new League aces live only in the Garden). */
 const POACH_ACES = ["overtimber", "smorgasbear", "cliffvest", "quotapus"];
-/** The starters the player did not pick and has not poached yet; after the first Champion win, the Elite Four aces too. */
+/** The starters the player did not pick and has not poached yet; after the first Champion win, the former Elite aces; after the second, Parashade. */
 function poachOffers() {
-  const aces = G.league && G.league.wins >= 1 ? POACH_ACES : [];
+  const wins = (G.league && G.league.wins) || 0, aces = [...(wins >= 1 ? POACH_ACES : []), ...(wins >= 2 ? ["parashade"] : [])];   // Parashade: after two Champion wins
   const list = [...STARTERS.filter(sp => sp !== G.starter), ...aces.filter(sp => !STARTERS.includes(sp))];
   return list.filter(sp => !G.flags["hq_poach_" + sp]).map(sp => ({ id: "poach_" + sp, sp, cost: ECON.poachCost }));
 }
@@ -5440,7 +5440,7 @@ const FIELD_NOTES = {
   beneflare:'Elite Barnaby\'s ace. After the Elite Four, it roams the tall grass of the Garden of Champions.',
   bonustyr:'Elite Solange\'s ace. After the Elite Four, it roams the tall grass of the Garden of Champions.',
   payragon:'Elite Thaddeus\'s ace. After the Elite Four, it roams the tall grass of the Garden of Champions.',
-  parashade:'The Champion\'s ace. It never leaves the Champion\'s side.',
+  parashade:'The Champion\'s ace. After your second Champion win, the headhunter at Talent HQ can poach it.',
   kudofly:'Common in the tall grass of the Garden of Champions, behind the League lobby.',
   tallyram:'Budget Bypass grass, the Chapter 18 road east of Docket Square.',
   midpointer:'Budget Bypass grass. It freezes when it finds a midpoint.',
@@ -10665,7 +10665,7 @@ test("garden", "each Elite member's last creature is a new ace at Lv 28, and the
   const c = CHAMPION.team[CHAMPION.team.length - 1];
   return c[0] === "parashade" && c[1] === 30 && LEAGUE_ACES.join() === "chipdrake,beneflare,bonustyr,payragon,parashade" || "champion " + c;
 });
-test("garden", "no ace is wild outside the Garden, a Draft Day rental or trainer creature, or on the poach board", () => {
+test("garden", "no ace is wild outside the Garden, a Draft Day rental or trainer creature, or on the poach board (Parashade aside)", () => {
   for (const [id, m] of Object.entries(MAPS)) if (id !== "garden" && m.wild && m.wild.table.some(r => LEAGUE_ACES.includes(r[0]))) return "wild in " + id;
   lgReset({ badge: 5, starter: "flexmunk", journal: { seen: [...Object.keys(SPECIES)], hired: [] }, league: { reached: true, wins: 3, best: 40, last: null, hof: [] } });
   for (let k = 0; k < 20; k++) {
@@ -10673,7 +10673,7 @@ test("garden", "no ace is wild outside the Garden, a Draft Day rental or trainer
     if (draftTrainers(rngFor("T", "t" + k)).some(t => t.team.some(([sp]) => LEAGUE_ACES.includes(sp)))) return "a Draft trainer ace";
   }
   const offers = poachOffers().map(o => o.sp);
-  return !offers.some(sp => LEAGUE_ACES.includes(sp)) && ["overtimber", "smorgasbear", "cliffvest", "quotapus"].every(sp => offers.includes(sp)) || "poach " + offers;
+  return !offers.some(sp => LEAGUE_ACES.includes(sp) && sp !== "parashade") && ["overtimber", "smorgasbear", "cliffvest", "quotapus"].every(sp => offers.includes(sp)) || "poach " + offers;
 });
 
 test("garden", "Kudofly is a Perk butterfly found only in the Garden", () => {
@@ -10754,6 +10754,17 @@ test("review5", "an old save with reached:true opens the gate", () => {
   gdReset(); saveGame(); const raw = JSON.parse(localStorage.getItem(SAVE_KEY)); raw.league.reached = true; localStorage.setItem(SAVE_KEY, JSON.stringify(raw));
   econReset(); loadGame(); bindWorld();
   return canMove(MAPS.league, GARDEN_GATE.x, GARDEN_GATE.y) || "gate shut for an old save";
+});
+
+/* ---- Parashade on the poach board after two Champion wins (user, 2026-12-02) ---- */
+test("garden", "Parashade joins the poach board after the second Champion win, once", () => {
+  const has = wins => { lgReset({ badge: 5, starter: "flexmunk", money: 5000, team: [mkMon("flexmunk", 29)], league: { reached: true, wins, best: 40, last: null, hof: [] } }); return poachOffers().some(o => o.sp === "parashade"); };
+  if (has(0) || has(1)) return "offered before two wins";
+  if (!has(2)) return "not offered after two wins";
+  const o = poachOffers().find(o => o.sp === "parashade");
+  if (!finishPoach(o.id, true)) return "poach failed";
+  const m = G.team[G.team.length - 1];
+  return m.sp === "parashade" && m.lvl === 29 && !poachOffers().some(o => o.sp === "parashade") || JSON.stringify(m);
 });
 
 /* ============ boot ============ */
