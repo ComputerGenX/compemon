@@ -3198,8 +3198,8 @@ CHAPTERS[18] = CH18;
 {
   const BANK = { 12: CH12, 13: CH13, 14: CH14, 17: CH17, 18: CH18 };   // the chapter registry loads later
   const add = (ch, src) => (p, d, q, a, e, tf) => BANK[ch].qs.push(tf === undefined
-    ? { id: `${src === "slides" ? "x" : "s"}${ch}-${BANK[ch].qs.filter(x => x.src === src).length}`, ch, kind: "mc", p, d, q, a, e, src }
-    : { id: `${src === "slides" ? "x" : "s"}${ch}-${BANK[ch].qs.filter(x => x.src === src).length}`, ch, kind: "tf", p, d, q, tf, e, src });
+    ? { id: `${src === "slides" ? "x" : src === "practice" ? "p" : "s"}${ch}-${BANK[ch].qs.filter(x => x.src === src).length}`, ch, kind: "mc", p, d, q, a, e, src }
+    : { id: `${src === "slides" ? "x" : src === "practice" ? "p" : "s"}${ch}-${BANK[ch].qs.filter(x => x.src === src).length}`, ch, kind: "tf", p, d, q, tf, e, src });
   const SL = add(18, "slides"), TF = (p, d, q, tf, e) => SL(p, d, q, undefined, e, tf);
 
   /* ---- Chapter 18: the 12-02-26 slides ---- */
@@ -3296,6 +3296,93 @@ CHAPTERS[18] = CH18;
     "Slide 8: examine compa-ratio by manager to assess possible overpayment or underpayment.");
   S18(6, 2, "A company with very different businesses lets each unit design its own pay. What is the main advantage?", ["Local knowledge, flexibility, and quick responses", "Identical pay rules across every unit", "Easier transfers between business units", "Stronger corporate oversight of pay"],
     "Slide 11: decentralized pay brings local knowledge, flexibility, and quicker responses; the tradeoff is consistency.");
+
+  /* ---- the MGMT 623 Exam 3 practice exam (original predicted items from the study guide and slides). No calculations:
+     items that needed arithmetic ask the same idea as a concept. Options are balanced so length gives nothing away. ---- */
+  const P12 = add(12, "practice"), P13 = add(13, "practice"), P14 = add(14, "practice"), P17 = add(17, "practice"), P18 = add(18, "practice");
+  const PT = (fn, p, d, q, tf, e) => fn(p, d, q, undefined, e, tf);
+  P12(2, 1, "Which statement about the cost of benefits is accurate?", ["About 30% of total compensation, about 42% of wages", "About 42% of total compensation, about 30% of wages", "About 13% of total compensation, about 20% of wages", "About 70% of total compensation, about 90% of wages"],
+    "Practice exam: benefits are about 30% of total compensation but about 42% of wages and salaries, a smaller base.");
+  P12(3, 1, "Why did employee benefits grow historically?", ["Wage limits, unions, employer moves, and tax advantages", "Federal law first required every comprehensive benefit", "Employees stopped valuing their salaries at all", "Benefits always cost employers less than cash pay"],
+    "Practice exam: wage controls, collective bargaining, employer programs, and tax advantages all contributed.");
+  P12(5, 2, "A firm offers cafeteria benefits with a fixed employer contribution. What disadvantage should it expect?", ["Adverse selection and administrative complexity", "Every employee must choose identical benefits", "Employer cost control disappears completely", "All dissatisfaction with benefits is eliminated"],
+    "Practice exam: choice adds administrative complexity and adverse-selection risk.");
+  P12(6, 2, "A firm shifts more health premiums to employees. What is the main trade-off?", ["Employer cost may fall; employee burden may rise", "Total insurance costs fall by the same amount", "Competitors' benefits become irrelevant to hiring", "All employees will prefer paying higher premiums"],
+    "Practice exam: cost shifting may lower employer spending but raises employee burden and retention concerns.");
+  P12(4, 1, "How should a firm balance benefit design for a diverse workforce?", ["Weigh needs, competition, equity, law, and cost", "Always offer the most expensive package", "Use employee preferences and nothing else", "Drop every optional benefit from the plan"],
+    "Practice exam: balance worker needs, equity, cost, competition, and legal compliance.");
+  PT(P12, 6, 1, "In a noncontributory plan the employer pays the entire covered cost; a contributory plan shares the cost.", true,
+    "Practice exam: noncontributory = employer-paid; contributory = cost shared with employees.");
+  PT(P12, 6, 1, "Benefits may be undervalued if employees do not understand them or the employer's contribution.", true,
+    "Practice exam: communication shapes how much employees value their benefits.");
+
+  P13(1, 1, "A worker is injured operating equipment at work. Which program is meant to cover this?", ["Workers' compensation", "Unemployment insurance", "Social Security retirement", "Long-term disability alone"],
+    "Practice exam: workers' compensation addresses qualifying work-related injuries.");
+  P13(1, 1, "A qualified worker loses a job in a plant closure and is available for work. Which program gives temporary income?", ["Unemployment insurance", "Workers' compensation", "Medicare health coverage", "Family and medical leave"],
+    "Practice exam: unemployment insurance supports eligible workers unemployed through no fault of their own.");
+  P13(2, 2, "An employee with 14 months of service, 1,300 hours, and 75 coworkers within 75 miles needs leave to care for a parent. What generally applies?", ["Up to 12 weeks unpaid, job-protected leave", "Twelve weeks of fully paid leave", "Unlimited leave until the parent recovers", "No leave: five years of service are required"],
+    "Practice exam: those facts meet the FMLA conditions, so up to 12 weeks of unpaid, job-protected leave with group health coverage continuing.");
+  P13(3, 1, "A plan promises a formula-based benefit and the employer bears the main investment risk. Which plan is it?", ["A defined benefit pension", "A 401(k) savings plan", "An employee stock plan", "Deferred profit sharing"],
+    "Practice exam: a defined benefit plan promises a formula benefit; the employer bears the investment risk.");
+  P13(3, 2, "What is a primary risk when ESOP assets are a large share of employees' retirement wealth?", ["Savings and job income both ride on one company", "Employer stock is never allowed to appreciate", "The employer guarantees a fixed retirement income", "ESOP account values are not allowed to increase"],
+    "Practice exam: concentration in employer stock links employment risk and retirement risk.");
+  P13(4, 2, "Employees want access to out-of-network doctors. Which statement best describes a PPO?", ["More out-of-network flexibility at higher member cost", "The same rules as an HMO in every respect", "No out-of-network care allowed under any plan", "Always lower cost to members than an HMO"],
+    "Practice exam: PPOs usually offer more out-of-network flexibility at additional cost.");
+  P13(4, 2, "An employee has a four-month illness unrelated to work. How do medical and short-term disability coverage differ?", ["Medical pays care; disability replaces lost earnings", "Both pay only hospital bills for the employee", "Disability covers only injuries that occur at work", "Disability always replaces 100% of wages"],
+    "Practice exam: medical coverage pays for eligible treatment; disability replaces part of lost earnings.");
+  PT(P13, 2, 1, "FMLA requires covered employers to give eligible employees 12 weeks of fully paid qualifying leave.", false,
+    "Practice exam: federal FMLA generally provides unpaid, job-protected leave.");
+
+  P14(2, 2, "A worker with heavy overtime is offered an exempt supervisor job at a higher base salary. What is the concern?", ["Losing overtime can lower total cash pay", "A higher base always means a gain in pay", "Overtime must end for every worker", "Supervisors must earn what subordinates earn"],
+    "Practice exam: the new base can be smaller than the old base plus overtime, so a promotion to exempt status can cut total cash pay.");
+  P14(2, 2, "How should corporate directors' pay be designed?", ["Reward oversight and align interests while keeping independence", "Reward quarterly revenue and no other result at all", "Pay directors exactly the way operating executives are paid", "Avoid any connection between pay and shareholder results"],
+    "Practice exam: directors must keep independent oversight while aligning with shareholders.");
+  P14(3, 2, "Which award best promotes multiyear shareholder value?", ["Multiyear performance shares", "A fixed base salary", "A quarterly revenue-only bonus", "Health and life insurance"],
+    "Practice exam: multiyear performance shares reward sustained outcomes.");
+  P14(4, 2, "Only 41% of shareholders support a say-on-pay proposal. What follows?", ["An advisory signal of dissatisfaction, not binding", "The CEO's contract is automatically cancelled", "Shareholders now set the CEO's salary directly", "CEO pay must fall by the share that voted no"],
+    "Practice exam: say on pay is advisory, though a failed vote creates governance pressure.");
+  P14(5, 2, "Engineers must become managers to earn big raises, and many are leaving. Best solution?", ["A dual technical and management career ladder", "Freeze engineers' pay after ten years of service", "Require every engineer to manage other people", "Replace all engineers' salaries with profit sharing"],
+    "Practice exam: dual career ladders offer technical advancement without a forced move into management.");
+  P14(6, 2, "Revenue-only commissions are causing heavy discounting. Best redesign?", ["Add gross margin and customer measures", "Raise the revenue commission rate", "Remove all individual sales incentives", "Pay salespeople only for meetings held"],
+    "Practice exam: margin measures reduce the incentive for unprofitable discounting.");
+  P14(6, 3, "Temporary specialists earn higher hourly rates than permanent staff. Best interpretation?", ["Compare total rewards, security, and hours, not rates", "A higher hourly rate proves better total rewards", "Identical benefits for temps are always mandatory", "Temporary workers must always be paid less"],
+    "Practice exam: compare total compensation, security, benefits, and hours; a higher hourly rate alone proves little.");
+  PT(P14, 4, 1, "A negative say-on-pay vote legally transfers executive pay decisions from the board to shareholders.", false,
+    "Practice exam: say on pay is advisory and nonbinding.");
+
+  P17(1, 1, "A covered nonexempt employee paid hourly works 46 hours in a week. How are the 6 extra hours paid?", ["At 1.5 times the regular rate", "At the regular rate, unchanged", "At double the regular rate", "Not at all; they are unpaid"],
+    "Practice exam: the FLSA requires overtime at 1.5 times the regular rate after 40 hours in a workweek.");
+  P17(1, 2, "Can a 17-year-old do a federally prohibited hazardous manufacturing job over the summer?", ["No; hazardous-work limits apply under 18", "Yes, if the job is under 40 hours a week", "Yes; all restrictions end at age 16", "Yes, with a parent's written consent"],
+    "Practice exam: federal hazardous-work restrictions generally apply to minors under 18.");
+  P17(4, 1, "Two employees with different titles do substantially equal work. What matters under the Equal Pay Act?", ["The actual job duties and requirements", "The job titles alone decide the question", "The written descriptions must be identical", "Department names can justify sex-based pay"],
+    "Practice exam: substantially equal work is judged by actual duties, not titles.");
+  P17(4, 2, "An employer documents a bona fide seniority system that explains a pay gap for substantially equal work. Which is correct?", ["Seniority is an Equal Pay Act defense", "Any pay difference violates the law", "Manager preference alone is enough", "Seniority can never justify a gap"],
+    "Practice exam: a bona fide seniority system is a statutory affirmative defense under the Equal Pay Act.");
+  P17(5, 2, "Women must earn 'Exceeds' for a 5% raise, while men need only 'Meets'. This is:", ["Disparate treatment", "Disparate impact", "Legitimate seniority", "A compensating differential"],
+    "Practice exam: explicitly different standards based on sex are disparate treatment.");
+  P17(5, 2, "An MBA requirement for a pay premium screens out a protected group and lacks job justification. Main concern?", ["Title VII disparate impact", "Workers' compensation", "An automatic EPA violation", "FLSA overtime rules"],
+    "Practice exam: a neutral rule with disproportionate effects and weak justification raises disparate-impact concerns.");
+  P17(6, 2, "Two dissimilar job groups earn equal job-evaluation points, but the female-dominated group earns less. Best analysis?", ["Comparable worth using common job-value criteria", "External market surveys used as the only test", "A comparison of identical job titles only", "Dropping job evaluation from pay decisions"],
+    "Practice exam: comparable worth examines dissimilar jobs of comparable evaluated internal value.");
+  P17(6, 3, "Adjusted earnings gaps by sex and race persist. Best interpretation?", ["Several factors may contribute; investigate the rest", "Every unadjusted gap proves intentional bias", "Controlling for occupation rules out discrimination", "Only education and tenure explain the gaps"],
+    "Practice exam: gaps have multiple possible sources; unexplained gaps call for investigation, not automatic conclusions.");
+  PT(P17, 6, 1, "Any remaining adjusted gender earnings gap automatically proves that intentional discrimination caused the whole difference.", false,
+    "Practice exam: an unexplained gap may reflect discrimination or unmeasured factors.");
+
+  P18(2, 2, "Demand dips for a while, so a firm cuts weekly hours instead of jobs. Best description of the trade-off?", ["Talent stays; earnings fall; some benefit costs remain", "All benefit costs fall in proportion to the hours", "Layoffs would always have been the cheaper choice", "No employee can become dissatisfied with the cut"],
+    "Practice exam: hours reductions retain talent but do not eliminate fixed benefit costs.");
+  P18(3, 2, "Leadership sets a 3.5% top-down merit budget. Which is correct?", ["Individual raises can vary within the budget", "Every employee is legally owed exactly 3.5%", "The budget must also cover all benefit costs", "Managers may not divide it by performance"],
+    "Practice exam: a top-down merit budget sets the total; individual awards can be allocated unevenly within it.");
+  P18(4, 2, "An employee's salary is above the range maximum. Which is correct?", ["It is a red-circle rate, above the range", "It is a green-circle rate, below the range", "It means an automatic raise is required", "It is within the range, near the midpoint"],
+    "Practice exam: pay above the range maximum is a red-circle rate (its compa-ratio is also above 1).");
+  PT(P18, 6, 1, "Centralized compensation can improve consistency but respond less quickly to unique local market conditions.", true,
+    "Practice exam: centralization trades local responsiveness for consistency.");
+  P18(1, 2, "After laying off a quarter of its workforce, a manufacturer sees demand rebound six months later. Most likely challenge?", ["Rehiring and training take time; temps may fill gaps", "It can restore full production capacity immediately", "Its benefit costs automatically increase right away", "Former workers are required to come back to work"],
+    "Practice exam: Chapter 18 scenario — rehiring and training take time; contractors may bridge temporary gaps.");
+  P18(2, 1, "In a temporary downturn, a firm cuts workweeks from 40 to 32 hours instead of laying off staff. Main advantage?", ["It keeps trained workers while paying for fewer hours", "Every benefit cost disappears for the firm", "The firm's need for labor falls permanently", "It guarantees that no employee will ever quit"],
+    "Practice exam: Chapter 18 scenario — temporary hours cuts keep employees and skills while lowering cash payroll.");
+  P18(2, 2, "Demand should recover in three months. Why might reduced hours beat layoffs?", ["Hours return faster than a workforce can be rebuilt", "Cutting hours always saves more money than layoffs", "Cutting hours prevents any employee dissatisfaction", "Cutting hours turns fixed pay into variable pay"],
+    "Practice exam: Chapter 18 scenario — restoring hours is generally faster than rebuilding a workforce after layoffs.");
 }
 
 /* ============ engine: state, maps, movement, sight, encounters, text box, menus, input, loop, save ============
@@ -10946,6 +11033,18 @@ test("audit", "no question asks for or leans on a year, and none needs a calcula
   const yr = /\b(18|19|20)\d\d\b/, calc = /how much is available|what is the compa-ratio\?|per hour\?|what budget is needed|what is the match|what is the pay-level rise|contributions fall from|how many paid hours|extra \$1|× |÷ /i;
   const bad = CHAPTER_ORDER.flatMap(ch => CHAPTERS[ch].qs).filter(q => yr.test(q.q) || (q.a || []).some(o => yr.test(o)) || calc.test(q.q) || (q.a || []).some(o => /^\$?\d[\d,.]*%?$/.test(o.trim()) && /\$|×|÷|minus|times/.test(q.q)));
   return !bad.length || bad.map(q => q.id + ": " + q.q.slice(0, 60)).join(" | ");
+});
+
+/* ---- the MGMT 623 Exam 3 practice exam (user, 2026-12-02): 30 MC + 6 TF + 3 bonus, no calculations ---- */
+test("audit", "the practice exam's 39 items join their chapters, well formed and with no giveaway lengths", () => {
+  const qs = CHAPTER_ORDER.flatMap(ch => CHAPTERS[ch].qs).filter(q => q.src === "practice");
+  if (qs.length !== 39) return "practice items " + qs.length;
+  const by = Object.fromEntries(CHAPTER_ORDER.map(ch => [ch, qs.filter(q => q.ch === ch).length]));
+  if (by[12] !== 7 || by[13] !== 8 || by[14] !== 8 || by[17] !== 9 || by[18] !== 7) return "per chapter " + JSON.stringify(by);
+  if (qs.filter(q => q.kind === "tf").length !== 6) return "true/false count";
+  const bad = qs.find(q => !/^Practice exam:/.test(q.e) || !(q.p >= 1 && q.p <= 6) || !(q.d >= 1 && q.d <= 3) ||
+    (q.kind === "mc" ? (q.a.length !== 4 || new Set(q.a).size !== 4 || q.a[0].length > 1.5 * Math.min(...q.a.slice(1).map(a => a.length)) && q.a[0].length === Math.max(...q.a.map(a => a.length))) : typeof q.tf !== "boolean"));
+  return !bad || "bad practice item " + bad.id + ": " + bad.q.slice(0, 50);
 });
 
 /* ============ boot ============ */
