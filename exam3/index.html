@@ -3025,7 +3025,7 @@ const CH18 = { ch: 18, qs: [], sa: [], pages: [] };
   T(6, ST, 3, "Too large a corporate compensation group risks losing touch with business-unit needs.", true, "Too big a corporate group is out of touch; too many unit staff reinvent the wheel and duplicate costs.");
 
   /* ---------- handbook pages ---------- */
-  const P = (n, title, pages, html) => CH18.pages.push({ n, title, from: `Ch 18 book pp. ${pages} · from your Exam 3 notesheet and book notes`, html });
+  const P = (n, title, pages, html) => CH18.pages.push({ n, title, from: `Ch 18 book pp. ${pages} · notesheet, book notes, and the 12-02-26 slides`, html });
   P(1, "Labor costs and headcount", LC, `<p class="hook"><b>Labor costs = (number of workers × hours) × (average cash pay + average benefits)</b>. Workers: core vs. contingent. Cash pay: base vs. variable.</p><p><b>Reduce headcount:</b> layoffs or reductions in force, exit incentives (buyouts), hiring freezes; flex the <b>contingent ring</b> around the core (Toyota cut contractors, not regular employees); fix the staffing mix (too many people at high levels).</p><ul><li>Age law (ADEA / OWBPA) limits targeting: workers 40+ get <b>21 days</b> to consider an exit offer and 7 days to revoke it.</li><li>Open buyouts can pay top performers to leave.</li><li>Survivors' morale falls; voluntary turnover rises.</li><li>Up-front costs: severance, higher unemployment insurance tax.</li><li>Cut too deep and the firm cannot rebound; layoff stock gains are short term.</li></ul>`);
   P(2, "Hours, benefits, fixed vs. variable pay", LC, `<p><b>Reduce hours:</b> furloughs or unpaid days (California: 2 days a month ≈ 10% cut). Keeps trained people for the rebound, but top performers may leave. <b>Overtime vs. hiring:</b> overtime is 1.5× pay, but avoids new hires' fixed benefit, recruiting, and selection costs.</p><p><b>Reduce benefits:</b> suspend the 401(k) match (about 1 in 4 firms in 2009, again in 2020); shift health costs; drop a DB pension (the PBGC pays, but capped).</p><p><b>Fixed → variable:</b> base pay is paid regardless of performance and raises compound; variable pay (bonuses, gainsharing, profit sharing) is re-earned each period, so costs flex with the business. A $15-a-week raise on $40,000 compounds to about $503,000 in 10 years, the same as a 26.8% bonus every year. Raise budgets are usually about 3% (2.2% in 2009). Pay risk can be unappealing to employees.</p>`);
   P(3, "Budgeting", BU, `<p><b>Top-down:</b> top management sets the total pay budget, allocates it down to units, and managers divide it (merit grids). The planned pay-level rise reflects the current year's rise, <b>ability to pay</b>, <b>market pressures</b>, <b>turnover effects</b>, and the <b>cost of living</b>.</p><p>% pay-level rise = 100 × (average pay at year end − average pay at start) ÷ average pay at start.</p><p><b>Turnover effect</b> = turnover rate times the planned increase: 15% × 6% = 0.9%, so on $1,000,000 the budget is $51,000, not $60,000. The CPI measures price changes, not a person's cost of living; budgeting from the CPI pays for inflation, not performance.</p><p><b>Bottom-up:</b> managers forecast each employee's raise; the forecasts are summed. Top-down = cost control; bottom-up = manager ownership (can overshoot). Most firms combine them.</p>`);
@@ -3041,30 +3041,30 @@ const CH18 = { ch: 18, qs: [], sa: [], pages: [] };
   const PERF_LEAVE = /(top|best|high|strong|star)[^.]{0,20}(performers?|employees|people|talent)[^.]{0,40}(leave|quit|go|take)/;
   S("headcount", 1, "How can a firm cut labor costs by reducing headcount, and what challenges does that bring?",
     "Labor costs equal the number of workers times hours, times average cash pay plus average benefits. A firm can reduce headcount through layoffs or reductions in force, voluntary buyouts or exit incentives, a hiring freeze, or by shrinking the contingent ring instead of core employees. Challenges: age discrimination law limits targeting older, higher-paid workers, who get 21 days to consider an exit offer and 7 days to revoke it; open buyouts can lead top performers to leave; survivors' morale falls and turnover rises; cuts carry up-front costs such as severance and higher unemployment tax; and cuts that go too deep leave the firm unable to rebound when business picks up.",
-    [count(2, "Layoffs, buyouts, or a hiring freeze", 1, /layoffs?|laid off|reductions? in force|\brifs?\b/, /buyouts?|exit incentives?/, /hiring freeze|freez\w*[^.]{0,20}hiring/),
-     item(2, "Shrink contingent workers before the core", /contingent/, /contractors?/),
+    [count(2, "Layoffs, buyouts or exit incentives, or fewer replacements", 1, /layoffs?|laid off|reductions? in force|\brifs?\b|eliminat\w* (positions|jobs)/, /buyouts?|exit incentives?/, /hiring freeze|freez\w*[^.]{0,20}hiring|fewer replacements|(not|stop) replac\w*/),
+     item(2, "Shrink contingent workers (temps, contractors) before the core", /contingent/, /contractors?/, /\btemps?\b|temporary/),
      item(2, "Age law limits targeting older workers", /\bage\b|\bolder\b|\badea\b|\bowbpa\b|\b40\b/, /21 days/),
-     item(2, "Top performers may take the buyout and leave", PERF_LEAVE, /most employable/),
-     count(2, "Morale, up-front costs, no rebound", 1, /morale|survivors?/, /severance|unemployment (insurance )?tax|up.front/, /rebound|business (returns|picks up|recovers)|rehir\w*|too deep/)]);
+     item(2, "Top performers or trained people may leave; capacity drops", PERF_LEAVE, /most employable/, /(lose|loss of|losing|lost)[^.]{0,20}(trained|skilled|experienced|knowledge|capacity)/, /reduc\w*[^.]{0,10}capacity/),
+     count(2, "Morale, severance and transition costs, slow rehiring", 1, /morale|survivors?|turnover/, /severance|transition costs?|unemployment (insurance )?tax|up.front/, /rebound|business (returns|picks up|recovers)|rehir\w*|too deep/)]);
   S("hours", 2, "How can a firm manage labor costs through hours, and what are the trade-offs?",
     "A firm can reduce hours instead of headcount, for example with furloughs or mandatory unpaid days; California's two furlough days a month cut pay about 10%. This keeps trained people for the rebound and causes less disruption, but top performers may leave. A firm can also use overtime instead of hiring: overtime for nonexempt workers costs 1.5 times the regular rate, but it avoids the fixed benefit, recruiting, and selection costs of new hires and gives flexibility.",
-    [item(2, "Furloughs or unpaid days instead of layoffs", /furlough\w*/, /unpaid (days?|leave|time)/, /(cut|reduc\w*|fewer|shorter)[^.]{0,20}hours/),
-     item(2, "Keeps trained people for the rebound", /(keep|keeps|retain\w*|hold\w*)[^.]{0,40}(workers|people|employees|talent|workforce|staff)/, /rebound|recover\w*|scale (back )?up|picks up/, /less disruption/),
-     item(2, "Top performers may leave", PERF_LEAVE),
+    [item(2, "Cut overtime, shorten workweeks, or furlough", /furlough\w*/, /unpaid (days?|leave|time)/, /(cut|reduc\w*|fewer|shorter)[^.]{0,20}(hours|overtime)/, /shorten\w*[^.]{0,15}(work)?weeks?/),
+     item(2, "Keeps (retains) trained people for the rebound", /(keep|keeps|retain\w*|hold\w*)[^.]{0,40}(workers|people|employees|talent|workforce|staff)/, /rebound|recover\w*|scale (back )?up|picks up/, /less disruption/),
+     item(2, "Employees earn less; schedules get harder; top performers may leave", PERF_LEAVE, /earn less|less (pay|income|money)|pay (cut|drops?|falls?)/, /schedul\w*/),
      item(2, "Overtime instead of hiring", /overtime[^.]{0,60}(instead|rather|than|hir\w*)/, /(instead of|rather than)[^.]{0,30}hir\w*/),
-     item(2, "Overtime avoids new benefit and recruiting costs", /(avoid\w*|sav\w*|no|without|lower)[^.]{0,40}(benefits?|recruit\w*|selection|hiring costs?)/)]);
+     item(2, "Benefit costs: some remain; overtime avoids new ones", /(avoid\w*|sav\w*|no|without|lower)[^.]{0,40}(benefits?|recruit\w*|selection|hiring costs?)/, /benefit costs?[^.]{0,20}(remain|stay|continue)/)]);
   const FV = "fixed pay|fixed|base pay|base salary|base|variable pay|variable|bonuses|bonus", FIXED = "fixed pay|fixed|base pay|base salary|base", VAR = "variable pay|variable|bonuses|bonus";
   S("variable", 2, "Explain how fixed and variable pay affect labor costs.",
     "Fixed base pay is paid regardless of performance, and merit raises add to base permanently, so they compound. Variable pay, such as bonuses, gainsharing, and profit sharing, must be re-earned each period, so labor costs rise and fall with the business automatically, without losing people. For example, a $15 a week raise on a $40,000 base compounds to about $503,000 over ten years, the same cash that could fund a 26.8% bonus every year. A higher ratio of variable to base pay makes costs more flexible, but the pay risk can be unappealing to employees, especially lower-paid ones.",
-    [{ ...item(2, "Fixed pay is paid regardless; raises compound", /regardless|no matter/, /permanent\w*|compound\w*/), scope: side(FV, FIXED) },
-     { ...item(2, "Variable pay is re-earned each period", /re.?earn\w*/, /(each|every) (year|period)/), scope: side(FV, VAR) },
+    [{ ...item(2, "Fixed pay is paid regardless; raises compound", /regardless|no matter/, /permanent\w*|compound\w*/, /(raise|increase)\w*[^.]{0,30}(future )?base/), scope: side(FV, FIXED) },
+     { ...item(2, "Variable pay is re-earned each period", /re.?earn\w*/, /(each|every) (year|period)/, /contingent on (results|performance)/, /(leave|leaves|keep|keeps)[^.]{0,20}base/), scope: side(FV, VAR) },
      { ...item(2, "Variable costs flex with the business", /(rise|fall|go up|go down|flex\w*|automatic\w*|move)[^.]{0,40}(business|performance|profits?|sales|revenue|bad times|good times)/, /flexib\w*/), scope: side(FV, VAR) },
      item(2, "Bonuses, gainsharing, profit sharing", /bonus(es)?/, /gain.?sharing/, /profit.?sharing/),
      item(2, "Employees may dislike the pay risk", /\brisk\w*|insecur\w*|uncertain\w*|unappealing|dislike/)]);
   S("topdown", 3, "How does top-down budgeting work, and what factors set the planned pay-level rise?",
     "In top-down budgeting, top management sets the total amount to spend on pay for the year and allocates it down to each unit, where managers divide it among employees, often with merit grids. The planned pay-level rise depends on how much average pay rose in the current year, the firm's ability to pay, competitive market pressures from pay surveys, turnover effects, and the cost of living. The turnover effect is the turnover rate times the planned increase, because leavers are replaced by lower-paid hires: 15% times 6% is 0.9%, so a $1 million payroll needs a $51,000 budget, not $60,000.",
     [item(2, "Top management sets the total and allocates it down", /(top|senior) (management|managers|leaders|executives)[^.]{0,60}(set|sets|decide|decides|determine|determines)/, /allocat\w*[^.]{0,30}down|down to (each )?(units?|managers?|departments?)/),
-     item(2, "Managers divide it with merit grids", /merit (grids?|guidelines?)/, /managers?[^.]{0,40}(divide|split|distribut\w*)/),
+     item(2, "Managers divide it by performance and range position (merit grids)", /merit (grids?|guidelines?)/, /managers?[^.]{0,40}(divide|split|distribut\w*)/, /range position/),
      count(2, "Ability to pay; market pressures", 1, /ability to pay|afford/, /\bmarket|competitive|surveys?/),
      item(2, "Turnover effects", /turnover/),
      count(2, "Cost of living; the current year's rise", 1, /cost of living|\bcpi\b|inflation/, /(last|current|prior|previous) (year|period)/)]);
@@ -3077,16 +3077,16 @@ const CH18 = { ch: 18, qs: [], sa: [], pages: [] };
      item(2, "Broad bands: flexibility within the budget", /broad.?bands?[^.]{0,60}flexib\w*/, /broad.?bands?[^.]{0,60}(budget|market reference)[^.]{0,30}control\w*/)]);
   const CR = "(?:below|under|less than) (?:1|one)|(?:above|over|greater than|more than) (?:1|one)";
   S("comparatio", 4, "What is a compa-ratio, and what can a ratio below 1 or above 1 tell you?",
-    "A compa-ratio is the average actual pay in a range divided by the range midpoint. Below 1, employees are paid below the midpoint, which can reflect many new hires, poor performers, or promotions so fast that few people reach the top of the range. Above 1, pay exceeds the policy midpoint, which can reflect high seniority, high performance, low turnover, few new hires, or slow promotion. It can be computed for a person, a range, a unit, or a function.",
-    [item(4, "Average actual pay divided by the range midpoint", /pay(?: in (?:a|the) range)?\s*(?:divided by|over|÷|\/)\s*(?:the |a )?(?:range )?midpoint/, /divide (?:the )?(?:average |actual )*pay(?: in (?:a|the) range)? by (?:the )?(?:range )?midpoint/, /ratio of (?:the )?(?:average |actual )*pay to (?:the )?(?:range )?midpoint/),
+    "A compa-ratio is employee pay divided by the range midpoint (for a group, the average actual pay in a range divided by the range midpoint). For example, $48,000 against a $60,000 midpoint is 0.80, or 20% below the midpoint; 1.10 is 10% above. Below 1, employees are paid below the midpoint, which can reflect many new hires, poor performers, or promotions so fast that few people reach the top of the range. Above 1, pay exceeds the policy midpoint, which can reflect high seniority, high performance, low turnover, few new hires, or slow promotion. It can be computed for a person, a range, a unit, or a function.",
+    [item(4, "Employee pay (or a group's average pay) divided by the range midpoint", /pay(?: in (?:a|the) range)?\s*(?:divided by|over|÷|\/)\s*(?:the |a )?(?:range )?midpoint/, /divide (?:the )?(?:average |actual )*pay(?: in (?:a|the) range)? by (?:the )?(?:range )?midpoint/, /ratio of (?:the )?(?:average |actual )*pay to (?:the )?(?:range )?midpoint/),
      { ...count(3, "Below 1: new hires, poor performers, fast promotion", 1.5, /new(ly)? (hires|hired|employees)|recent(ly)? hire\w*/, /(poor|low|weak) performers?/, /(fast|rapid|quick)\w*[^.]{0,20}promot\w*|promot\w*[^.]{0,20}(fast|rapid|quick)\w*/), scope: side(CR, "(?:below|under|less than) (?:1|one)") },
      { ...count(3, "Above 1: seniority, high performance, low turnover", 1.5, /seniority/, /high (performance|performers?)|top performers?/, /low turnover/, /few (new )?hires/, /(slow|low|few)[^.]{0,15}promot\w*/), scope: side(CR, "(?:above|over|greater than|more than) (?:1|one)") }]);
   S("transparency", 5, "Why communicate pay, and what are the advantages and challenges of pay transparency?",
     "Employees often misjudge pay: they overestimate pay in lower-level jobs and underestimate higher-level pay, so the structure looks compressed and high performance seems to pay off less. Transparency gives accurate perceptions, builds trust and fairness when the system is well designed, shows the link between pay and performance, and can sort in better performers; employees in open-pay firms are more satisfied with pay. Challenges: outcome transparency upsets below-average earners, because most people think they are above average, which leads to comparisons and job search; managers must defend every decision; privacy suffers; and openness exposes a poorly designed system. Process transparency, explaining how pay is set, is safer than outcome transparency about actual pay.",
-    [item(2, "Employees misjudge pay; the structure looks compressed", /overestimat\w*|underestimat\w*|misjudg\w*|misunderstand\w*/, /compress\w*/),
+    [item(2, "Employees misjudge pay or miss what is rewarded; understanding builds credibility", /overestimat\w*|underestimat\w*|misjudg\w*|misunderstand\w*/, /compress\w*/, /understand\w*/, /credib\w*/),
      count(2, "Accuracy, trust, a pay-performance link", 1, /accura\w*/, /\btrust/, /link[^.]{0,30}performance|performance[^.]{0,20}link/, /satisf\w*/, /sorting/),
      item(2, "Below-average earners get upset and compare", /(below|under).average/, /comparisons?/),
-     count(2, "Defend decisions, privacy, a bad system exposed", 1, /defend|justify/, /privacy/, /expos\w*|bad system|poorly designed/),
+     count(2, "Defend decisions, privacy, complex rules, a bad system exposed", 1, /defend|justify/, /privacy/, /expos\w*|bad system|poorly designed/, /complex|hard to explain|consisten\w*/),
      item(2, "Process transparency is safer than outcome transparency", /process transparency/, /how pay is (set|determined|decided)/, /process[^.]{0,40}outcome|outcome[^.]{0,40}process/)]);
   const CD = "centralized|decentralized|centralization|decentralization|centralize|decentralize";
   const CEN = side(CD, "centralized|centralization|centralize"), DEC = side(CD, "decentralized|decentralization|decentralize");
@@ -3189,6 +3189,113 @@ CHAPTERS[18] = CH18;
   c17(6, 2, "736–745", "Women's full-time earnings rose from about 60% of men's in 1980 to about what share in 2023?", ["About 83%", "About 60%", "About 100%", "About 45%"], "The women-to-men earnings ratio rose from about 60% (1980) to about 83% (2023).");
   c17(6, 2, "736–745", "Measured factors explain about what share of the gender earnings gap?", ["About 62%", "About 10%", "All of it", "None of it"], "Measured factors explain about 62%; the rest may be discrimination or unmeasured factors.");
   c17(6, 2, "736–745", "What does Goldin's 'greedy jobs' idea say?", ["Some jobs pay extra for long, inflexible hours", "Executives take too much pay", "Firms pay women more for flexible hours", "Unions raise all wages equally"], "Goldin: 'greedy jobs' pay a premium for long, inflexible hours, and the gap widens after the first child.");
+}
+
+/* Exam 3 audit (2026-12-02): questions from the 12-02-26 Chapter 18 slides and scenario questions for every chapter.
+   Sources: "12-02-26 Slides - Chapter 18 CANVAS.pptx" (explanations "Slide N:") and the Exam 3 Study Guide (explanations
+   "Study guide (Ch N): …", using only facts the chapter's slides already teach in this game). They join each chapter's
+   bank, so every route and town of that chapter draws them. src: "slides" or "scenario" keeps them out of the slide-bank checks. */
+{
+  const BANK = { 12: CH12, 13: CH13, 14: CH14, 17: CH17, 18: CH18 };   // the chapter registry loads later
+  const add = (ch, src) => (p, d, q, a, e, tf) => BANK[ch].qs.push(tf === undefined
+    ? { id: `${src === "slides" ? "x" : "s"}${ch}-${BANK[ch].qs.filter(x => x.src === src).length}`, ch, kind: "mc", p, d, q, a, e, src }
+    : { id: `${src === "slides" ? "x" : "s"}${ch}-${BANK[ch].qs.filter(x => x.src === src).length}`, ch, kind: "tf", p, d, q, tf, e, src });
+  const SL = add(18, "slides"), TF = (p, d, q, tf, e) => SL(p, d, q, undefined, e, tf);
+
+  /* ---- Chapter 18: the 12-02-26 slides ---- */
+  SL(1, 1, "On the Chapter 18 slides, labor costs equal…", ["Employees × (average cash pay + average benefits)", "Employees × average cash pay, with benefits left out", "Average benefits ÷ the number of employees", "Total revenue minus average cash pay per worker"],
+    "Slide 1: Labor costs = Employees × (Average cash pay + Average benefits).");
+  SL(1, 2, "A firm eliminates 30 positions instead of shortening everyone's workweek. Which challenge does slide 2 list?", ["Severance and transition costs arise up front", "Every remaining employee must earn less", "Benefit costs for remaining staff disappear", "Rehiring later becomes instant and free"],
+    "Slide 2: reducing headcount brings up-front severance and transition costs, lost trained employees, morale and turnover risk, and slow rehiring.");
+  SL(2, 2, "Twenty employees go from 40 to 36 hours a week at the same hourly pay. What happens to paid hours?", ["800 falls to 720: 80 fewer hours, a 10% cut", "800 falls to 760: 40 fewer hours, a 5% cut", "800 falls to 640: 160 fewer hours, a 20% cut", "800 falls to 796: 4 fewer hours, a 0.5% cut"],
+    "Slide 3: 20 × 40 = 800 hours; 20 × 36 = 720 hours; 80 fewer hours = 10% lower hourly payroll.");
+  SL(2, 2, "A retirement match falls from 4% to 2% of pay. For someone earning $60,000, employer contributions fall from…", ["$2,400 to $1,200", "$4,000 to $2,000", "$1,200 to $600", "$2,400 to $2,000"],
+    "Slide 4: at $60,000, a 4% match is $2,400 and a 2% match is $1,200.");
+  SL(2, 2, "Why can a bonus control costs better than a merit raise?", ["A raise adds to future base pay; a bonus generally does not", "A bonus is always larger than any raise", "A raise is contingent on results each year", "A bonus permanently raises the pay range"],
+    "Slide 5: a merit raise increases the future base-pay obligation; a bonus generally leaves base pay unchanged.");
+  SL(3, 1, "A $1,000,000 payroll gets a 4% pay-increase budget. How much is available for raises?", ["$40,000", "$4,000", "$400,000", "$14,000"],
+    "Slide 6: $1,000,000 × 4% = $40,000 for raises, allocated to units and then to employees.");
+  TF(3, 2, "A 4% raise budget means every employee receives a 4% raise.", false,
+    "Slide 6: a 4% budget does not mean every employee receives 4%; individual increases can differ within the budget.");
+  SL(4, 1, "A job's range is $50,000–$70,000. An employee earns $47,000. What is her rate called?", ["A green-circle rate: below the minimum", "A red-circle rate: above the maximum", "A midpoint rate: exactly at $60,000", "A compa-ratio rate: exactly 1.00"],
+    "Slide 7: pay below the range minimum is a green-circle rate; above the maximum is a red-circle rate.");
+  SL(4, 2, "An employee earns $48,000 and the range midpoint is $60,000. What is the compa-ratio?", ["0.80, or 20% below the midpoint", "1.25, or 25% above the midpoint", "0.48, or 52% below the midpoint", "1.20, or 20% above the midpoint"],
+    "Slide 8: compa-ratio = employee pay ÷ range midpoint; $48,000 ÷ $60,000 = 0.80 (20% below the midpoint).");
+  TF(4, 2, "Comparing compa-ratios by manager can point to possible overpayment or underpayment.", true,
+    "Slide 8: examine compa-ratio by manager to assess possible overpayment or underpayment.");
+  SL(5, 2, "A firm publishes how pay decisions work, its criteria and procedures, but not anyone's salary. This is…", ["Process transparency", "Outcome transparency", "Decentralized pay", "Top-down budgeting"],
+    "Slide 10: process transparency shares how pay decisions work; outcome transparency shares pay amounts, ranges, or distributions.");
+  TF(5, 1, "A well-designed pay system can lose credibility when employees do not understand how it works.", true,
+    "Slide 9: understanding clarifies what is rewarded; without it, a well-designed pay system can lose credibility.");
+  SL(6, 2, "Each business unit picks its own bonus measures. Which challenge comes with this?", ["Inconsistency across units and harder transfers", "Slower responses to local conditions", "Less local knowledge in pay decisions", "One bonus formula for the whole company"],
+    "Slide 11: decentralized pay brings local knowledge and quick responses, but inconsistency across units and harder employee transfers.");
+  SL(6, 3, "Corporate sets the budget, shared ranges, and compliance standards; units allocate raises within that budget. This is…", ["A hybrid: flexibility within corporate guidelines", "Fully centralized pay with no unit discretion", "Fully decentralized pay with no shared rules", "Outcome transparency across all units"],
+    "Slide 12: a hybrid approach combines common company rules with discretion for business units.");
+
+  /* ---- scenario questions, one set per chapter ---- */
+  const S12 = add(12, "scenario"), S13 = add(13, "scenario"), S14 = add(14, "scenario"), S17 = add(17, "scenario"), S18 = add(18, "scenario");
+  S12(3, 2, "Wage controls stop a factory from raising pay, so it adds a pension and a health plan to attract workers. Which reason for benefit growth is this?", ["Wage controls pushed employers to compete with benefits", "A law required every employer to offer a pension", "Workers asked for lower take-home pay overall", "Benefits were the only cost the firm could cut"],
+    "Study guide (Ch 12): reasons benefits grew — wage controls and unions, employer initiatives, cost and tax advantages, and government involvement.");
+  S12(5, 2, "In Dana's flexible plan, mostly employees who expect big medical bills choose the richest health option. What problem is this?", ["Adverse selection, raising the plan's cost per person", "Competitive parity with other local employers", "Cost sharing through a higher deductible", "A legally required benefit that cannot change"],
+    "Study guide (Ch 12): choice and flexibility have advantages (fit, cost control) and disadvantages, including adverse selection.");
+  S12(6, 2, "To slow rising health costs, an employer raises the deductible and asks employees to pay more of the premium. Which decision is this?", ["Who pays: cost sharing to contain costs", "Who is eligible: coverage for executives only", "Communication: explaining benefit value", "Choice: adding more plan options to the menu"],
+    "Study guide (Ch 12): administering benefits includes who receives them and who pays (cost containment).");
+  S12(4, 2, "A startup with a tight budget and young, mostly single staff is designing benefits. Which pair of factors is it weighing?", ["The employer's budget and the employees' needs", "Union contracts and a government mandate", "Executive perquisites and stock options", "Competitor wages and job evaluation points"],
+    "Study guide (Ch 12): employer factors (budget, competition, compliance) and employee factors (needs, fairness, choice) shape benefits.");
+  S12(2, 3, "A job pays $60,000 in wages. Using the course figure that benefits add about 42% of wages and salaries, about how much do benefits add?", ["About $25,000", "About $6,000", "About $60,000", "About $2,500"],
+    "Study guide (Ch 12): benefits' cost relative to wages — about 42% of wages and salaries (about 30% of total compensation); $60,000 × 0.42 ≈ $25,000.");
+  S12(1, 1, "Rival employers in town all offer health and retirement plans. Why does Lee's firm keep offering them too?", ["Leaving them out would put it at a hiring disadvantage", "The law requires every firm to match its rivals", "Benefits cost nothing when rivals offer them", "Employees never compare benefits across firms"],
+    "Study guide (Ch 12): benefits protect competitive parity — competitors offer them, so leaving them out is a disadvantage.");
+
+  S13(1, 1, "A warehouse worker hurts her back lifting boxes on the job. Which legally required program covers her medical costs and part of lost pay?", ["Workers' compensation", "Unemployment insurance", "Medicare", "Social Security retirement"],
+    "Study guide (Ch 13): legally required benefits — workers' compensation covers work-related injury.");
+  S13(1, 1, "Marco is laid off when his plant closes and looks for new work. Which program gives him temporary income?", ["Unemployment insurance", "Workers' compensation", "Medicare", "A defined benefit pension"],
+    "Study guide (Ch 13): legally required benefits — unemployment insurance provides temporary income after job loss.");
+  S13(2, 2, "Priya is eligible under FMLA and needs time off after her baby is born. What does FMLA generally give her?", ["Up to 12 weeks of job-protected, generally unpaid leave", "Twelve weeks of fully paid leave from the employer", "Six months of paid leave funded by Medicare", "Unpaid leave with no right to return to her job"],
+    "Study guide (Ch 13): FMLA — up to 12 work weeks of generally unpaid, job-protected leave, with health coverage continuing.");
+  S13(3, 2, "Plan A promises 1.5% of final salary per year of service. Plan B puts 5% of pay into an account that rises and falls with investments. Who bears the investment risk in Plan B?", ["The employee: it is a defined contribution plan", "The employer: it is a defined benefit plan", "The government, through Social Security", "No one: the account balance is guaranteed"],
+    "Study guide (Ch 13): defined benefit vs. defined contribution — DB promises a formula (employer risk); DC builds an account (employee risk).");
+  S13(4, 1, "Jordan breaks his leg and cannot work for six weeks. Which non-required benefit replaces part of his income meanwhile?", ["Short-term disability insurance", "Long-term disability insurance", "Life insurance with a death benefit", "Dental and vision coverage"],
+    "Study guide (Ch 13): short-term disability replaces income for a temporary absence; long-term disability covers continuing absence.");
+  S13(5, 2, "An employer with many working parents adds on-site child care and an employee assistance program. Why?", ["Additional benefits meet employee needs and aid retention", "Federal law requires both for every employer", "They replace the need for health insurance", "They lower Social Security taxes for parents"],
+    "Study guide (Ch 13): consider additional benefits employers may provide and why — to address employee needs.");
+
+  S14(2, 2, "Lena is promoted to supervisor and now earns less than her best-paid subordinate, who still earns overtime. What can the firm do?", ["Set a supervisory differential above the top subordinate", "Cut the subordinate's pay to the legal minimum", "Pay Lena only with long-term stock options", "Reclassify Lena as an independent contractor"],
+    "Study guide (Ch 14): supervisors need unique treatment — pay is compared with the highest-paid subordinate, often with a supervisory differential.");
+  S14(4, 2, "Shareholders vote 60–40 against a CEO's pay package in a say-on-pay vote. What happens?", ["The vote is advisory; the board may keep the plan", "The package is canceled automatically by law", "The CEO must repay every past bonus at once", "The compensation committee is dissolved"],
+    "Study guide (Ch 14): executives — say on pay is an advisory, nonbinding shareholder vote on executive pay.");
+  S14(5, 2, "A research lab wants to keep a top engineer who does not want to manage people. Which pay design fits?", ["A dual career ladder with a technical path", "A forced move into a management role", "Straight commission on product sales", "A seniority scale capped at entry pay"],
+    "Study guide (Ch 14): scientists and engineers — a dual career ladder lets them advance without moving into management.");
+  S14(6, 2, "A salesperson spends half her time on customer service and training new accounts. Why does her plan include base pay?", ["Base pay covers service and non-selling work", "Base pay for sales staff cannot vary by law", "Commission is not allowed for sales roles", "Base pay replaces the need for any quota"],
+    "Study guide (Ch 14): sales forces — base pay covers service and non-selling tasks; variable pay rewards selling.");
+  S14(6, 2, "A retailer hires temporary workers for eight weeks of holiday rush. Which pay challenge comes with them?", ["Keeping their pay fair next to permanent staff", "Placing them on engineers' maturity curves", "Letting them vote on executive pay plans", "Paying them the CEO's annual incentive"],
+    "Study guide (Ch 14): contingent workers add flexibility, but rates vary and fairness with permanent staff is a challenge.");
+  S14(3, 3, "A CEO package has a salary, an annual bonus, stock that vests over five years, a pension, and a company car. Which part targets sustained long-term results?", ["The stock vesting over five years", "The salary paid for the role", "The annual bonus for this year", "The company car as a perquisite"],
+    "Study guide (Ch 14): executives' types of pay — base salary, annual incentives, long-term incentives (sustained results), benefits, and perquisites.");
+
+  S17(1, 2, "Sam, a covered nonexempt cashier paid $14 an hour, works 46 hours in one workweek. What does the FLSA require for his 6 extra hours?", ["$21 an hour: 1.5 times his regular rate", "$14 an hour: his regular rate", "$28 an hour: double time for each hour", "Nothing extra: overtime is optional"],
+    "Study guide (Ch 17): FLSA overtime — covered, nonexempt workers earn 1.5 times the regular rate after 40 hours in a workweek.");
+  S17(1, 2, "A 15-year-old wants an after-school job at a burger shop. Which FLSA rule applies?", ["Child labor rules limit the hours of 14- and 15-year-olds", "Minors may work any hours with a parent's note", "The FLSA does not apply to anyone under 18", "Teens must earn double the minimum wage"],
+    "Study guide (Ch 17): FLSA child labor — limits for ages 14–15 and hazardous jobs barred at 16–17.");
+  S17(4, 2, "A man and a woman do substantially equal work, but he earns more because a formal seniority system credits his extra ten years. Under the Equal Pay Act this is…", ["Allowed: seniority is one of the four defenses", "Illegal: equal work always requires equal pay", "Allowed only if the woman agrees in writing", "Illegal unless the job titles are different"],
+    "Study guide (Ch 17): Equal Pay Act — legal criteria for differences are seniority, merit, quantity or quality of production, or a factor other than sex.");
+  S17(5, 2, "A firm requires a college degree for warehouse jobs that do not need one, and far fewer applicants of one race qualify. Which theory fits?", ["Disparate impact", "Disparate treatment", "Comparable worth", "Equal pay for equal work"],
+    "Study guide (Ch 17): disparate impact is a neutral practice that disproportionately harms a protected group.");
+  S17(5, 2, "A manager knowingly gives women smaller raises than men with the same performance ratings. Which theory fits?", ["Disparate treatment", "Disparate impact", "Comparable worth", "A seniority defense"],
+    "Study guide (Ch 17): disparate treatment is intentional, different treatment because of a protected characteristic.");
+  S17(6, 3, "A city's mostly female librarian job and mostly male maintenance job get similar job-evaluation points, but maintenance pays much more. Which approach would raise librarians' pay?", ["Comparable worth: pay by the job's evaluated value", "The Equal Pay Act: the jobs are identical", "Disparate treatment: the city acted on purpose", "Market pricing alone: pay what others pay"],
+    "Study guide (Ch 17): dissimilar jobs — the role of job evaluation and comparable worth plans.");
+
+  S18(2, 2, "A hotel expects a three-month slump but wants to keep its trained staff. Which approach from the slides fits?", ["Reduce hours or use furloughs instead of layoffs", "Lay off the most experienced employees first", "Raise base pay to keep morale high", "Move everyone to a decentralized pay plan"],
+    "Slide 3: cutting overtime, shortening workweeks, or furloughs retain employees while reducing paid work time.");
+  S18(2, 2, "Next year's profits are uncertain. Instead of 3% raises, a firm pays a one-time 3% bonus. Why?", ["The bonus does not raise future base-pay costs", "A bonus counts toward the range maximum", "A raise can be taken back next year", "A bonus lowers every employee's compa-ratio"],
+    "Slide 5: a merit raise increases the future base-pay obligation; a bonus generally leaves base pay unchanged.");
+  S18(3, 2, "Unit A receives $30,000 of the raise budget. Its manager gives top performers 6% and others 2%. Does that fit top-down budgeting?", ["Yes: raises can differ within the unit's budget", "No: everyone must get the same percentage", "No: units may not receive a share of budget", "Yes: but only if Unit B gets nothing"],
+    "Slide 6: managers distribute their unit's budget among employees using performance and range position; increases can differ.");
+  S18(4, 3, "For similar work, Manager X's team averages a compa-ratio of 1.15 and Manager Y's averages 0.85. What should HR check?", ["Possible overpayment on X's team, underpayment on Y's", "Nothing: compa-ratios are not compared by manager", "Whether Y's team members are red-circle rates", "Whether X's team should get the largest raises"],
+    "Slide 8: examine compa-ratio by manager to assess possible overpayment or underpayment.");
+  S18(6, 2, "A company with very different businesses lets each unit design its own pay. What is the main advantage?", ["Local knowledge, flexibility, and quick responses", "Identical pay rules across every unit", "Easier transfers between business units", "Stronger corporate oversight of pay"],
+    "Slide 11: decentralized pay brings local knowledge, flexibility, and quicker responses; the tradeoff is consistency.");
 }
 
 /* ============ engine: state, maps, movement, sight, encounters, text box, menus, input, loop, save ============
@@ -3512,7 +3619,7 @@ function startLoop() {
 
 /* ---------- short-answer grading (from Study Quest gradeSA) ----------
    rubric items: { p, l, re:[RegExp] } scores p if any regex matches; { p, l, count:[RegExp], each } scores each per match, up to p.
-   score = got / total (0..1). Answers under 12 words cap at 0.35.                                                                   */
+   score = got / total (0..1). Answers under 6 words cap at 0.35; an item whose key words all appear in one affirmed sentence earns half.                                                                   */
 /* Select only the stated side of a comparison. Unlabelled flex prose can still score. */
 function rubricContext(text, scope) {
   if (!scope) return text;
@@ -3658,15 +3765,25 @@ function affirmativeClaims(text) {
     .replace(/\b(?:do not|does not|don't|doesn't|cannot|can't) (?:fully|completely|entirely) (eliminate|close|erase|explain)\b/g, "only partly $1")
     // "no-poach" names a practice; its "no" is not a denial (Chapter 17).
     .replace(/\bno[- ]poach/g, "nopoach")
+    // Chapter 18: "not replacing people who leave" is a headcount tactic (fewer replacements), not a denial.
+    .replace(/\b(?:not|no longer) (?:replacing|replace|refilling|refill)\b/g, "fewer replacements")
     // A period between digits is a decimal (1.5 times, $7.25), not the end of a sentence.
     .split(/(?<!\d)\.|\.(?!\d)|[\n;]|\bbut\b/).map(dropDeniedClauses).join(". ");
+}
+/* Half credit for "understanding the idea": every key word of an item's label (stems of 3+ letter words, minus filler and
+   parenthetical examples) appears in one affirmed sentence, in any order, even without the full pattern. */
+const SA_KEY_STOP = new Set("the and for with from that this they their its are was were not but than more less each only who what when how why does into onto per vs".split(" "));
+function labelKeys(l) { return [...new Set(String(l).toLowerCase().replace(/\([^)]*\)/g, " ").split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !SA_KEY_STOP.has(w)).map(w => w.slice(0, 5)))]; }
+function keyIdeaIn(context, keys) {
+  return keys.length >= 2 && context.split(/\.\s*/).some(s => { const ws = s.split(/[^a-z0-9]+/); return keys.every(k => ws.some(w => w.startsWith(k))); });
 }
 function gradeSA(sa, text) {
   const raw = String(text || "").toLowerCase(), t = affirmativeClaims(normalizeAnswer(raw)), words = raw.split(/\s+/).filter(Boolean).length; let got = 0, tot = 0;
   const items = sa.rub.map(rb => { let g = 0; const context = rubricContext(t, rb.scope);
     if (rb.count) g = Math.min(rb.p, rb.count.filter(k => k.test(context)).length * rb.each); else if (rb.re.some(k => k.test(context))) g = rb.p;
+    else if (keyIdeaIn(context, labelKeys(rb.l))) g = rb.p / 2;
     got += g; tot += rb.p; return { l: rb.l, ok: Math.round(g * 10) / 10, p: rb.p }; });
-  let score = tot ? got / tot : 0; if (words < 12) score = Math.min(score, 0.35);
+  let score = tot ? got / tot : 0; if (words < 6) score = Math.min(score, 0.35);   // only very short answers are capped
   return { score, items, words };
 }
 
@@ -4055,7 +4172,7 @@ function showSA() {
   const b = B, sa = b.sa || (b.sa = b.saDeck[b.saI++ % b.saDeck.length]); b.phase = "sa"; b.hand = null;
   const box = $("box"); if (box) box.onclick = null;
   boxHTML(`<div class="bq"><span class="qch">${b.kind === "exam" ? `Q${EXAM.i + 1}/${EXAM.items.length} · ` : ""}Ch ${b.ch} · ${b.kind === "elite" ? "Elite ace" : b.kind === "exam" ? "Exam short answer" : "Leader"} · p.${sa.p}</span>${escH(sa.q)}</div>
-    <textarea id="saText" rows="5" placeholder="Type your answer. Full sentences score best (12+ words)."></textarea>
+    <textarea id="saText" rows="5" placeholder="Explain the idea in your own words. A sentence or two (6+ words) is enough."></textarea>
     <div class="sarow"><span id="wc">0 words</span><button id="saGo" class="go">Answer ▶</button></div>
     <ul class="notes" id="notesList" hidden></ul>
     <div class="bbar"><button data-act="team">TEAM</button><button data-act="bag">BAG</button>${notesButton(b)}</div>
@@ -4075,7 +4192,7 @@ function submitSA(text) {
   hudUpdate(); b.lock = (exam ? partial : !r.hit) ? readLock() : null;
   boxHTML(`<div class="sascore"><span id="sc">0</span>/10 ${exam ? `— ${r.score10 / 10}/1 point earned; ${round1(1 - r.score10 / 10)} point lost.` : r.hit ? "— hit!" : "— not enough to land a hit."}</div>
     <ul class="rub">${r.items.map(it => `<li class="${it.ok >= it.p ? "y" : it.ok > 0 ? "h" : "n"}">${it.ok >= it.p ? "✔" : it.ok > 0 ? "◐" : "✘"} ${escH(it.l)} <span>${it.ok}/${it.p}</span></li>`).join("")}</ul>
-    ${r.words < 12 ? `<div class="note">Under 12 words: capped at 3.5/10.</div>` : ""}
+    ${r.words < 6 ? `<div class="note">Under 6 words: capped at 3.5/10.</div>` : ""}
     <div class="res ${r.hit ? "ok" : "no"}">${exam ? `Champion lost <b>${r.dmg}</b> HP. Team lost <b>${r.taken}</b> HP.${EXAM.practice ? " Practice mode: team HP is preserved." : ""}` : r.hit ? `${escH(monName(me))} hits for <b>${r.dmg}</b>${r.match ? ' <span class="mult">×1.5</span>' : ""}.${r.notes ? " <i>(NOTES: half power)</i>" : ""}` : `${escH(monName(foe))} hits back for <b>${r.taken}</b>.`}${r.lvl ? ` <b>${escH(monName(me))} grew to Lv ${me.lvl}!</b>` : ""}</div>
     <details${(exam ? !partial : r.hit) ? "" : " open"}><summary>Model answer</summary><p>${escH(r.model)}</p></details><div class="tap" id="tapline"></div>`);
   countUp($("sc"), 0, r.score10, 500); readCountdown($("tapline"), b.lock, "Tap here or press A ▶");
@@ -5653,7 +5770,7 @@ function openStudySheet(ch, onClose) {
   const el = document.createElement("div"); el.id = "sheet";
   const close = () => { closeSheetEl(); setCustom(null); if (onClose) onClose(); };
   el.innerHTML = `<div class="bk"><div class="bkhead"><span>📋 Study sheet · ${LEADER_NAMES[ch]} · Chapter ${ch}</span><button class="x" aria-label="Close">✕</button></div><div class="bkbody">
-    <p>The leader asks these as short answers, book closed. Write 12+ words and cover the key ideas. NOTES work for the whole fight, at half power.</p>
+    <p>The leader asks these as short answers, book closed. Explain the key ideas in your own words; exact phrasing is not needed. NOTES work for the whole fight, at half power.</p>
     ${CHAPTERS[ch].sa.map(sa => `<div class="sq"><p><b>${escH(sa.q)}</b> <button class="go pg" data-p="${sa.p}">Study: Ch ${ch} p.${sa.p}</button></p>
       <ul>${sa.rub.map(cardText).filter(Boolean).map(t => `<li>${escH(t)}</li>`).join("")}</ul></div>`).join("")}</div></div>`;
   document.body.appendChild(el);
@@ -8994,7 +9111,7 @@ test("chapters", "the book lists only chapters with content", () => {
 });
 
 test("chapters", "chapter 13 has ten true/false questions from its slides", () => {
-  const tf = CH13.qs.filter(q => q.kind === "tf" && q.src !== "notes");
+  const tf = CH13.qs.filter(q => q.kind === "tf" && !q.src);
   if (tf.length !== 10) return "TF count " + tf.length;
   const bad = tf.find(q => typeof q.tf !== "boolean" || !(q.p >= 1 && q.p <= 6) || !(q.d >= 1 && q.d <= 3) || !/^Slide (9|1[0-6]):/.test(q.e) || !q.q);
   if (bad) return "bad TF " + bad.id;
@@ -9090,7 +9207,7 @@ const SA14_IDS = ["sa14-overview", "sa14-supervisors", "sa14-directors", "sa14-e
 
 /** Check a chapter's bank: size, TF count, hard questions, options, slide-cited explanations, pages. */
 function checkBank(C, lo, hi, slideRe, fromRe = /slides?/) {
-  C = { ...C, qs: C.qs.filter(q => q.src !== "notes") };   // slide questions only; tests/notesheet.js checks the rest
+  C = { ...C, qs: C.qs.filter(q => !q.src) };   // the chapter file's own questions; notesheet, slide-audit, and scenario questions have their own tests
   if (C.qs.length < lo || C.qs.length > hi) return "bank size " + C.qs.length;
   if (C.qs.filter(q => q.kind === "tf").length < 10) return "fewer than 10 TF";
   if (C.qs.filter(q => q.d === 3).length < 12) return "fewer than 12 hard questions";
@@ -9330,12 +9447,12 @@ test("ch18", "chapter 18 keeps the book's formulas and qualifiers", () => {
   const all = JSON.stringify(CH18);
   for (const must of ["average actual pay in a range divided by the range midpoint", "turnover rate times the planned increase", "21 days", "Process transparency", "flexibility within corporatewide principles"])
     if (!all.includes(must)) return "missing: " + must;
-  return CH18.qs.every(q => !/\bslide/i.test(q.e)) || "a Chapter 18 explanation cites slides";
+  return CH18.qs.filter(q => !q.src).every(q => !/\bslide/i.test(q.e)) || "a Chapter 18 book explanation cites slides";   // slide questions: tests/audit.js
 });
 test("ch18", "chapter 18 rubric patterns add only real words to the spelling list", () =>
   typeof CH18 === "undefined" ? "CH18 is not defined" : patternWordsAreReal(CH18, ["laid", "strong", "star", "talent", "quit", "returns", "recovers", "fewer", "shorter", "back",
     "profits", "sales", "good", "gain", "senior", "leaders", "executives", "decide", "decides", "determine", "determines", "departments", "split",
-    "afford", "prior", "previous", "weak", "rapid", "quick", "justify", "decided", "rigid", "lawsuit", "called"]));
+    "afford", "prior", "previous", "weak", "rapid", "quick", "justify", "decided", "rigid", "lawsuit", "called", "stop", "temporary", "loss", "skilled", "income", "continue"]));
 test("ch18", "chapter 18 creatures are Ledger type", () => {
   const ids = ["tallyram", "midpointer", "capybudget"];
   const bad = ids.find(id => !SPECIES[id] || SPECIES[id].type !== "ledger" || !SPR[id] || lintSprite(SPR[id]).length);
@@ -10765,6 +10882,63 @@ test("garden", "Parashade joins the poach board after the second Champion win, o
   if (!finishPoach(o.id, true)) return "poach failed";
   const m = G.team[G.team.length - 1];
   return m.sp === "parashade" && m.lvl === 29 && !poachOffers().some(o => o.sp === "parashade") || JSON.stringify(m);
+});
+
+/* Exam 3 audit (2026-12-02): 12-02-26 Ch 18 slides, the Exam 3 study guide, fairer short-answer grading, scenario questions. */
+const LOOSE = {
+  "sa18-ranges": "Ranges cap pay with a min and max. If you're paid over the max you get red circled and frozen. Under the min is green circled and gets raised. Broad bands are more flexible.",
+  "sa18-hours": "Cut overtime, shorten the workweek, or furlough people so you keep your employees. Workers earn less, schedules get harder, and some benefit costs still stay.",
+  "sa18-comparatio": "Compa ratio is an employee's pay over the range midpoint. 0.80 means 20% below the midpoint and 1.10 means 10% above. Below 1 can mean new hires; above 1 can mean seniority.",
+  "sa18-transparency": "Explaining how pay works helps people understand what gets rewarded and trust the system. Process transparency shares the rules; outcome transparency shares amounts, which can create comparisons and unhappiness.",
+  "sa18-headcount": "Layoffs, exit incentives, or not replacing people cut wages and benefits. But severance costs come first, you lose trained people, morale drops, and rehiring takes time.",
+  "sa17-disparate": "Disparate treatment is intentional discrimination like paying a woman less on purpose. Disparate impact is a neutral rule like a degree requirement that ends up hurting one group more.",
+  "sa13-required": "Workers comp covers job injuries. Social security pays retirement and disability. Medicare is health insurance for older people. Unemployment gives temporary income after a layoff.",
+  "sa12-flex": "Flexible plans let people pick what fits them and help control cost, but they are harder to administer and people may pick too little coverage or the sick pick the rich plan."
+};
+const auSA = id => CHAPTER_ORDER.flatMap(c => CHAPTERS[c].sa).find(x => x.id === id);
+
+/* ---- grading: understanding the idea is enough ---- */
+test("audit", "loosely worded but correct answers hit (6/10 or better)", () => {
+  const low = Object.entries(LOOSE).map(([id, t]) => [id, Math.round(gradeSA(auSA(id), t).score * 10)]).filter(([, v]) => v < 6);
+  return !low.length || low.map(x => x.join("=")).join(", ");
+});
+test("audit", "a short complete answer is not capped; only answers under 6 words are", () => {
+  const s = auSA("sa17-disparate");
+  const eight = gradeSA(s, "Treatment intentional; impact neutral rule harming group."), four = gradeSA(s, "Intentional versus neutral rule");
+  return eight.score > 0.35 && four.score <= 0.35 || `eight ${eight.score}, four ${four.score}`;
+});
+test("audit", "half credit needs every key idea word of an item in one sentence, and never for a denied claim", () => {
+  const s = auSA("sa18-ranges");
+  const yes = gradeSA(s, "Each job's range has a minimum and a maximum. Pay above the range maximum, red circle, is something firms watch.");
+  const no = gradeSA(s, "Each job's range has a minimum and a maximum. Red circle pay is not above the range maximum.");
+  return yes.items[1].ok > 0 && no.items[1].ok === 0 || `yes ${yes.items[1].ok}, no ${no.items[1].ok}`;
+});
+
+/* ---- Chapter 18: the 12-02-26 slides ---- */
+test("audit", "Chapter 18 has slide questions with the slides' numbers and examples", () => {
+  const qs = CH18.qs.filter(q => q.src === "slides");
+  if (qs.length < 12) return "slide questions " + qs.length;
+  const bad = qs.find(q => !/^Slide (1[0-2]|[1-9]):/.test(q.e) || !(q.p >= 1 && q.p <= 6) || (q.kind === "mc" && (q.a.length !== 4 || new Set(q.a).size !== 4)));
+  if (bad) return "bad " + bad.id;
+  const text = qs.map(q => q.q + " " + (q.a || []).join(" ") + " " + q.e).join(" ");
+  const need = [/720/, /\$1,200/, /\$40,000/, /0\.80/, /green.circle/i, /process transparency/i, /hybrid|guidelines/i, /bonus/i];
+  const miss = need.find(r => !r.test(text)); return !miss || "missing " + miss;
+});
+test("audit", "the compa-ratio follows the slide: employee pay ÷ range midpoint", () => {
+  const s = auSA("sa18-comparatio");
+  return /Employee pay/.test(s.rub[0].l) && /employee pay/i.test(s.model) && /0\.80|80%/.test(s.model) || s.rub[0].l;
+});
+
+/* ---- scenario questions for every chapter (routes and towns draw from their chapter's deck) ---- */
+test("audit", "each chapter has at least 5 scenario questions, sourced and well formed", () => {
+  for (const ch of CHAPTER_ORDER) {
+    const qs = CHAPTERS[ch].qs.filter(q => q.src === "scenario");
+    if (qs.length < 5) return `ch ${ch}: ${qs.length} scenarios`;
+    const bad = qs.find(q => q.ch !== ch || q.kind !== "mc" || !(q.p >= 1 && q.p <= 6) || !(q.d >= 1 && q.d <= 3) || q.a.length !== 4 || new Set(q.a).size !== 4 ||
+      !/^(Slide \d+|Study guide)/.test(q.e) || q.q.length < 60 || Math.max(...q.a.map(a => a.length)) === q.a[0].length && q.a[0].length > 1.6 * Math.min(...q.a.slice(1).map(a => a.length)));
+    if (bad) return "bad scenario " + bad.id;
+  }
+  return new Set(CHAPTER_ORDER.flatMap(ch => CHAPTERS[ch].qs.map(q => q.id))).size === CHAPTER_ORDER.reduce((n, ch) => n + CHAPTERS[ch].qs.length, 0) || "duplicate ids";
 });
 
 /* ============ boot ============ */
