@@ -174,7 +174,7 @@ body.monochrome{--c0:#ededed;--c1:#b7b7b7;--c2:#707070;--c3:#252525}body.monochr
     <div class="mid"><button data-k="start">START</button></div>
     <div class="ab"><button data-k="b">B</button><button data-k="a">A</button></div>
   </div>
-  <div id="keys" hidden><span>Arrows/WASD move · Z/Enter A · X/Esc B · Shift START · Tab bag · Ctrl+S save · F full screen</span> <button id="fsBtn" type="button" hidden>⛶ Full screen</button></div>
+  <div id="keys" hidden><span>Arrows/WASD move · Z/Enter A · X/Esc B · M START · Shift run (with shoes) · Tab bag · Ctrl+S save · F full screen</span> <button id="fsBtn" type="button" hidden>⛶ Full screen</button></div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 <script>
@@ -1590,6 +1590,8 @@ const ECON = {
   readLockMs: 3000,
   tower: { questions: 10, seconds: 12, payRight: 15, streakBonus: 5 },
   benchMax: 30, poachCost: 300, itemMax: 99,
+  shinyChance: 1 / 64,
+  draft: { level: 25, trainers: 7, rentals: 6, pick: 3, payBase: 150, payStep: 75 },   // Release 2: Draft Day (pay for win k = payBase + payStep × (k − 1))   // Release 2: a wild creature is shiny at this chance (looks only)
   /* The League (spec 2026-12-01 §4.4–4.5): Elite Four pay per win, every attempt; the Champion's practice exam */
   league: { memberPay: [600, 700, 800, 900], memberContracts: 1, champFirst: { pay: 3000, contracts: 5 }, champAgain: { pay: 1500, contracts: 2 }, passPoints: 35, margin: 8, exam: { mc: 30, tf: 10, sa: 3 } }
 };
@@ -1645,6 +1647,7 @@ function startHire(b) {
 /** Put a hired creature on the team, or on the bench when the team is full. Returns "team" | "bench" | null. */
 function addHired(mon) {
   mon.hp = mon.max; G.bench = G.bench || [];
+  if (mon.shiny && typeof rememberShiny === "function") rememberShiny(mon.sp, true);
   if (G.team.length < 6) { G.team.push(mon); return "team"; }
   if (G.bench.length < ECON.benchMax) { G.bench.push(mon); return "bench"; }
   return null;
@@ -1655,7 +1658,7 @@ function answerHire(b, i, roll) {
   record(q, right); b.q = null; b.hire = false;
   let taken = 0, signed = false, where = null;
   if (!right) { b.noMiss = false; deckFor(b.ch).miss(q.base); taken = foeDmg(foe); me.hp = Math.max(0, me.hp - taken); }
-  else if (roll < chance) { where = addHired(mkMon(foe.sp, foe.lvl)); signed = !!where; }
+  else if (roll < chance) { where = addHired(Object.assign(mkMon(foe.sp, foe.lvl), foe.shiny ? { shiny: true } : {})); signed = !!where; }
   return { right, signed, taken, where, chance, explain: q.e, ans: q.ans, opts: q.opts };
 }
 
@@ -2602,7 +2605,7 @@ function newSeed() { const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; f
 function newState() {
   return { v: 3, seed: newSeed(), map: "home", x: 3, y: 4, dir: "down", team: [], bag: {}, pages: { 12: Array(6).fill(false), 13: Array(6).fill(false), 14: Array(6).fill(false), 17: Array(6).fill(false), 18: Array(6).fill(false) },
            scraps: 0, scrapsByChapter: {13:0,14:0,17:0,18:0}, flags: {}, puzzles: {}, stats: {}, badge: 0, active: 0, starter: null, decks: {},
-           money: ECON.startMoney, journal: {seen:[],hired:[]}, bench: [], tower: { best: 0, runs: 0 },
+           money: ECON.startMoney, journal: {seen:[],hired:[]}, bench: [], tower: { best: 0, runs: 0, draft: 0 },
            league: { reached: false, wins: 0, best: 0, last: null, hof: [] } };
 }
 const G = newState();
@@ -2669,6 +2672,7 @@ function warpTo(map, x, y) {
 /* ---------- save ---------- */
 function saveGame() {
   if (typeof B !== "undefined" && B) return false;          // never mid-battle
+  if (typeof DRAFT !== "undefined" && DRAFT) return false;  // never during Draft Day: G.team holds rentals
   if (typeof TITLE_ON !== "undefined" && TITLE_ON) return false;   // the title holds a blank game; saving would erase the real one
   G.journal=normalizeJournal(G.journal,G);
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(G)); return true; } catch (e) { return false; }
@@ -2742,26 +2746,33 @@ function pickMenu(cancel) {
 function setCustom(c) { UI.mode = c ? "custom" : "walk"; UI.custom = c; }
 
 /* ---------- input: keyboard + touch pad ---------- */
-const input = { held: null, keys: [], stack: [], moves: [] };
+const input = { held: null, keys: [], stack: [], moves: [], run: false };   // run: Shift or the pad's B is held (running shoes)
 const KEYMAP = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right",
-                 z: "a", Z: "a", Enter: "a", " ": "a", x: "b", X: "b", Escape: "b", Backspace: "b", Shift: "start", m: "start", n: "notes", N: "notes" };
+                 z: "a", Z: "a", Enter: "a", " ": "a", x: "b", X: "b", Escape: "b", Backspace: "b", m: "start", M: "start", n: "notes", N: "notes" };
 function press(k) { input.keys.push(k); }
+/** The game key for a keyboard event. Shift makes letters capital and digits symbols, so fall back to lower case and the key code. */
+function keyOf(e) {
+  return KEYMAP[e.key] || (e.key && e.key.length === 1 ? KEYMAP[e.key.toLowerCase()] : null) ||
+    (/^[1-4]$/.test(e.key) ? "n" + e.key : /^Digit[1-4]$/.test(e.code || "") ? "n" + e.code[5] : null);
+}
 function bindInput() {
   if (bindInput.bound) return; bindInput.bound = true;
   addEventListener("keydown", e => {
     // Ctrl/Cmd+S saves the game (even while typing an answer) instead of opening the browser's save dialog.
     if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) { e.preventDefault(); if (!e.repeat && typeof quickSave === "function") quickSave(); return; }
     if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === "Shift") { input.run = true; return; }
     if (e.key === "Tab") { e.preventDefault(); if (!e.repeat) press("inv"); return; }
     if ((e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat && typeof toggleFullscreen === "function") toggleFullscreen(); return; }
-    const k = KEYMAP[e.key] || (/^[1-4]$/.test(e.key) ? "n" + e.key : null); if (!k) return;
+    const k = keyOf(e); if (!k) return;
     e.preventDefault();
     if (DIRS[k]) { if (!input.stack.includes(k)) input.stack.push(k); input.held = k; if (UI.mode !== "walk") { if (!e.repeat) press(k); } else if (!e.repeat) input.moves.push(k); }
     else if (!e.repeat) press(k);
   });
-  addEventListener("blur", () => { input.held = null; input.stack = []; input.moves.length = 0; });   // alt-tab must not leave a key held
+  addEventListener("blur", () => { input.held = null; input.stack = []; input.moves.length = 0; input.run = false; });   // alt-tab must not leave a key held
   addEventListener("keyup", e => {
-    const k = KEYMAP[e.key]; if (!DIRS[k]) return;
+    if (e.key === "Shift") { input.run = false; return; }
+    const k = keyOf(e); if (!DIRS[k]) return;
     input.stack = input.stack.filter(d => d !== k); input.held = input.stack[input.stack.length - 1] || null;
   });
   const pad = $("pad"); if (!pad) return;
@@ -2769,9 +2780,9 @@ function bindInput() {
     const b = e.target.closest("[data-k]"); if (!b) return; e.preventDefault();
     const k = b.dataset.k; b.classList.add("down");
     if (DIRS[k]) { input.held = k; if (UI.mode !== "walk") press(k); else input.moves.push(k); try { b.setPointerCapture(e.pointerId); } catch (_) {} }
-    else press(k);
+    else { if (k === "b") { input.run = true; try { b.setPointerCapture(e.pointerId); } catch (_) {} } press(k); }
   });
-  const up = e => { const b = e.target.closest && e.target.closest("[data-k]"); if (b) b.classList.remove("down"); if (b && DIRS[b.dataset.k] && input.held === b.dataset.k) input.held = null; };
+  const up = e => { const b = e.target.closest && e.target.closest("[data-k]"); if (b) b.classList.remove("down"); if (b && b.dataset.k === "b") input.run = false; if (b && DIRS[b.dataset.k] && input.held === b.dataset.k) input.held = null; };
   pad.addEventListener("pointerup", up); pad.addEventListener("pointercancel", up); pad.addEventListener("lostpointercapture", up);
   pad.addEventListener("contextmenu", e => e.preventDefault());
 }
@@ -2806,7 +2817,8 @@ function frame() {
   if (fade > 0) fade--;
   if (UI.mode !== "walk") { input.moves.length = 0; return; }
   if (walk) {
-    if (++walk.t >= STEP_FRAMES) {
+    walk.t += walk.run ? 2 : 1;   // running shoes: half the frames per step
+    if (walk.t >= STEP_FRAMES) {
       walk = null;
       if (input.queuedKey) { const q = input.queuedKey; input.queuedKey = null; if (!pending) press(q); }
       if (pending) { const p = pending; pending = null;
@@ -2819,7 +2831,7 @@ function frame() {
     const dir = input.moves.shift() || input.held;
     const fx = G.x, fy = G.y, fmap = G.map, r = stepPlayer(dir);
     if (r === "blocked") { bump = 6; return; }
-    walk = r === "warp" ? null : { fx, fy, t: 0, map: fmap };
+    walk = r === "warp" ? null : { fx, fy, t: 0, map: fmap, run: !!(input.run && G.flags.shoes) };
   }
 }
 function runFrames(n) { for (let i = 0; i < n; i++) frame(); }
@@ -3209,15 +3221,17 @@ function startBattle(o) {
   rememberCreature(o.foes[0].sp);
   saveGame(); // checkpoint the encounter tile before B disables saving
   G.active = Math.max(0, firstAlive());
-  const ch = o.kind === "elite" ? foeChapter(o.foes[0]) : o.ch || 12;
+  const ch = o.kind === "elite" || o.kind === "draft" ? foeChapter(o.foes[0]) : o.ch || 12;
   B = { kind: o.kind, foes: o.foes.map(f => ({ ...f })), fi: 0, ch, onEnd: o.onEnd || null, noMiss: true, name: o.name || "",
         phase: "msg", q: null, sa: null, hand: null, fx: { wipe: 26, flash: 0, knock: 0, hurt: 0 },
         saDeck: o.kind === "leader" ? shuffle(SA_POOLS[ch](), rng("sa")) : null, saI: 0,
         member: o.member, pay: o.pay || 0, contracts: o.contracts || 0, respawn: o.respawn || null, aceSA: null };
+  B.foes.forEach(f => delete f.shiny);   // trainer creatures are never shiny
+  if (o.kind === "wild" && SHINY_ROLL() < ECON.shinyChance) { B.foes[0].shiny = true; B.fx.sparkle = 70; rememberShiny(B.foes[0].sp); }
   setCustom({ key: battleKey, tick: battleTick });
   hudBuild();
   const f = B.foes[0], intro = o.intro ? [].concat(o.intro) : [];
-  const lines = B.kind === "wild" ? [...intro, `A wild ${monName(f).toUpperCase()} appeared!`]
+  const lines = B.kind === "wild" ? [...intro, f.shiny ? `A wild ★ SHINY ${monName(f).toUpperCase()} appeared!` : `A wild ${monName(f).toUpperCase()} appeared!`]
                                   : [...intro, `${B.name} wants to battle!`, `${B.name} sent out ${monName(f).toUpperCase()}!`];
   bmsg([...lines, `Go, ${monName(activeMon()).toUpperCase()}!`], nextTurn);
   return B;
@@ -3292,7 +3306,7 @@ function foeFainted() {
   const foe = B.foes[B.fi];
   if (B.fi + 1 < B.foes.length) {
     B.fi++; const nf = B.foes[B.fi]; rememberCreature(nf.sp); checkpointJournal(); hudUpdate();
-    if (B.kind === "elite") B.ch = foeChapter(nf);
+    if (B.kind === "elite" || B.kind === "draft") B.ch = foeChapter(nf);
     const lines = [`${monName(foe).toUpperCase()} is out of energy!`, `${B.name} sent out ${monName(nf).toUpperCase()}!`];
     if (notesLocked(B)) { B.notesOpen = false; lines.push(`${B.name}'s ${monName(nf).toUpperCase()} used NOTES LOCK! Your notes are sealed for the rest of this battle.`); }
     return bmsg(lines, () => { hudBuild(); nextTurn(); });
@@ -3302,11 +3316,12 @@ function foeFainted() {
 function meFainted() {
   const me = activeMon(), k = firstAlive();
   if (k >= 0) { G.active = k; return bmsg([`${monName(me).toUpperCase()} is out of energy!`, `Go, ${monName(activeMon()).toUpperCase()}!`], () => { hudBuild(); nextTurn(); }); }
-  bmsg([`${monName(me).toUpperCase()} is out of energy!`, B.kind === "elite" ? "Your whole team needs a break. You return to the League lobby…" : "Your whole team needs a break. You hurry back to the Wellness Center…"], () => endBattle({ won: false }));
+  bmsg([`${monName(me).toUpperCase()} is out of energy!`, B.kind === "elite" ? "Your whole team needs a break. You return to the League lobby…" : B.kind === "draft" ? "Your rentals are out of energy. The Draft Day run is over." : "Your whole team needs a break. You hurry back to the Wellness Center…"], () => endBattle({ won: false }));
 }
 /* Pay for a trainer, rival, or leader win; trainers and rivals also drop a scrap while that chapter's page 5 is missing.
    Returns the lines to show. A scrap that completes page 5 is announced here, not by the wild-battle page popup. */
 function trainerWinLines() {
+  if (B.kind === "draft") return draftWinLines();
   if (B.kind === "elite") { earn(B.pay); const reward = grantContracts(B.contracts); return [`${B.name} paid you $${B.pay} and ${reward.granted} contract${reward.granted === 1 ? "" : "s"}!`, ...reward.lines]; }
   const pay = trainerPay(B.foes, B.kind), lines = [`${B.name} paid you $${pay}!`]; earn(pay);
   if (B.kind !== "leader" && !G.pages[B.ch][4]) {
@@ -3471,7 +3486,7 @@ function battleKey(k) {
 function battleTick() {
   if (!B) return; const now = performance.now() / 1000;
   if (B.hand) { B.hand.opts.cols = narrow() ? 2 : 4; B.hand.tick(1 / 60, now); }
-  for (const k of ["wipe", "flash", "knock", "hurt"]) if (B.fx[k] > 0) B.fx[k]--;
+  for (const k of ["wipe", "flash", "knock", "hurt", "sparkle"]) if (B.fx[k] > 0) B.fx[k]--;
 }
 
 /* ---------- HUD plates (HTML over the canvas) ---------- */
@@ -3479,7 +3494,7 @@ function hudBuild() {
   const wrap = $("screenwrap"); if (!wrap || !B) return;
   let hud = $("hud"); if (!hud) { hud = document.createElement("div"); hud.id = "hud"; wrap.appendChild(hud); }
   const foe = B.foes[B.fi], me = activeMon();
-  const plate = (m, who) => `<div class="plate ${who}"><div class="pn">${escH(monName(m))} <span>Lv${m.lvl}</span></div>${typeTag(SPECIES[m.sp] ? SPECIES[m.sp].type : "")}
+  const plate = (m, who) => `<div class="plate ${who}"><div class="pn">${escH(monName(m))}${shinyMark(m)} <span>Lv${m.lvl}</span></div>${typeTag(SPECIES[m.sp] ? SPECIES[m.sp].type : "")}
     <div class="hp"><i class="ghost"></i><i class="cur"></i></div>${who === "me" ? `<div class="hpn"><span class="hpv">${m.hp}</span>/${m.max}</div>` : ""}</div>`;
   hud.innerHTML = plate(foe, "foe") + plate(me, "me") + `<div id="dmg"></div>`;
   hudUpdate(true);
@@ -3513,10 +3528,15 @@ function drawBattle(g) {
   const foe = B.foes[B.fi], me = activeMon(), bob = k => REDUCED ? 0 : Math.round(Math.sin(t * 2.2 + k) * 1);
   const drawMon = (m, x, y, flip, flash) => {
     if (!SPR[m.sp]) { g.fillStyle = W[3]; g.fillRect(x + 10, y + 12, 28, 30); return; }
-    drawSprite(g, m.sp, x, y, { flip, pal: flash && Math.floor(flash / 3) % 2 ? "flash" : undefined });
+    drawSprite(g, m.sp, x, y, { flip, pal: flash && Math.floor(flash / 3) % 2 ? "flash" : monPal(m) });
   };
   if (foe.hp > 0 || fx.flash) drawMon(foe, 88 + (fx.knock > 0 ? 3 : 0), 10 + bob(0), false, fx.flash);
   if (me) drawMon(me, 20 - (fx.hurt > 0 && Math.floor(fx.hurt / 3) % 2 ? 3 : 0), 80 + bob(1.3), true, fx.hurt);
+  if (fx.sparkle > 0 && fx.wipe <= 0) {   // a shiny's sparkle: small four-point stars around the foe
+    g.fillStyle = Math.floor(fx.sparkle / 4) % 2 ? "#fff6b0" : "#ffffff";
+    for (let k = 0; k < 5; k++) { const a = k * 1.26 + fx.sparkle / 9, sx = Math.round(112 + Math.cos(a) * 26), sy = Math.round(32 + Math.sin(a) * 20);
+      g.fillRect(sx - 2, sy, 5, 1); g.fillRect(sx, sy - 2, 1, 5); }
+  }
   if (fx.wipe > 0) { const k = fx.wipe / 26; g.fillStyle = W[3]; for (let y = 0; y < VIEW_H; y += 8) g.fillRect(0, y, VIEW_W, Math.ceil(8 * k)); }
 }
 PAL.flash = ["#ffffff", "#ffffff", "#f2ecd6", "#f2ecd6"];
@@ -3752,7 +3772,8 @@ function defineMaps() {
     warps: [{ x: 5, y: 0, to: "hollow", tx: 9, ty: 16 }, { x: 8, y: 35, to: "falls", tx: 10, ty: 1 }],
     signs: [{ x: 2, y: 5, text: ["PROBATION PATH", "Tall grass hides wild creatures. Beat them to find torn handbook scraps. Three scraps make a page."] }],
     wild: { rate: 25, table: [["deduckt", 2, 4, 30], ["advershell", 2, 4, 30], ["buzzroll", 2, 4, 30], ["vestpup", 3, 4, 10]] },
-    npcs: [{ id: "intern", x: 2, y: 12, spr: "intern", dir: "right",
+    npcs: [{ id: "courier", x: 10, y: 1, spr: "villager1", dir: "left", script: () => talkCourier() },
+           { id: "intern", x: 2, y: 12, spr: "intern", dir: "right",
              trainer: { sight: 6, flag: "tIntern", name: "INTERN JORDAN", team: [["buzzroll", 3]],
                         pre: ["INTERN JORDAN: Hey, new hire! Quick question — do you even know what benefits cost?"], after: ["INTERN JORDAN: I'm going back to read the handbook."] } },
            { id: "analyst", x: 10, y: 24, spr: "analyst", dir: "left",
@@ -3811,6 +3832,7 @@ const PAGE_EARNED = { 1: () => G.team.length > 0, 2: () => !!(G.puzzles.storeroo
   3: () => !!(G.puzzles.records && (G.puzzles.records.matched || []).length === 4), 4: () => !!G.flags.tRival,
   5: () => G.scraps >= 3, 6: () => !!(G.flags.tIntern && G.flags.tAnalyst) };
 function reconcilePages() {
+  if (typeof draftOnLoad === "function") draftOnLoad();   // a reload never resumes a Draft Day run
   for (const n in PAGE_EARNED) if (PAGE_EARNED[n]()) G.pages[12][n - 1] = true;
   if (G.flags.metVesta) G.flags.cliffLeft = true;
   if (typeof reconcileChapter13 === "function") reconcileChapter13();
@@ -3876,7 +3898,7 @@ function askCards(q, title, onResult) {
 }
 
 /* ---------------- people ---------------- */
-function monImg(sp, size = 96) { const c = spriteCanvas(sp); return c ? `<img class="mon" src="${c.toDataURL()}" width="${size}" height="${size}" alt="">` : ""; }
+function monImg(sp, size = 96, pal) { const c = spriteCanvas(sp, pal ? { pal } : {}); return c ? `<img class="mon" src="${c.toDataURL()}" width="${size}" height="${size}" alt="">` : ""; }
 function talkVesta() {
   if (!G.team.length) return say(["DIRECTOR VESTA: Welcome aboard! I'm Director Vesta.", "Last night's storm tore the Total Rewards Handbook apart. Its pages are all over the region.",
     "Your first assignment: rebuild Chapter 12, Employee Benefits. Collect four of its six pages, then prove it at the Cafeteria Gym.",
@@ -4016,6 +4038,13 @@ function askGate(g) {
 }
 
 /* ---------------- start menu ---------------- */
+/** COURIER DANA on Probation Path hands over the RUNNING SHOES once (spec §4.6). */
+function talkCourier() {
+  if (G.flags.shoes) return say([`COURIER DANA: Hold ${isDesktop() ? "Shift" : "B"} while you walk to run. Deadlines wait for no one.`]);
+  G.flags.shoes = true; saveGame();
+  say(["COURIER DANA: New hire? Onboarding forgot your RUNNING SHOES. Here!", "You got the RUNNING SHOES!",
+       "Hold B (phone) or Shift (computer) while you walk to move twice as fast. On a computer, START now opens with M."]);
+}
 function openStartMenu() {
   const ch=currentChapter();
   menu(["TEAM", "BAG", "BOOK", "SAVE / BACKUP", "BATTLE FRIEND", "RESTART", "COMPÉMON SPREADSHEET", "CLOSE"], i => {
@@ -4161,7 +4190,7 @@ function invKey(k) {
   if (d) { INV.focus = (INV.focus + d + rows.length) % rows.length; rows.forEach((b, i) => b.classList.toggle("on", i === INV.focus)); }
 }
 /* One creature as a line of text. */
-function monLine(m, i) { return `${escH(monName(m))} Lv${m.lvl} ${typeTag(SPECIES[m.sp].type)} ${m.hp}/${m.max} HP${i === 0 ? " · <b>lead</b>" : ""}`; }
+function monLine(m, i) { return `${escH(monName(m))}${shinyMark(m)} Lv${m.lvl} ${typeTag(SPECIES[m.sp].type)} ${m.hp}/${m.max} HP${i === 0 ? " · <b>lead</b>" : ""}`; }
 function drawInventory() {
   closeInvEl(); if (!INV) return;
   const el = document.createElement("div"); el.id = "inv"; const acts = [];
@@ -4187,7 +4216,8 @@ function drawInventory() {
       btn(`Coffee ×${bagCount("coffee")} (+20 HP) — Use`, () => { INV.pick = "coffee"; INV.focus = 0; drawInventory(); }) +
       btn(`Lunch ×${bagCount("lunch")} (full HP) — Use`, () => { INV.pick = "lunch"; INV.focus = 0; drawInventory(); }) + `</div>`;
   }
-  if(INV.tab === "bag" && !INV.pick && G.flags.foundCamera) body += `<h4>Key items</h4><div class="ibs">` + btn(`Monochrome Camera — ${G.flags.monochrome ? "Return to color" : "Switch to black & white"}`, () => { toggleMonochrome(); INV.msg=G.flags.monochrome?"Grayscale on. Same game, different lens.":"Color restored."; drawInventory(); }) + `</div>`;
+  if(INV.tab === "bag" && !INV.pick && G.flags.shoes) body += `<h4>Key items</h4><p>Running Shoes — hold B (phone) or Shift (computer) while you walk.</p>`;
+  if(INV.tab === "bag" && !INV.pick && G.flags.foundCamera) body += `${G.flags.shoes ? "" : "<h4>Key items</h4>"}<div class="ibs">` + btn(`Monochrome Camera — ${G.flags.monochrome ? "Return to color" : "Switch to black & white"}`, () => { toggleMonochrome(); INV.msg=G.flags.monochrome?"Grayscale on. Same game, different lens.":"Color restored."; drawInventory(); }) + `</div>`;
   el.innerHTML = `<div class="bk"><div class="bkhead"><span>🎒 Team & Bag</span><button class="x" aria-label="Close">✕</button></div><div class="bkbody">
     <nav class="tabs"><button class="go tab${INV.tab === "team" ? " cur" : ""}" data-tab="team">Team</button><button class="go tab${INV.tab === "bag" ? " cur" : ""}" data-tab="bag">Bag</button></nav>
     ${body}<p id="invMsg" role="status">${escH(INV.msg)}</p></div></div>`;
@@ -4392,9 +4422,11 @@ function doSwap(id, from, idx) {
 }
 
 /* ---------- poach board ---------- */
-/** The starters the player did not pick and has not poached yet. */
+/** The starters the player did not pick and has not poached yet; after the first Champion win, the Elite Four aces too. */
 function poachOffers() {
-  return STARTERS.filter(sp => sp !== G.starter && !G.flags["hq_poach_" + sp]).map(sp => ({ id: "poach_" + sp, sp, cost: ECON.poachCost }));
+  const aces = G.league && G.league.wins >= 1 && typeof ELITE !== "undefined" ? ELITE.map(e => e.team[e.team.length - 1][0]) : [];
+  const list = [...STARTERS.filter(sp => sp !== G.starter), ...aces.filter(sp => !STARTERS.includes(sp))];
+  return list.filter(sp => !G.flags["hq_poach_" + sp]).map(sp => ({ id: "poach_" + sp, sp, cost: ECON.poachCost }));
 }
 let poachDraws = 0;
 /** A hard (difficulty 3) question from the opened chapters, or difficulty 2 if none exist there. */
@@ -4412,7 +4444,7 @@ function finishPoach(id, right) {
 }
 
 /* ---------- NPC scripts ---------- */
-function monLabel(m) { return `${monName(m)} Lv${m.lvl}`; }
+function monLabel(m) { return `${monName(m)}${shinyMark(m)} Lv${m.lvl}`; }
 function talkBench() {
   say(["BENCH CLERK PIA: Extra hires wait on the bench between projects. Your team holds six."], () => menu(["Send a teammate to the bench", "Bring one back", "Leave"], i => {
     if (i === 0) {
@@ -4572,9 +4604,12 @@ function towerEnd(quit) {
 function talkTowerHost() {
   const best = (G.tower && G.tower.best) || 0;
   say([`TOWER HOST: ${ECON.tower.questions} fast questions, ${ECON.tower.seconds} seconds each. Right answers pay; streaks pay more.`, `Your best run: ${best}/${ECON.tower.questions}.`],
-    () => menu([`Start a run (${ECON.tower.questions} questions)`, "Rules", "Leave"], i => {
+    () => menu([`Start a run (${ECON.tower.questions} questions)`, `Draft Day (${ECON.draft.trainers} trainers)`, "Rules", "Leave"], i => {
       if (i === 0) return openTower();
-      if (i === 1) return say([`Each right answer pays $${ECON.tower.payRight}, plus $${ECON.tower.streakBonus} for every answer in your current streak.`,
+      if (i === 1) return say([`DRAFT DAY: pick ${ECON.draft.pick} of ${ECON.draft.rentals} rentals at Lv ${ECON.draft.level}, from creatures you have seen. Your own team waits outside.`,
+        `Beat ${ECON.draft.trainers} trainers in a row. HP restores between battles, and after each win you may swap a rental for one of theirs.`,
+        `Win k pays $${ECON.draft.payBase} + $${ECON.draft.payStep} × (k − 1). A loss ends the run. Best streak: ${(G.tower && G.tower.draft) || 0}/${ECON.draft.trainers}.`], openDraft);
+      if (i === 2) return say([`Each right answer pays $${ECON.tower.payRight}, plus $${ECON.tower.streakBonus} for every answer in your current streak.`,
         "Running out of time counts as wrong. After a miss, read the explanation; the clock waits for you.", "Press B, or tap Quit, to stop and collect what you earned so far."]);
     }));
 }
@@ -4743,9 +4778,11 @@ const FIELD_NOTES = {
 };
 /** Sanitize optional journal fields and recover current ownership from older saves. */
 function normalizeJournal(raw,state) {
+  if(typeof DRAFT!=='undefined'&&DRAFT&&state===G)state={...G,team:DRAFT.home.team};   // Draft Day rentals are never "hired"
   const ids=a=>Array.isArray(a)?a.filter(sp=>typeof sp==='string'&&Object.hasOwn(SPECIES,sp)):[];
   const hired=[...new Set([...ids(raw?.hired),...(state.team||[]).map(m=>m.sp),...(state.bench||[]).map(m=>m.sp),...(STARTERS.includes(state.starter)?[state.starter]:[])])];
-  return {seen:[...new Set([...ids(raw?.seen),...hired])],hired};
+  const shinyHired=[...new Set([...ids(raw?.shinyHired),...[...(state.team||[]),...(state.bench||[])].filter(m=>m&&m.shiny===true).map(m=>m.sp)])];
+  return {seen:[...new Set([...ids(raw?.seen),...hired])],hired,shinySeen:[...new Set([...ids(raw?.shinySeen),...shinyHired])],shinyHired};
 }
 /** Log an actual sighting. A hire remains in the history after a swap or bench move. */
 function rememberCreature(sp,hired=false) {
@@ -4843,15 +4880,15 @@ function closeSpreadsheet() {
 }
 function drawSpreadsheetRows() {
   const j=G.journal,query=$('dexSearch').value.trim().toLowerCase(),filter=$('dexFilter').value;
-  $('dexCounts').textContent=`${j.seen.length}/${Object.keys(SPECIES).length} seen · ${j.hired.length}/${Object.keys(SPECIES).length} hired`;
+  $('dexCounts').textContent=`${j.seen.length}/${Object.keys(SPECIES).length} seen · ${j.hired.length}/${Object.keys(SPECIES).length} hired · ★ ${j.shinySeen.length} shiny seen, ${j.shinyHired.length} hired`;
   const rows=Object.entries(SPECIES).map(([sp,s],i)=>({sp,s,i,seen:j.seen.includes(sp),hired:j.hired.includes(sp)})).filter(r=>
     (filter!=='seen'||r.seen)&&(filter!=='hired'||r.hired)&&(filter!=='missing'||!r.hired)&&(!query||(r.seen&&(r.s.name+' '+TYPES[r.s.type].name).toLowerCase().includes(query))));
-  $('dexRows').innerHTML=rows.map(r=>`<tr><td>${String(r.i+1).padStart(3,'0')}</td><td>${r.seen?`<button data-sp="${r.sp}">${escH(r.s.name)}</button>`:'<span class="unknown">???</span>'}</td><td>${r.seen?escH(TYPES[r.s.type].name):'—'}</td><td>${r.hired?'Hired ✓':r.seen?'Seen':'Unknown'}</td></tr>`).join('')||'<tr><td colspan="4">No matching sightings yet.</td></tr>';
+  $('dexRows').innerHTML=rows.map(r=>`<tr><td>${String(r.i+1).padStart(3,'0')}</td><td>${r.seen?`<button data-sp="${r.sp}">${escH(r.s.name)}</button>`:'<span class="unknown">???</span>'}</td><td>${r.seen?escH(TYPES[r.s.type].name):'—'}</td><td>${r.hired?'Hired ✓':r.seen?'Seen':'Unknown'}${j.shinyHired.includes(r.sp)?' ★ hired':j.shinySeen.includes(r.sp)?' ★ seen':''}</td></tr>`).join('')||'<tr><td colspan="4">No matching sightings yet.</td></tr>';
   document.querySelectorAll('#dexRows button').forEach(b=>b.onclick=()=>showCreatureNotes(b.dataset.sp));
 }
 function showCreatureNotes(sp) {
   if(!G.journal.seen.includes(sp))return;const s=SPECIES[sp],held=[...G.team,...(G.bench||[])].filter(m=>m.sp===sp).length;
-  $('dexDetail').innerHTML=`<div class="dex-mon">${monImg(sp)}<div><h3>${escH(s.name)}</h3><p>${typeTag(s.type)} · Ch ${TYPES[s.type].ch}</p><p>${G.journal.hired.includes(sp)?'Hired before':'Not hired yet'} · ${held} on team / bench now</p></div></div><p>${escH(s.dex)}</p><p><b>Where to look:</b> ${escH(FIELD_NOTES[sp]||'Keep exploring.')}</p>`;
+  $('dexDetail').innerHTML=`<div class="dex-mon">${monImg(sp)}${G.journal.shinySeen.includes(sp)?monImg(sp,96,shinyPal(SPR[sp].pal)):''}<div><h3>${escH(s.name)}</h3><p>${typeTag(s.type)} · Ch ${TYPES[s.type].ch}</p><p>${G.journal.hired.includes(sp)?'Hired before':'Not hired yet'} · ${held} on team / bench now</p></div></div><p>${escH(s.dex)}</p><p><b>Where to look:</b> ${escH(FIELD_NOTES[sp]||'Keep exploring.')}</p>`;
   $('dexDetail').scrollIntoView?.({block:'nearest'});
 }
 
@@ -5574,6 +5611,142 @@ function openExamReport(rep, onClose) {
 function closeExamReportEl() { const el = $("examReport"); if (el) el.remove(); }
 function closeExamReport() { const r = REPORT; REPORT = null; closeExamReportEl(); setCustom(null); if (r && r.onClose) r.onClose(); }
 
+/* ============ shinies: a rare alternate palette on wild creatures — spec §4.6, plan Release 2 Task 2 ============
+   Looks only. A wild foe is shiny when SHINY_ROLL() < ECON.shinyChance. Trainer creatures are never shiny.
+   The shiny palette is computed from the creature's own palette (sprite files stay untouched). */
+
+/** The roll for one wild encounter (tests replace it). Math.random, not the save's seed: a seeded stream restarts on every reload. */
+let SHINY_ROLL = () => Math.random();
+
+/** Rotate a "#rrggbb" color's hue by `deg` degrees, keeping its saturation and lightness. */
+function rotateHue(hex, deg) {
+  let [r, g, b] = hexRGB(hex).map(v => v / 255);
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (!d) return hex;
+  const s = d / (1 - Math.abs(2 * l - 1));
+  let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = ((h * 60 + deg) % 360 + 360) % 360;
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+  const [r1, g1, b1] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return "#" + [r1, g1, b1].map(v => Math.round((v + m) * 255).toString(16).padStart(2, "0")).join("");
+}
+/** The shiny palette for palette `name`: the two middle colors turn 150°, the lightest and darkest stay. Made once. */
+function shinyPal(name) {
+  const k = name + "*";
+  if (!PAL[k] && PAL[name]) { const p = PAL[name]; PAL[k] = [p[0], rotateHue(p[1], 150), rotateHue(p[2], 150), p[3]]; }
+  return k;
+}
+/** The palette name to draw creature `m` with: its shiny palette, or undefined for the normal one. */
+function monPal(m) { return m && m.shiny && SPR[m.sp] ? shinyPal(SPR[m.sp].pal) : undefined; }
+/** " ★" after a shiny creature's name in lists. */
+function shinyMark(m) { return m && m.shiny ? " ★" : ""; }
+/** Record a shiny sighting (and a shiny hire) in the journal. */
+function rememberShiny(sp, hired) {
+  if (!Object.hasOwn(SPECIES, sp)) return;
+  const j = G.journal = normalizeJournal(G.journal, G);
+  if (!j.shinySeen.includes(sp)) j.shinySeen.push(sp);
+  if (hired && !j.shinyHired.includes(sp)) j.shinyHired.push(sp);
+}
+
+/* ============ Draft Day (Battle Tower): rental teams against seven trainers — spec §4.6, plan Release 2 Task 4 ============
+   Pick 3 of 6 rentals (seen species or starters) at ECON.draft.level. Your own team waits outside: while DRAFT is set,
+   G.team holds the rentals and nothing is saved (saveGame refuses), so a reload always brings back the home team.
+   Questions follow each foe's chapter, from the normal decks. HP restores between battles. After a win you may swap one
+   rental for one of the beaten trainer's creatures. A loss ends the run; pay is collected when the run ends. */
+let DRAFT = null;        // { home: { team, active }, foes: [{ name, team: [[sp, lvl]] }], at, wins, earned }
+let DRAFT_LAST = null;   // the last finished run: { team, wins, earned } (for the end lines and tests)
+const DRAFT_NAMES = ["TEMP AGENT RUDY", "SCHEDULER MAE", "CLAIMS CLERK OTTO", "PAYROLL LEAD INES", "BENEFITS BROKER CAL", "PLAN AUDITOR NELL", "COMP DIRECTOR AUGUST"];
+const DRAFT_ROOM = { map: "tower", x: 4, y: 4 };
+
+/** Pay for the k-th win of a run (k from 1). */
+function draftPay(k) { return ECON.draft.payBase + ECON.draft.payStep * (k - 1); }
+/** Up to ECON.draft.rentals distinct species the player has seen, plus the starters, in random order. */
+function draftRentals(r) {
+  const pool = [...new Set([...(G.journal && G.journal.seen || []), ...STARTERS])].filter(sp => SPECIES[sp] && SPR[sp]);
+  return shuffle(pool, r).slice(0, ECON.draft.rentals);
+}
+/** Seven trainers with three creatures each from the opened chapters' types; levels rise from level − 1 to level + 1. */
+function draftTrainers(r) {
+  const open = openedChapters(), pool = Object.keys(SPECIES).filter(sp => SPR[sp] && open.includes(TYPES[SPECIES[sp].type].ch));
+  return DRAFT_NAMES.slice(0, ECON.draft.trainers).map((name, k) => {
+    const lvl = ECON.draft.level - 1 + Math.floor(k * 3 / ECON.draft.trainers);
+    return { name, team: shuffle(pool, r).slice(0, 3).map(sp => [sp, lvl]) };
+  });
+}
+/** Begin a run with the picked species. The home team is saved first and kept aside. */
+function draftStart(picks) {
+  saveGame();
+  DRAFT = { home: { team: G.team, active: G.active || 0 }, foes: draftTrainers(rngFor(G.seed, "draft|" + Date.now())), at: 0, wins: 0, earned: 0 };
+  G.team = picks.map(sp => mkMon(sp, ECON.draft.level)); G.active = 0;
+  return DRAFT;
+}
+/** The lines for a won Draft Day battle: count the win and add its pay to the run. */
+function draftWinLines() {
+  const d = DRAFT; d.wins++; const pay = draftPay(d.wins); d.earned += pay;
+  return [`Win ${d.wins}/${ECON.draft.trainers}! +$${pay} (run total $${d.earned}).`];
+}
+/** End the run: bring back the home team, pay what the run earned, keep the best streak, and save. */
+function draftEnd() {
+  const d = DRAFT; if (!d) return null;
+  DRAFT_LAST = { team: G.team.map(m => ({ ...m })), wins: d.wins, earned: d.earned };
+  G.team = d.home.team; G.active = d.home.active; DRAFT = null;
+  G.tower = G.tower || { best: 0, runs: 0, draft: 0 };
+  G.tower.draft = Math.max(G.tower.draft || 0, d.wins); earn(d.earned); saveGame();
+  return DRAFT_LAST;
+}
+/** A reload or import drops any run in memory (the save holds the home team). */
+function draftOnLoad() { DRAFT = null; }
+
+/* ---------- the run on screen ---------- */
+function draftMonLabel(sp) { return `${SPECIES[sp].name} Lv${ECON.draft.level} · ${TYPES[SPECIES[sp].type].name}`; }
+/** Pick three rentals one at a time, then start. Cancel before the third pick leaves without a run. */
+function openDraft() {
+  if (!G.team.length) return say(["TOWER HOST: Hire a teammate first. Draft Day needs a trainer, not a team."]);
+  const offer = draftRentals(rngFor(G.seed, "rentals|" + Date.now())), picks = [];
+  const pickNext = () => {
+    const left = offer.filter(sp => !picks.includes(sp));
+    menu(left.map(draftMonLabel), i => {
+      if (i < 0 || !left[i]) return say(["TOWER HOST: No draft today. Come back any time."]);
+      picks.push(left[i]);
+      if (picks.length < ECON.draft.pick) return pickNext();
+      draftStart(picks);
+      say([`Your rentals: ${picks.map(sp => SPECIES[sp].name).join(", ")}. Your own team waits in the lobby.`], draftNext);
+    }, `DRAFT DAY — pick rental ${picks.length + 1}/${ECON.draft.pick}`);
+  };
+  pickNext();
+}
+/** Send out the next trainer. */
+function draftNext() {
+  const d = DRAFT; if (!d) return; const t = d.foes[d.at];
+  say([`Trainer ${d.at + 1}/${ECON.draft.trainers}: ${t.name} steps up!`], () => startBattle({ kind: "draft", name: t.name,
+    foes: t.team.map(([sp, lvl]) => mkMon(sp, lvl)), respawn: DRAFT_ROOM, onEnd: draftAfterBattle }));
+}
+/** After each battle: a loss ends the run; a win heals the rentals, offers a swap, then the next trainer. */
+function draftAfterBattle(res) {
+  const d = DRAFT; if (!d) return;
+  if (!res.won) { const r = draftEnd(); return say([`Draft Day over: ${r.wins} win${r.wins === 1 ? "" : "s"}. You collect $${r.earned}.`, `Best streak: ${G.tower.draft}/${ECON.draft.trainers}.`]); }
+  G.team.forEach(m => m.hp = m.max);
+  const t = d.foes[d.at]; d.at++;
+  if (d.wins >= ECON.draft.trainers) { const r = draftEnd(); return say([`DRAFT DAY CLEARED! ${r.wins}/${ECON.draft.trainers} wins. You collect $${r.earned}.`, "Your own team is back with you."]); }
+  const beaten = t.team.map(([sp]) => sp);
+  menu([...beaten.map(sp => `Take ${draftMonLabel(sp)}`), "Keep my rentals"], i => {
+    if (i < 0 || i >= beaten.length) return draftBetween();
+    menu([...G.team.map(m => `${monName(m)} Lv${m.lvl}`), "Back"], k => {
+      if (k >= 0 && k < G.team.length) { const gone = monName(G.team[k]); G.team[k] = mkMon(beaten[i], ECON.draft.level); return say([`${gone} leaves. ${SPECIES[beaten[i]].name} joins your rentals!`], draftBetween); }
+      draftBetween();
+    }, `Drop which rental for ${SPECIES[beaten[i]].name}?`);
+  }, `Swap one rental for one of ${t.name}'s creatures?`);
+}
+/** Between battles: go on, or end the run and collect. Cancel shows the choice again. */
+function draftBetween() {
+  const d = DRAFT; if (!d) return;
+  menu([`Next: trainer ${d.at + 1}/${ECON.draft.trainers}`, `End the run and collect $${d.earned}`], i => {
+    if (i === 0) return draftNext();
+    if (i === 1) { const r = draftEnd(); return say([`You end the run with ${r.wins} win${r.wins === 1 ? "" : "s"} and collect $${r.earned}.`, "Your own team is back with you."]); }
+    draftBetween();
+  }, `Draft Day · ${d.wins} win${d.wins === 1 ? "" : "s"} · $${d.earned}`);
+}
+
 /* Portable, validated saves. No battle-room credentials belong in a story save. */
 /** League progress from a save (spec §4.4–4.5): bad or missing parts fall back to a fresh League. */
 function normalizeLeague(l) {
@@ -5647,7 +5820,7 @@ function normalizeSave(raw) {
   if (raw.team !== undefined && (!Array.isArray(raw.team) || raw.team.length > 6)) throw new Error("A save needs at most six teammates.");
   const cleanMon = m => {
     if (!m || !Object.hasOwn(SPECIES,m.sp) || !Number.isInteger(m.lvl) || m.lvl < 1 || m.lvl > MAX_LVL) throw new Error("Invalid creature in save.");
-    const mon = mkMon(m.sp,m.lvl); mon.hp = num(m.hp,0,mon.max,mon.max); mon.xp = num(m.xp,0,2,0); return mon;
+    const mon = mkMon(m.sp,m.lvl); mon.hp = num(m.hp,0,mon.max,mon.max); mon.xp = num(m.xp,0,2,0); if (m.shiny === true) mon.shiny = true; return mon;
   };
   state.team = (raw.team || []).map(cleanMon);
   if (raw.bench !== undefined && (!Array.isArray(raw.bench) || raw.bench.length > ECON.benchMax)) throw new Error(`A save holds at most ${ECON.benchMax} bench creatures.`);
@@ -5667,7 +5840,7 @@ function normalizeSave(raw) {
   if (raw.v === 3) state.money = num(raw.money,0,999999,0);
   else { state.money = ECON.startMoney; state.bag.contract = Math.min(ECON.itemMax, state.bag.contract + ECON.startContracts); }
   state.league = normalizeLeague(raw.league);
-  state.tower = {best:num(raw.tower?.best,0,ECON.tower.questions,0),runs:num(raw.tower?.runs,0,999999,0)};
+  state.tower = {best:num(raw.tower?.best,0,ECON.tower.questions,0),runs:num(raw.tower?.runs,0,999999,0),draft:num(raw.tower?.draft,0,ECON.draft.trainers,0)};
   state.flags = Object.fromEntries(Object.entries(raw.flags || {}).filter(([k,v]) => /^[a-zA-Z][\w]{0,50}$/.test(k) && typeof v === "boolean"));
   // Only plain JSON survives; exclude prototype keys before retaining puzzle/deck data.
   const clean = x => JSON.parse(JSON.stringify(x || {}), (k,v) => ["__proto__","constructor","prototype"].includes(k) ? undefined : v);
@@ -5708,6 +5881,7 @@ function normalizeSave(raw) {
 function exportSaveText() {
   if (B || (typeof ONLINE !== "undefined" && ONLINE)) throw new Error("Return to the map before exporting your save.");
   if (typeof TOWER !== "undefined" && TOWER) throw new Error("Finish or quit the Tower run before exporting your save.");
+  if (typeof DRAFT !== "undefined" && DRAFT) throw new Error("Finish the Draft Day run before exporting your save.");
   let state = G;
   if (TITLE_ON) {
     const saved=localStorage.getItem(SAVE_KEY);
@@ -5719,6 +5893,7 @@ function exportSaveText() {
 /** Validate first, persist next, then replace the running game. Failure leaves it unchanged. */
 function importSaveText(text) {
   if (B || (typeof ONLINE !== "undefined" && ONLINE)) throw new Error("Finish the battle before loading a save.");
+  if (typeof DRAFT !== "undefined" && DRAFT) throw new Error("Finish the Draft Day run before loading a save.");
   if (typeof text !== "string" || text.length > 200000) throw new Error("Save file is too large.");
   const file = JSON.parse(text);
   if (file.game !== "compemon-total-rewards" || file.format !== 1) throw new Error("Choose a Compémon save file.");
@@ -5900,6 +6075,7 @@ function quickSave() {
   if (typeof TITLE_ON !== "undefined" && TITLE_ON) { toast("Nothing to save yet. Choose Continue or New game first."); return false; }
   if ((typeof B !== "undefined" && B) || (typeof ONLINE !== "undefined" && ONLINE)) { toast("Can't save during a battle — the game saved when it began."); return false; }
   if (typeof TOWER !== "undefined" && TOWER) { toast("Finish or quit the Tower run to save its pay."); return false; }
+  if (typeof DRAFT !== "undefined" && DRAFT) { toast("Finish the Draft Day run to save. Your own team is safe."); return false; }
   const ok = saveGame(); toast(ok ? "Saved." : "Could not save. Check browser storage."); return ok;
 }
 /** A short message in the corner. */
@@ -8969,6 +9145,245 @@ test("review", "Champion grants remaining contract space and reports overflow wi
   }
   return true;
 }));
+
+/* Release 2 — spec 2026-12-01-chapters-league-design.md §4.6, plan 2026-12-01-release-2-extras.md */
+
+/** A walkable state on Probation Path's open south end, with a fresh input state. */
+function r2Reset(extra) {
+  econReset(Object.assign({ team: [mkMon("flexmunk", 10)], map: "path", x: 6, y: 33, dir: "down" }, extra || {}));
+  bindInput(); fade = 0; input.run = false; input.held = null; input.stack = []; input.moves.length = 0; input.keys.length = 0;
+}
+function r2Key(type, key) { const e = new KeyboardEvent(type, { key, bubbles: true, cancelable: true }); window.dispatchEvent(e); return e; }
+/** Frames one step east takes after it starts. */
+function r2StepFrames() {
+  const x0 = G.x; input.moves.push("right"); let n = 0;
+  runFrames(1); if (G.x !== x0 + 1) return `did not move (fade ${fade}, mode ${UI.mode}, pending ${!!pending}, at ${G.map} ${G.x},${G.y})`;
+  while (walk && n < 40) { runFrames(1); n++; }
+  return n;
+}
+
+/* ---- Task 1: running shoes ---- */
+test("shoes", "Shift no longer opens START; M does", () => {
+  r2Reset(); r2Key("keydown", "Shift"); runFrames(1); r2Key("keyup", "Shift");
+  if (UI.mode !== "walk") return "Shift opened " + UI.mode;
+  r2Key("keydown", "m"); runFrames(1);
+  const ok = UI.mode === "menu" && UI.opts[0] === "TEAM"; pickMenu(true);
+  return ok || "M did not open START: " + UI.mode;
+});
+test("shoes", "with shoes, holding Shift halves the step time; without shoes it does not", () => {
+  r2Reset(); r2Key("keydown", "Shift"); const slow = r2StepFrames(); r2Key("keyup", "Shift");
+  r2Reset({ flags: { shoes: true } }); const walkN = r2StepFrames();
+  r2Key("keydown", "Shift"); const run = r2StepFrames(); r2Key("keyup", "Shift");
+  return slow === STEP_FRAMES && walkN === STEP_FRAMES && run === STEP_FRAMES / 2 || `no shoes ${slow}, walk ${walkN}, run ${run}`;
+});
+test("shoes", "holding the pad's B button runs; letting go walks; blur clears it", () => {
+  r2Reset({ flags: { shoes: true } }); const b = document.querySelector('#pad [data-k="b"]'); if (!b) return "no B button";
+  b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 7 })); input.keys.length = 0;
+  const held = input.run, run = r2StepFrames();
+  b.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 7 }));
+  const after = input.run; input.run = true; dispatchEvent(new Event("blur"));
+  return held && run === STEP_FRAMES / 2 && !after && !input.run || `held ${held}, run ${run}, after ${after}, blur ${input.run}`;
+});
+test("shoes", "the Probation Path courier gives the shoes once, and the bag lists them", () => {
+  r2Reset(); const n = MAPS.path.npcs.find(n => n.id === "courier"); if (!n) return "no courier";
+  if (!canMove(MAPS.path, n.x - 1, n.y) && !canMove(MAPS.path, n.x, n.y + 1)) return "courier cannot be reached";
+  n.script(n); for (let i = 0; i < 10 && UI.mode === "text"; i++) advanceText();
+  if (!G.flags.shoes) return "no shoes";
+  n.script(n); const again = UI.mode === "text"; for (let i = 0; i < 10 && UI.mode === "text"; i++) advanceText();
+  openInventory("bag"); const listed = /Running Shoes/.test($("inv").textContent); closeInventory();
+  return again && listed || `again ${again}, listed ${listed}`;
+});
+test("shoes", "desktop key hints name M for START and Shift for running", () => {
+  const t = $("keys").textContent; return /M START/.test(t) && /Shift run/.test(t) && !/Shift START/.test(t) || t;
+});
+
+/* ---- Task 2: shinies ---- */
+/** Run fn with the shiny roll forced to `v`; always restores the real roll. */
+function withShinyRoll(v, fn) { const keep = SHINY_ROLL; SHINY_ROLL = () => v; try { return fn(); } finally { SHINY_ROLL = keep; } }
+test("shiny", "a wild creature is shiny at 1 in 64, with its own palette and a sparkle", () => withShinyRoll(0, () => {
+  if (ECON.shinyChance !== 1 / 64) return "chance " + ECON.shinyChance;
+  r2Reset(); startBattle({ kind: "wild", ch: 12, foes: [mkMon("deduckt", 3)] });
+  const f = B.foes[0], intro = $("box").textContent, base = PAL[SPR.deduckt.pal], alt = PAL[monPal(f)];
+  const ok = f.shiny === true && /SHINY/.test(intro) && B.fx.sparkle > 0 && alt && alt[0] === base[0] && alt[3] === base[3] && (alt[1] !== base[1] || alt[2] !== base[2]);
+  const star = /★/.test($("hud").textContent); econReset();
+  return ok && star || `shiny ${f.shiny}, intro ${intro}, sparkle ${B && B.fx.sparkle}, pal ${alt}, star ${star}`;
+}));
+test("shiny", "a roll at or above the chance is normal; trainer creatures are never shiny", () => {
+  const normal = withShinyRoll(1 / 64, () => { r2Reset(); startBattle({ kind: "wild", ch: 12, foes: [mkMon("deduckt", 3)] }); const s = !!B.foes[0].shiny; econReset(); return s; });
+  const trainer = withShinyRoll(0, () => { r2Reset(); startBattle({ kind: "trainer", name: "T", ch: 12, foes: [mkMon("deduckt", 3), mkMon("buzzroll", 3)] }); const s = B.foes.some(f => f.shiny); econReset(); return s; });
+  return !normal && !trainer && monPal(mkMon("deduckt", 3)) === undefined || `normal ${normal}, trainer ${trainer}`;
+});
+test("shiny", "a hired shiny stays shiny, and the journal records shiny seen and hired", () => withShinyRoll(0, () => {
+  r2Reset({ bag: { coffee: 0, lunch: 0, contract: 5 } }); econBattle({ kind: "wild", ch: 12, foes: [mkMon("buzzroll", 3)] });
+  startHire(B); const r = answerHire(B, B.q.ans, 0), m = G.team[G.team.length - 1];
+  const ok = r.signed && m.sp === "buzzroll" && m.shiny === true && G.journal.shinySeen.includes("buzzroll") && G.journal.shinyHired.includes("buzzroll");
+  econReset(); return ok || `signed ${r.signed}, mon ${JSON.stringify(m)}, journal ${JSON.stringify(G.journal)}`;
+}));
+test("shiny", "the shiny flag survives bench, save, reload, and backup", () => {
+  r2Reset({ team: [mkMon("flexmunk", 10), Object.assign(mkMon("buzzroll", 5), { shiny: true })] });
+  toBench(1); if (!G.bench[0].shiny) return "bench lost it";
+  fromBench(0); saveGame(); if (!loadGame()) return "load failed";
+  if (!G.team[1].shiny || G.team[0].shiny) return "reload: " + JSON.stringify(G.team);
+  const text = exportSaveText(); G.team[1].shiny = false; importSaveText(text);
+  const journal = normalizeSave({ ...JSON.parse(text).state, journal: { seen: [], hired: [], shinySeen: ["buzzroll", "nope", 3], shinyHired: ["buzzroll"] } }).journal;
+  return G.team[1].shiny === true && G.team[0].shiny === undefined && journal.shinySeen.join() === "buzzroll" && journal.shinyHired.join() === "buzzroll" || "backup: " + JSON.stringify(G.team) + JSON.stringify(journal);
+});
+test("shiny", "the team panel, bench menu, and Spreadsheet show a star", () => {
+  r2Reset({ team: [Object.assign(mkMon("buzzroll", 5), { shiny: true }), mkMon("flexmunk", 5)], journal: { seen: ["buzzroll", "flexmunk"], hired: ["buzzroll", "flexmunk"], shinySeen: ["buzzroll"], shinyHired: ["buzzroll"] } });
+  const line = monLine(G.team[0], 0), plain = monLine(G.team[1], 1), label = monLabel(G.team[0]);
+  openSpreadsheet(); const dex = $("dexRows").textContent, counts = $("dexCounts").textContent; closeSpreadsheet();
+  return /★/.test(line) && !/★/.test(plain) && /★/.test(label) && /★/.test(dex) && /1 shiny/.test(counts) || `line ${line}, label ${label}, dex ${dex.slice(0, 80)}, counts ${counts}`;
+});
+
+/* ---- Task 3: League poaching ---- */
+test("poach", "the Elite aces join the poach board only after the first Champion win", () => {
+  const aces = ELITE.map(e => e.team[e.team.length - 1][0]);
+  r2Reset({ starter: "flexmunk", badge: 5, league: { reached: true, wins: 0, best: 0, last: null, hof: [] } });
+  const before = poachOffers().map(o => o.sp);
+  if (aces.some(sp => before.includes(sp)) || before.join() !== "coverdillo,ibexec") return "before the win: " + before;
+  G.league.wins = 1; const after = poachOffers().map(o => o.sp);
+  return aces.every(sp => after.includes(sp)) && after.length === 6 && new Set(after).size === 6 || "after the win: " + after;
+});
+test("poach", "a poached ace leaves the board and joins at the lead's level", () => {
+  r2Reset({ starter: "flexmunk", badge: 5, money: 5000, team: [mkMon("flexmunk", 27)], league: { reached: true, wins: 1, best: 40, last: null, hof: [] } });
+  const sp = ELITE[3].team[3][0], o = poachOffers().find(o => o.sp === sp); if (!o) return "no offer for " + sp;
+  if (finishPoach(o.id, false) || G.money !== 5000) return "a wrong answer cost money or signed";
+  if (!finishPoach(o.id, true)) return "a right answer did not sign";
+  const m = G.team[G.team.length - 1];
+  return m.sp === sp && m.lvl === 27 && G.money === 5000 - o.cost && !poachOffers().some(p => p.sp === sp) || `mon ${JSON.stringify(m)}, money ${G.money}`;
+});
+
+/* ---- Task 4: Draft Day ---- */
+/** A Tower-ready state at 4 badges with a known home team, standing in the Battle Tower. */
+function dfReset(extra) {
+  lgReset(Object.assign({ map: "tower", x: 4, y: 3, dir: "up", money: 100, team: [mkMon("flexmunk", 30), Object.assign(mkMon("coverdillo", 22), { hp: 11 })], active: 1,
+    journal: { seen: ["flexmunk", "coverdillo", "deduckt", "buzzroll", "vestpup", "optowl", "salarite"], hired: ["flexmunk", "coverdillo"] } }, extra || {}));
+  if (typeof DRAFT !== "undefined") DRAFT = null; fade = 0; saveGame();
+}
+const dfHome = () => JSON.stringify({ team: G.team, active: G.active });
+/** Advance text and pick menu options by label until a battle starts or nothing is open. `pick(opts)` returns an index. */
+function dfDrive(pick) {
+  for (let i = 0; i < 60 && !B; i++) {
+    passRead();
+    if (UI.mode === "text") advanceText();
+    else if (UI.mode === "menu") { const k = pick(UI.opts); UI.oi = k < 0 ? 0 : k; pickMenu(k < 0); }
+    else return "";
+  }
+  return "";
+}
+/** Start a Draft Day run from the host with the first three offered rentals. */
+function dfStart() {
+  talkTowerHost(); let picked = 0;
+  dfDrive(o => { const d = o.findIndex(x => /^Draft Day/.test(x)); if (d >= 0) return d; if (/Lv ?25/.test(o[0]) && picked < 3) { picked++; return 0; } return o.length - 1; });
+  return B && B.kind === "draft" ? "" : "no draft battle (mode " + UI.mode + ")";
+}
+test("draft", "rentals come only from seen creatures and the starters, six distinct at level 25", () => {
+  dfReset(); const offer = draftRentals(rngFor("TEST", "draft"));
+  const allowed = new Set([...G.journal.seen, ...STARTERS]);
+  if (offer.length !== 6 || new Set(offer).size !== 6 || offer.some(sp => !allowed.has(sp))) return "offer " + offer;
+  dfReset({ journal: { seen: [], hired: [] } }); const few = draftRentals(rngFor("TEST", "draft"));
+  return few.length === 3 && few.every(sp => STARTERS.includes(sp)) || "few " + few;
+});
+test("draft", "the host offers Draft Day beside the rapid-fire run", () => {
+  dfReset(); talkTowerHost(); for (let i = 0; i < 5 && UI.mode === "text"; i++) advanceText();
+  const o = UI.opts.slice(); pickMenu(true);
+  return /^Start a run/.test(o[0]) && o.some(x => /^Draft Day/.test(x)) || o.join(" | ");
+});
+test("draft", "a full run beats seven trainers, pays by win, saves the best streak, and returns the home team", () => {
+  dfReset(); const home = dfHome(), money = G.money; let e = dfStart(); if (e) return e;
+  if (G.team.length !== 3 || G.team.some(m => m.lvl !== ECON.draft.level)) return "rentals " + JSON.stringify(G.team);
+  for (let k = 0; k < ECON.draft.trainers; k++) {
+    if (!B) return "no battle " + k; e = lgPlay(true); if (e) return e;
+    if (k < ECON.draft.trainers - 1 && G.team.some(m => m.hp !== m.max)) return "HP not restored after win " + (k + 1);
+    dfDrive(o => o.findIndex(x => /^Keep|^Next/.test(x)));
+  }
+  for (let i = 0; i < 10 && UI.mode === "text"; i++) advanceText();
+  let pay = 0; for (let k = 1; k <= ECON.draft.trainers; k++) pay += ECON.draft.payBase + ECON.draft.payStep * (k - 1);
+  const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+  return !DRAFT && dfHome() === home && G.money === money + pay && G.tower.draft === 7 && saved.tower.draft === 7 && JSON.stringify(saved.team) === JSON.stringify(G.team)
+    || `draft ${!!DRAFT}, home ${dfHome() === home}, money ${G.money - money} vs ${pay}, best ${G.tower.draft}`;
+});
+test("draft", "a loss ends the run in the Tower with the home team exactly as it was", () => {
+  dfReset({ tower: { best: 0, runs: 0, draft: 3 } }); const home = dfHome(), money = G.money; let e = dfStart(); if (e) return e;
+  e = lgPlay(false); if (e) return e;
+  for (let i = 0; i < 10 && UI.mode === "text"; i++) advanceText();
+  return !DRAFT && dfHome() === home && G.map === "tower" && G.money === money && G.tower.draft === 3 || `draft ${!!DRAFT}, home ${dfHome()}, map ${G.map}, money ${G.money - money}`;
+});
+test("draft", "during a run nothing stores the rentals: save, export, import, journal", () => {
+  dfReset(); const stored = localStorage.getItem(SAVE_KEY); let e = dfStart(); if (e) return e;
+  lgPlay(true); const rentals = G.team.map(m => m.sp);
+  const save = saveGame(); let exp = false, imp = false;
+  try { exportSaveText(); } catch (_) { exp = true; }
+  try { importSaveText(stored); } catch (_) { imp = true; }
+  checkpointJournal();
+  const after = JSON.parse(localStorage.getItem(SAVE_KEY)), hired = normalizeJournal(G.journal, G).hired;
+  const leaked = rentals.filter(sp => !["flexmunk", "coverdillo"].includes(sp) && (hired.includes(sp) || after.journal.hired.includes(sp)));
+  const ok = !save && exp && imp && JSON.stringify(after.team) === JSON.stringify(JSON.parse(stored).team) && !leaked.length;
+  dfDrive(o => o.findIndex(x => /^End the run/.test(x))); for (let i = 0; i < 10 && UI.mode === "text"; i++) advanceText();
+  return ok && !DRAFT || `save ${save}, export refused ${exp}, import refused ${imp}, leaked ${leaked}, draft ${!!DRAFT}`;
+});
+test("draft", "after a win you may swap one rental for a beaten trainer's creature", () => {
+  dfReset(); let e = dfStart(); if (e) return e; const beaten = B.foes.map(f => f.sp); lgPlay(true);
+  let took = null;
+  dfDrive(o => { if (/^Take /.test(o[0])) { took = beaten[0]; return 0; } if (/Lv ?\d/.test(o[0]) && took) return 1; return o.findIndex(x => /^End the run/.test(x)); });
+  const swapped = DRAFT === null && took; for (let i = 0; i < 10 && UI.mode === "text"; i++) advanceText();
+  return swapped && typeof DRAFT_LAST !== "undefined" && DRAFT_LAST.team[1].sp === took && DRAFT_LAST.team[1].lvl === ECON.draft.level || `took ${took}, last ${typeof DRAFT_LAST !== "undefined" && JSON.stringify(DRAFT_LAST.team)}`;
+});
+test("draft", "a reload during a run restores the saved home team", () => {
+  dfReset(); const home = JSON.stringify(G.team); let e = dfStart(); if (e) return e;
+  econReset(); loadGame();
+  return !DRAFT && JSON.stringify(G.team) === home || `draft ${!!DRAFT}, team ${JSON.stringify(G.team)}`;
+});
+
+/* ---- screenshots (Task 5) ---- */
+Object.assign(DEMOS, {
+  /** COURIER DANA hands over the running shoes. */
+  shoes() { bindWorld(); G.team = [mkMon("flexmunk", 5)]; G.map = "path"; G.x = 9; G.y = 1; G.dir = "right"; talkCourier(); },
+  /** A shiny wild creature appears, with its sparkle held on. */
+  shinybattle() {
+    bindWorld(); G.team = [mkMon("flexmunk", 6)]; SHINY_ROLL = () => 0;
+    startBattle({ kind: "wild", ch: 12, foes: [mkMon("buzzroll", 4)] }); B.fx.sparkle = 1e6; B.advance();
+  },
+  /** The Spreadsheet with a shiny hire: star in the row, both palettes in the notes. */
+  dexshiny() {
+    bindWorld(); G.team = [Object.assign(mkMon("buzzroll", 5), { shiny: true }), mkMon("flexmunk", 5)];
+    G.journal = { seen: ["buzzroll", "flexmunk", "deduckt"], hired: ["buzzroll", "flexmunk"], shinySeen: ["buzzroll"], shinyHired: ["buzzroll"] };
+    openSpreadsheet(); showCreatureNotes("buzzroll");
+  },
+  /** The poach board after the first Champion win. */
+  poachaces() {
+    bindWorld(); G.starter = "flexmunk"; G.team = [mkMon("flexmunk", 27)]; G.money = 2400; G.badge = 5; G.league.wins = 1;
+    G.map = "hq"; G.x = 7; G.y = 3; G.dir = "up"; talkPoach(); advanceText(); advanceText();
+  },
+  /** Draft Day: the first rental pick. */
+  draftpick() {
+    bindWorld(); G.badge = 5; G.team = [mkMon("flexmunk", 27)]; G.map = "tower"; G.x = 4; G.y = 3; G.dir = "up";
+    G.journal = { seen: ["flexmunk", "deduckt", "buzzroll", "optowl", "salarite", "equalynx", "tallyram"], hired: ["flexmunk"] }; openDraft();
+  },
+  /** Draft Day: a battle with rentals. */
+  draftbattle() {
+    bindWorld(); G.badge = 5; G.team = [mkMon("flexmunk", 27)]; G.map = "tower"; G.x = 4; G.y = 4; G.dir = "up";
+    draftStart(["optowl", "salarite", "equalynx"]); draftNext(); advanceText();
+    for (let i = 0; i < 10 && B && B.phase === "msg"; i++) B.advance();
+  }
+});
+
+/* ---- final review regressions ---- */
+test("review2", "Shift with WASD runs, and releasing the capital letter stops the walk", () => {
+  r2Reset({ flags: { shoes: true } }); r2Key("keydown", "Shift");
+  const e = r2Key("keydown", "D"), moved = input.moves.length === 1 && e.defaultPrevented;
+  const run = r2StepFrames(); r2Key("keyup", "D"); r2Key("keyup", "Shift");
+  return moved && run === STEP_FRAMES / 2 && input.held === null && !input.run || `moved ${moved}, run ${run}, held ${input.held}, run flag ${input.run}`;
+});
+test("review2", "Shift with a number key still picks a card in battle", () => {
+  r2Reset(); econBattle({ kind: "wild", ch: 12, foes: [mkMon("deduckt", 3)] }); input.keys.length = 0;
+  window.dispatchEvent(new KeyboardEvent("keydown", { key: "!", code: "Digit1", shiftKey: true, bubbles: true, cancelable: true }));
+  const k = input.keys.slice(); econReset(); return k.join() === "n1" || "keys " + k;
+});
+test("review2", "the shiny roll does not repeat after a reload", () => {
+  r2Reset(); const take = () => { for (const k in _streams) delete _streams[k]; return Array.from({ length: 20 }, () => SHINY_ROLL()); };
+  return take().join() !== take().join() || "the same 20 rolls after a reload";
+});
 
 /* ============ boot ============ */
 (async function boot() {
