@@ -108,6 +108,7 @@ img.mon{image-rendering:pixelated;background:var(--c0);border:2px solid var(--c3
 #book .pgbtn{font:inherit;text-align:left;background:#fff;border:2px solid var(--c3);border-radius:6px;padding:8px 10px;cursor:pointer}
 #book .pgbtn.locked{opacity:.6;border-style:dashed;cursor:default}
 #book .go{margin:4px 4px 4px 0}
+.types{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px;font-size:12px}.types .tl{opacity:.75}.tcard{font:inherit;font-size:12px;border:2px solid var(--c3);border-radius:6px;background:#fffdf4;color:var(--c3);padding:3px 9px;cursor:pointer}.tcard.sel{background:var(--c3);color:var(--c0)}.note.defn{font-weight:bold}.eff{font-weight:bold;white-space:nowrap}.eff.hi{color:#a8322d}.eff.lo{color:#3f6f8f}
 #examReport{position:fixed;inset:0;background:rgba(29,36,56,.72);display:flex;justify-content:center;align-items:flex-start;padding:12px;z-index:20;overflow:auto}
 #examReport .bk{background:#fbf6e6;color:var(--c3);border:4px double var(--c3);border-radius:8px;max-width:540px;width:100%;box-sizing:border-box;box-shadow:0 10px 0 rgba(0,0,0,.25)}
 #examReport .bkhead{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:2px solid var(--c3);font-weight:bold}
@@ -1789,37 +1790,37 @@ const TYPES = {
 };
 const CHAPTER_TYPE = Object.fromEntries(Object.entries(TYPES).map(([k, t]) => [t.ch, k]));
 const SPECIES = {
-  flexmunk:    { name: "Flexmunk",    type: "perk",   dex: "Stuffs its cheeks with acorns it picked from a menu. Never eats the same lunch twice." },
-  coverdillo:  { name: "Coverdillo",  type: "shield", dex: "Rolls into a ball when risk shows up. Every band is one more layer of coverage." },
-  ibexec:      { name: "Ibexec",      type: "niche",  dex: "Climbs two ladders at once: one horn for the technical path, one for management." },
-  deduckt:     { name: "Deduckt",     type: "perk",   dex: "Paddles in pre-tax water. Taxes roll off its feathers like rain." },
-  advershell:  { name: "Advershell",  type: "perk",   dex: "Always grabs the biggest shell, because it expects to grow into it." },
-  buzzroll:    { name: "Buzzroll",    type: "perk",   dex: "Its hive is a payroll data center. Every cell holds one timesheet." },
-  vestpup:     { name: "Vestpup",     type: "shield", dex: "Loyal from day one, but its rewards vest slowly. Grows into Golden Retiree." },
-  smorgasbear: { name: "Smorgasbear", type: "perk",   dex: "Carries a whole buffet on one tray. Takes a little of everything, within budget." },
+  flexmunk:    { name: "Flexmunk",    type: "perk", type2: "ledger",   dex: "Stuffs its cheeks with acorns it picked from a menu. Never eats the same lunch twice." },
+  coverdillo:  { name: "Coverdillo",  type: "shield", type2: "law", dex: "Rolls into a ball when risk shows up. Every band is one more layer of coverage." },
+  ibexec:      { name: "Ibexec",      type: "niche", type2: "perk",  dex: "Climbs two ladders at once: one horn for the technical path, one for management." },
+  deduckt:     { name: "Deduckt",     type: "perk", type2: "law",   dex: "Paddles in pre-tax water. Taxes roll off its feathers like rain." },
+  advershell:  { name: "Advershell",  type: "perk", type2: "shield",   dex: "Always grabs the biggest shell, because it expects to grow into it." },
+  buzzroll:    { name: "Buzzroll",    type: "perk", type2: "ledger",   dex: "Its hive is a payroll data center. Every cell holds one timesheet." },
+  vestpup:     { name: "Vestpup",     type: "shield", type2: "niche", dex: "Loyal from day one, but its rewards vest slowly. Grows into Golden Retiree." },
+  smorgasbear: { name: "Smorgasbear", type: "perk", type2: "shield",   dex: "Carries a whole buffet on one tray. Takes a little of everything, within budget." },
   /* Severance Spire only (spec §5.13) */
   seveyerance: { name: "Seveyerance", type: "shield", dex: "A floating eye that still wears its old ID badge on a lanyard. It watches the exit it was walked out of." },
-  pinkslip:    { name: "Pinkslip",    type: "shield", dex: "A folded paper slip that drifts down empty halls. It only ever delivers one message." },
+  pinkslip:    { name: "Pinkslip",    type: "shield", type2: "law", dex: "A folded paper slip that drifts down empty halls. It only ever delivers one message." },
   /* Hollow Tunnel only (spec §5.14) */
-  salarite:    { name: "Salarite",    type: "perk",   dex: "A rock covered in salt crystals that grow a little each payday. Old miners say it's worth its salt." },
-  cliffvest:   { name: "Cliffvest",   type: "shield", dex: "A stone ledge that holds everything until its full term is up, then lets it all drop at once." },
-  accrualark:  { name: "Accrualark", type: "shield", dex: "Builds its nest from shredded pay slips. Adds one twig every payday and calls the egg its retirement plan." },
+  salarite:    { name: "Salarite",    type: "perk", type2: "ledger",   dex: "A rock covered in salt crystals that grow a little each payday. Old miners say it's worth its salt." },
+  cliffvest:   { name: "Cliffvest",   type: "shield", type2: "law", dex: "A stone ledge that holds everything until its full term is up, then lets it all drop at once." },
+  accrualark:  { name: "Accrualark", type: "shield", type2: "ledger", dex: "Builds its nest from shredded pay slips. Adds one twig every payday and calls the egg its retirement plan." },
   cardboo:     { name: "Cardboo",     type: "shield", dex: "Lives in the cardboard box from its last desk, with a mug and a wilted plant. Won't unpack." },
-  quotapus:    { name: "Quotapus",    type: "niche",  dex: "Each arm chases its own quota. The arm holding the margin chart keeps the others from discounting to close a deal." },
-  optowl:      { name: "Optowl",      type: "niche",  dex: "Clutches a stock-option certificate and stares years ahead. It only cashes in when results last." },
+  quotapus:    { name: "Quotapus",    type: "niche", type2: "ledger",  dex: "Each arm chases its own quota. The arm holding the margin chart keeps the others from discounting to close a deal." },
+  optowl:      { name: "Optowl",      type: "niche", type2: "law",  dex: "Clutches a stock-option certificate and stares years ahead. It only cashes in when results last." },
   herdvisor:   { name: "Herdvisor",   type: "niche",  dex: "Herds the flock for the farmer and the farmer's plans for the flock. Its clipboard checks it still out-earns the top sheep." },
   equalynx:    { name: "Equalynx",    type: "law",    dex: "Weighs two jobs on its scale by skill, effort, and responsibility. If the pans are level, so is the pay." },
-  overtimber:  { name: "Overtimber",  type: "law",    dex: "Punches its clock at every log. After forty hours in a workweek, each log counts at time and a half." },
+  overtimber:  { name: "Overtimber",  type: "law", type2: "ledger",    dex: "Punches its clock at every log. After forty hours in a workweek, each log counts at time and a half." },
   floorbadger: { name: "Floorbadger", type: "law",    dex: "Guards the wage floor plank and growls at anything below it. A higher state plank wins every argument." },
   /* Amendment A: Chapter 18 (Ledger) */
   fourfunctosaur: { name: "Fourfunctosaur", type: "ledger", dex: "Fossil. Adds, subtracts, multiplies, divides. Asked for a percent, it prints three feet of paper tape and roars." },
-  presoxasaurus:  { name: "Pre-SOX-saurus", type: "law",    dex: "Fossil. Signed its own books, audited its own books, and swore the books were fine. Went extinct in 2002." },
-  punchclockodon: { name: "Punchclockodon", type: "law",    dex: "Fossil. Punches in at 9:00 sharp. Every minute after 40 hours it stomps once, loudly, at time and a half." },
-  carbonocopy:    { name: "Carbonocopy",    type: "perk",   dex: "Fossil. A trilobite of stacked carbon paper. Every form it crawls over comes out in triplicate: white, yellow, pink." },
-  rolodexodon:    { name: "Rolodexodon",    type: "niche",  dex: "Fossil. Each back plate is an index card for a contact it met at a mixer in 1987. It still spins them for referrals." },
+  presoxasaurus:  { name: "Pre-SOX-saurus", type: "law", type2: "ledger",    dex: "Fossil. Signed its own books, audited its own books, and swore the books were fine. Went extinct in 2002." },
+  punchclockodon: { name: "Punchclockodon", type: "law", type2: "ledger",    dex: "Fossil. Punches in at 9:00 sharp. Every minute after 40 hours it stomps once, loudly, at time and a half." },
+  carbonocopy:    { name: "Carbonocopy",    type: "perk", type2: "law",   dex: "Fossil. A trilobite of stacked carbon paper. Every form it crawls over comes out in triplicate: white, yellow, pink." },
+  rolodexodon:    { name: "Rolodexodon",    type: "niche", type2: "perk",  dex: "Fossil. Each back plate is an index card for a contact it met at a mixer in 1987. It still spins them for referrals." },
   tallyram:    { name: "Tallyram",    type: "ledger", dex: "Keeps the year's budget as tally marks on its fleece. When the marks reach its tail, the raises stop." },
   midpointer:  { name: "Midpointer",  type: "ledger", dex: "Freezes and points at the midpoint of every pay range. The dial on its collar reads the compa-ratio." },
-  capybudget:  { name: "Capybudget",  type: "ledger", dex: "Sits calmly on the budget jar and hands out raises one coin at a time, never more than the jar holds." },
+  capybudget:  { name: "Capybudget",  type: "ledger", type2: "perk", dex: "Sits calmly on the budget jar and hands out raises one coin at a time, never more than the jar holds." },
 };
 const STARTERS = ["flexmunk", "coverdillo", "ibexec"];
 function rivalStarter(id) { return STARTERS[(STARTERS.indexOf(id) + 1) % STARTERS.length]; }
@@ -1828,14 +1829,43 @@ const MAX_LVL = 30;
 function maxHpAt(lvl) { return 18 + 4 * lvl; }
 function mkMon(sp, lvl) { const max = maxHpAt(lvl); return { sp, lvl, hp: max, max, xp: 0 }; }
 function monName(m) { return SPECIES[m.sp] ? SPECIES[m.sp].name : m.sp; }
-function typeMatches(mon, ch) { const s = SPECIES[mon.sp]; return !!s && TYPES[s.type].ch === ch; }
-function attackDmg(mon, ch, frac = 1) { return Math.round((8 + 2 * mon.lvl) * (typeMatches(mon, ch) ? 1.5 : 1) * frac); }
+/* The type matrix (spec 2026-12-02-turns-types-design.md): attacker → defender multipliers; unlisted pairs are ×1.
+   Built like the user's Cardlets chart (fixed ×0.5 / ×1 / ×2; a dual type multiplies both entries). */
+const TYPE_CHART = {
+  perk:   { niche: 2, ledger: 0.5 },              // perks win over special groups; budgets cut perks
+  shield: { ledger: 2, law: 0.5 },                // insurance shields the budget from shocks; law rules plans
+  niche:  { law: 2, ledger: 2, perk: 0.5 },       // exempt groups slip past rules; exec and sales pay break budgets; they want cash
+  law:    { perk: 2, shield: 2, niche: 0.5 },     // tax law, ERISA, and the ACA rule perks and plans; exemptions escape it
+  ledger: { perk: 2, shield: 0.5, law: 0.5 }      // budgets cut perks; you cannot budget away insured risk or the law
+};
+/** A creature's types: [type] or [type, type2]. `m.types` overrides (tests). */
+function monTypes(m) { if (m && m.types) return m.types; const s = m && SPECIES[m.sp]; return s ? (s.type2 ? [s.type, s.type2] : [s.type]) : []; }
+/** The multiplier of an `atk`-type attack against creature `def` (the product over its types). */
+function typeEff(atk, def) { return monTypes(def).reduce((v, t) => v * ((TYPE_CHART[atk] || {})[t] || 1), 1); }
+/** The multiplier of a foe's readied attack on you: the matrix, capped at ×2 so one wrong block cannot erase a full-HP creature. */
+const FOE_EFF_CAP = 2;
+function foeEff(atk, me) { return Math.min(FOE_EFF_CAP, typeEff(atk, me)); }
+/** True if any of the creature's types belongs to chapter ch. */
+function typeMatches(mon, ch) { return monTypes(mon).some(t => TYPES[t] && TYPES[t].ch === ch); }
+/** Attack damage. With an attack type: ×1.5 when that type's chapter is the question's, × the matrix against `def`.
+    Without one (leader short answers): ×1.5 when any of the creature's types matches the chapter. */
+function attackDmg(mon, ch, frac = 1, atkType, def) {
+  const stab = atkType ? (TYPES[atkType].ch === ch ? 1.5 : 1) : (typeMatches(mon, ch) ? 1.5 : 1);
+  return Math.round((8 + 2 * mon.lvl) * stab * (atkType && def ? typeEff(atkType, def) : 1) * frac);
+}
 function foeDmg(foe) { return 4 + 2 * foe.lvl; }
 /* +1 XP per right answer; every 3 XP is a level (cap Lv 30): +4 max HP and +4 HP. Returns true on level up. */
 function gainXP(mon) {
   if (mon.lvl >= MAX_LVL) return false;
   if (++mon.xp < 3) return false;
   mon.xp = 0; mon.lvl++; mon.max += 4; mon.hp = Math.min(mon.max, mon.hp + 4); return true;
+}
+/** Tags for all of a creature's types. */
+function monTypeTags(m) { return monTypes(m).map(typeTag).join(" "); }
+/** Attack types that hit types `ts` for ×2 or more, and defender types its own types hit for ×2. */
+function typeMatchups(ts) {
+  const all = Object.keys(TYPES), mon = { types: ts };
+  return { strong: all.filter(d => ts.some(a => (TYPE_CHART[a] || {})[d] === 2)), weak: all.filter(a => typeEff(a, mon) >= 2) };
 }
 function typeTag(type) { const t = TYPES[type]; return t ? `<span class="tt tt-${type}">${t.icon} ${t.name}</span>` : ""; }
 
@@ -1917,7 +1947,7 @@ function addHired(mon) {
 /** Resolve the hire question. Wrong: the foe hits and the question returns later. Right: sign if roll < hireChance(foe). */
 function answerHire(b, i, roll) {
   const q = b.q, foe = b.foes[b.fi], me = activeMon(), right = i === q.ans, chance = hireChance(foe);
-  record(q, right); b.q = null; b.hire = false;
+  record(q, right); b.q = null; b.hire = false; b.turn = right ? "def" : "atk";   // a hire uses your attack turn (a wrong one was already hit)
   let taken = 0, signed = false, where = null;
   if (!right) { b.noMiss = false; deckFor(b.ch).miss(q.base); taken = foeDmg(foe); me.hp = Math.max(0, me.hp - taken); }
   else if (roll < chance) { where = addHired(Object.assign(mkMon(foe.sp, foe.lvl), foe.shiny ? { shiny: true } : {})); signed = !!where; }
@@ -2725,7 +2755,7 @@ const CH18 = { ch: 18, qs: [], sa: [], pages: [] };
      item(2, "Turnover effects", /turnover/),
      count(2, "Cost of living; the current year's rise", 1, /cost of living|\bcpi\b|inflation/, /(last|current|prior|previous) (year|period)/)]);
   S("ranges", 4, "How do pay ranges act as controls? Explain range maximums and minimums, red circle and green circle rates, and broad bands.",
-    "Ranges set the minimum and maximum pay for the work; the maximum caps what the organization will pay for a job's output, an important cost control. A red circle rate is pay above the range maximum; firms usually freeze it until the ranges move up, and may give lump-sum awards that do not add to base. A green circle rate is pay below the range minimum; firms raise it toward the minimum. Broad bands give managers more flexibility, so control comes from the salary budget and market reference rates.",
+    "Ranges set the minimum and maximum pay for the work; the maximum caps what the organization will pay for a job's output, an important cost control. A red circle rate is pay above the range maximum; firms usually freeze it until the ranges move up, and may give lump-sum awards that stay outside base pay. A green circle rate is pay below the range minimum; firms raise it toward the minimum. Broad bands give managers more flexibility, so control comes from the salary budget and market reference rates.",
     [item(2, "Ranges set a minimum and a maximum", /(minimum|min)[^.]{0,40}(maximum|max)/, /(maximum|max)[^.]{0,40}(minimum|min)/),
      item(2, "Red circle: above the maximum", /red.circle[^.,;]{0,40}(above|over|exceed\w*|higher than) (the )?(range )?(max|maximum)\b/, /(above|over|higher than) (the )?(range )?(max|maximum)\b[^.,;]{0,25}(is|are|called) red.circle/),
      item(2, "Red circle rates are frozen or get lump sums", /freez\w*|frozen/, /lump.sum/),
@@ -3010,7 +3040,7 @@ function setCustom(c) { UI.mode = c ? "custom" : "walk"; UI.custom = c; }
 /* ---------- input: keyboard + touch pad ---------- */
 const input = { held: null, keys: [], stack: [], moves: [], run: false };   // run: Shift or the pad's B is held (running shoes)
 const KEYMAP = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right",
-                 z: "a", Z: "a", Enter: "a", " ": "a", x: "b", X: "b", Escape: "b", Backspace: "b", m: "start", M: "start", n: "notes", N: "notes" };
+                 z: "a", Z: "a", Enter: "a", " ": "a", x: "b", X: "b", Escape: "b", Backspace: "b", m: "start", M: "start", n: "notes", N: "notes", t: "type" };
 function press(k) { input.keys.push(k); }
 /** The game key for a keyboard event. Shift makes letters capital and digits symbols, so fall back to lower case and the key code. */
 function keyOf(e) {
@@ -3489,7 +3519,8 @@ function startBattle(o) {
   B = { kind: o.kind, foes: o.foes.map(f => ({ ...f })), fi: 0, ch, onEnd: o.onEnd || null, noMiss: true, name: o.name || "",
         phase: "msg", q: null, sa: null, hand: null, fx: { wipe: 26, flash: 0, knock: 0, hurt: 0 },
         saDeck: o.kind === "leader" ? shuffle(SA_POOLS[ch](), rng("sa")) : null, saI: 0,
-        member: o.member, pay: o.pay || 0, contracts: o.contracts || 0, respawn: o.respawn || null, aceSA: null };
+        member: o.member, pay: o.pay || 0, contracts: o.contracts || 0, respawn: o.respawn || null, aceSA: null,
+        turn: "atk", atkType: null, foeType: null };   // card battles alternate: your attack, then the foe's (you defend)
   B.foes.forEach(f => delete f.shiny);   // trainer creatures are never shiny
   if (o.kind === "wild" && SHINY_ROLL() < ECON.shinyChance) { B.foes[0].shiny = true; B.fx.sparkle = 70; rememberShiny(B.foes[0].sp); }
   setCustom({ key: battleKey, tick: battleTick });
@@ -3504,11 +3535,18 @@ function answerMove(b, i) {
   if (b.kind === "exam") return examAnswerCard(b, i);
   const q = b.q || (b.q = drawQ(b)), me = activeMon(), foe = b.foes[b.fi], right = i === q.ans;
   record(q, right);
-  let dmg = 0, taken = 0, lvl = false;
-  if (right) { dmg = attackDmg(me, b.ch); foe.hp = Math.max(0, foe.hp - dmg); lvl = gainXP(me); }
-  else { b.noMiss = false; battleDeck(b).miss(q.base); taken = foeDmg(foe); me.hp = Math.max(0, me.hp - taken); }
+  if (!right) { b.noMiss = false; battleDeck(b).miss(q.base); }
   b.q = null;
-  return { right, dmg, taken, explain: q.e, ans: q.ans, opts: q.opts, lvl, match: typeMatches(me, b.ch) };
+  if (b.turn === "def") {   // the foe's attack: a right answer blocks it
+    const t = b.foeType || foeAttackType(foe), eff = foeEff(t, me), taken = right ? 0 : Math.max(1, Math.round(foeDmg(foe) * eff));
+    me.hp = Math.max(0, me.hp - taken); b.turn = "atk"; b.foeType = null;
+    return { right, defend: true, dmg: 0, taken, atkType: t, eff, explain: q.e, ans: q.ans, opts: q.opts, lvl: false, match: false };
+  }
+  const types = monTypes(me), t = types.includes(b.atkType) ? b.atkType : types[Math.floor(rng("atktype")() * types.length)];
+  const eff = typeEff(t, foe), match = TYPES[t].ch === b.ch; let dmg = 0, lvl = false;
+  if (right) { dmg = attackDmg(me, b.ch, 1, t, foe); foe.hp = Math.max(0, foe.hp - dmg); lvl = gainXP(me); }
+  b.atkType = null; b.turn = "def";
+  return { right, dmg, taken: 0, atkType: t, eff, explain: q.e, ans: q.ans, opts: q.opts, lvl, match };
 }
 function answerSA(b, text) {
   if (b.kind === "exam") return examAnswerSA(b, text);
@@ -3564,12 +3602,13 @@ function nextTurn() {
     if (B.aceSA === "pending") return showSA();
     if (B.aceSA === "done") { B.aceSA = "cards"; B.ch = foeChapter(foe); }
   }
+  if (B.turn === "def" && !B.foeType) B.foeType = foeAttackType(foe);
   B.q = drawQ(B); showQuestion();
 }
 function foeFainted() {
   const foe = B.foes[B.fi];
   if (B.fi + 1 < B.foes.length) {
-    B.fi++; const nf = B.foes[B.fi]; rememberCreature(nf.sp); checkpointJournal(); hudUpdate();
+    B.fi++; const nf = B.foes[B.fi]; rememberCreature(nf.sp); checkpointJournal(); hudUpdate(); B.turn = "atk"; B.foeType = null; B.atkType = null;
     if (B.kind === "elite" || B.kind === "draft") B.ch = foeChapter(nf);
     const lines = [`${monName(foe).toUpperCase()} is out of energy!`, `${B.name} sent out ${monName(nf).toUpperCase()}!`];
     if (notesLocked(B)) { B.notesOpen = false; lines.push(`${B.name}'s ${monName(nf).toUpperCase()} used NOTES LOCK! Your notes are sealed for the rest of this battle.`); }
@@ -3578,7 +3617,7 @@ function foeFainted() {
   bmsg([`${monName(foe).toUpperCase()} is out of energy!`], victory);
 }
 function meFainted() {
-  const me = activeMon(), k = firstAlive();
+  const me = activeMon(), k = firstAlive(); B.turn = "atk"; B.foeType = null; B.atkType = null;
   if (k >= 0) { G.active = k; return bmsg([`${monName(me).toUpperCase()} is out of energy!`, `Go, ${monName(activeMon()).toUpperCase()}!`], () => { hudBuild(); nextTurn(); }); }
   bmsg([`${monName(me).toUpperCase()} is out of energy!`, B.kind === "elite" ? "Your whole team needs a break. You return to the League lobby…" : B.kind === "draft" ? "Your rentals are out of energy. The Draft Day run is over." : "Your whole team needs a break. You hurry back to the Wellness Center…"], () => endBattle({ won: false }));
 }
@@ -3614,6 +3653,27 @@ function hireButton() {
   return `<button data-act="hire" class="hire">${why === "no contracts" ? "HIRE ×0" : `HIRE ${Math.round(hireChance(B.foes[B.fi]) * 100)}% (×${n})`}</button>`;
 }
 
+/* ---------- types: the foe's readied attack, and the type hand (spec 2026-12-02-turns-types-design.md) ---------- */
+/** The type the foe attacks with this turn: one of its types at random. */
+function foeAttackType(foe) { const ts = monTypes(foe); return ts[Math.floor(rng("foetype")() * ts.length)] || "perk"; }
+/** " (×2 strong)" / " (×½ weak)" after a hit, or "" at ×1. */
+function effLabel(e, tail) { return e === 1 ? "" : ` <span class="eff ${e > 1 ? "hi" : "lo"}">(×${e === 0.5 ? "½" : e === 0.25 ? "¼" : e} ${tail || (e > 1 ? "strong" : "weak")})</span>`; }
+/** Your creature's type cards under the answers, each with its multiplier for this question and foe. */
+function typeHandHTML(b) {
+  const me = activeMon(), foe = b.foes[b.fi], ts = monTypes(me);
+  return `<div class="types" id="typeHand"><span class="tl">Type card${ts.length > 1 ? " — tap one" : ""}:</span>${ts.map(t => {
+    const e = typeEff(t, foe), m = TYPES[t].ch === b.ch;
+    return `<button type="button" class="tcard tt-${t}${b.atkType === t ? " sel" : ""}" data-type="${t}">${TYPES[t].icon} ${TYPES[t].name}${m ? " ×1.5" : ""}${e !== 1 ? ` ×${e === 0.5 ? "½" : e === 0.25 ? "¼" : e}` : ""}</button>`; }).join("")}${ts.length > 1 && !b.atkType ? `<span class="tl">random if none</span>` : ""}</div>`;
+}
+/** Wire the type cards: tap to choose (tap again to clear). T on a keyboard cycles them. */
+function bindTypeHand() { document.querySelectorAll("#typeHand .tcard").forEach(c => c.onclick = e => { e.stopPropagation(); pickType(c.dataset.type); }); }
+function pickType(t) {
+  if (!B || B.phase !== "question" || B.turn === "def") return;
+  const ts = monTypes(activeMon());
+  B.atkType = t === "next" ? ts[(ts.indexOf(B.atkType) + 1) % ts.length] : B.atkType === t ? null : t;
+  const el = $("typeHand"); if (el) { el.outerHTML = typeHandHTML(B); bindTypeHand(); }
+}
+
 /* ---------- box UI ---------- */
 function bmsg(lines, then) {
   if (!B) return; B.phase = "msg"; B.hand = null; let i = 0;
@@ -3634,11 +3694,14 @@ function showQuestion(note) {
   if (B && (B.kind === "leader" || (B.kind === "elite" && B.aceSA === "pending") || (B.kind === "exam" && B.sa))) return showSA();
   if (!B) return; const q = B.q || (B.q = drawQ(B)), me = activeMon(); B.phase = "question";
   const box = $("box"); if (box) box.onclick = null;
-  const t = TYPES[CHAPTER_TYPE[B.ch]];
-  boxHTML(`${note ? `<div class="note">${note}</div>` : ""}<div class="bq"><span class="qch">${B.kind === "exam" ? `Q${EXAM.i + 1}/${EXAM.items.length} · ` : ""}Ch ${B.ch} · p.${q.p}</span>${escH(q.q)}</div>
-    <div id="hand"></div><div class="res" id="res" hidden></div>
-    <div class="bbar">${B.hire ? "" : `${hireButton()}<button data-act="team">TEAM</button><button data-act="bag">BAG</button>${B.kind === "exam" ? "" : `<button data-act="book">BOOK</button>`}${B.kind === "wild" ? `<button data-act="run">RUN</button>` : ""}`}</div>`);
-  B.hand = new Hand($("hand"), q.opts.map(escH), { onPlay: playCard, cols: narrow() ? 2 : 4, foil: typeMatches(me, B.ch), tag: t ? t.icon : "" });
+  const t = TYPES[CHAPTER_TYPE[B.ch]], def = B.turn === "def" && B.kind !== "exam" && !B.hire, foe = B.foes[B.fi];
+  if (def && !B.foeType) B.foeType = foeAttackType(foe);
+  const defNote = def ? `<div class="note defn">⚔ ${escH(monName(foe).toUpperCase())} readies a ${TYPES[B.foeType].name.toUpperCase()} attack${effLabel(foeEff(B.foeType, me), "against you")}! Answer right to block it.</div>` : "";
+  boxHTML(`${defNote}${note ? `<div class="note">${note}</div>` : ""}<div class="bq"><span class="qch">${B.kind === "exam" ? `Q${EXAM.i + 1}/${EXAM.items.length} · ` : ""}Ch ${B.ch} · p.${q.p}</span>${escH(q.q)}</div>
+    <div id="hand"></div>${def || B.hire || B.kind === "exam" ? "" : typeHandHTML(B)}<div class="res" id="res" hidden></div>
+    <div class="bbar">${B.hire ? "" : `${def ? "" : hireButton()}<button data-act="team">TEAM</button><button data-act="bag">BAG</button>${B.kind === "exam" ? "" : `<button data-act="book">BOOK</button>`}${B.kind === "wild" ? `<button data-act="run">RUN</button>` : ""}`}</div>`);
+  B.hand = new Hand($("hand"), q.opts.map(escH), { onPlay: playCard, cols: narrow() ? 2 : 4, foil: !def && typeMatches(me, B.ch), tag: t ? t.icon : "" });
+  bindTypeHand();
   document.querySelectorAll("#box .bbar button").forEach(b => b.onclick = () => battleAction(b.dataset.act));
 }
 function playCard(i) {
@@ -3648,16 +3711,20 @@ function playCard(i) {
     if (!B) return;
     B.lock = r.right ? null : readLock();   // the 3 seconds start when the explanation appears
     B.hand.mark(r.ans, r.right ? null : i);
-    if (!r.right) { B.fx.hurt = 16; shake($("screenwrap"), 6, 300); popDamage(r.taken, false, "me"); hudUpdate(); }
-    else if (!hire) { B.fx.flash = 16; B.fx.knock = 10; shake($("screenwrap"), 3, 220); popDamage(r.dmg, r.match, "foe"); hudUpdate(); }
+    if (r.taken > 0) { B.fx.hurt = 16; shake($("screenwrap"), 6, 300); popDamage(r.taken, false, "me"); hudUpdate(); }
+    else if (!hire && r.dmg > 0) { B.fx.flash = 16; B.fx.knock = 10; shake($("screenwrap"), 3, 220); popDamage(r.dmg, r.match, "foe"); hudUpdate(); }
     const res = $("res");
     if (res) {
       res.hidden = false; res.className = "res " + (r.right ? "ok" : "no");
       const foeN = escH(monName(foe).toUpperCase());
       res.innerHTML = hire && r.right ? (r.signed ? `✔ ${foeN} signed the contract!${r.where === "bench" ? " It went to the HQ bench." : ""}` : `✔ Right! But ${foeN} wants a better offer.`) + `<div class="why">${escH(r.explain)}</div>`
         : hire ? `✘ The offer fell through, and ${escH(monName(foe))} hits back for <b>${r.taken}</b>.<div class="why read"><b>Answer:</b> ${escH(r.opts[r.ans])}. ${escH(r.explain)}</div>`
-        : r.right ? `✔ ${NEXT_WORDS[Math.floor(rng("fx")() * NEXT_WORDS.length)]} ${escH(monName(me))} hits for <b>${r.dmg}</b>${r.match ? ' <span class="mult">×1.5</span>' : ""}.${r.lvl ? ` <b>${escH(monName(me))} grew to Lv ${me.lvl}!</b>` : ""}<div class="why">${escH(r.explain)}</div>`
-        : `✘ Not quite. ${escH(monName(foe))} hits back for <b>${r.taken}</b>.<div class="why read"><b>Answer:</b> ${escH(r.opts[r.ans])}. ${escH(r.explain)}</div>`;
+        : !r.atkType ? (r.right ? `✔ ${NEXT_WORDS[Math.floor(rng("fx")() * NEXT_WORDS.length)]} ${escH(monName(me))} hits for <b>${r.dmg}</b>${r.match ? ' <span class="mult">×1.5</span>' : ""}.<div class="why">${escH(r.explain)}</div>`
+            : `✘ Not quite. ${escH(monName(foe))} hits back for <b>${r.taken}</b>.<div class="why read"><b>Answer:</b> ${escH(r.opts[r.ans])}. ${escH(r.explain)}</div>`)   // the Champion exam
+        : r.defend ? (r.right ? `🛡 Blocked! ${escH(monName(foe))}'s ${TYPES[r.atkType].name} attack does nothing.<div class="why">${escH(r.explain)}</div>`
+            : `✘ Not quite. ${escH(monName(foe))}'s ${TYPES[r.atkType].name} attack hits for <b>${r.taken}</b>${effLabel(r.eff)}.<div class="why read"><b>Answer:</b> ${escH(r.opts[r.ans])}. ${escH(r.explain)}</div>`)
+        : r.right ? `✔ ${NEXT_WORDS[Math.floor(rng("fx")() * NEXT_WORDS.length)]} ${escH(monName(me))} lands a ${TYPES[r.atkType].name} attack for <b>${r.dmg}</b>${r.match ? ' <span class="mult">×1.5</span>' : ""}${effLabel(r.eff)}.${r.lvl ? ` <b>${escH(monName(me))} grew to Lv ${me.lvl}!</b>` : ""}<div class="why">${escH(r.explain)}</div>`
+        : `✘ Missed! ${escH(monName(me))}'s attack goes wide.<div class="why read"><b>Answer:</b> ${escH(r.opts[r.ans])}. ${escH(r.explain)}</div>`;
       res.insertAdjacentHTML("beforeend", `<div class="tap" id="tapline"></div>`);
       readCountdown($("tapline"), B.lock);
       if (res.scrollIntoView) res.scrollIntoView({ block: "nearest" });
@@ -3711,7 +3778,7 @@ function battleAction(act) {
   if (act === "book") return useBook(B);
   if (act === "team") {
     const alive = G.team.map((m, i) => [m, i]);
-    return bmenu("Switch to which teammate? (free)", alive.map(([m]) => `${escH(monName(m))} Lv ${m.lvl} · ${m.hp}/${m.max} HP ${typeTag(SPECIES[m.sp].type)}`).concat(["Back"]), i => {
+    return bmenu("Switch to which teammate? (free)", alive.map(([m]) => `${escH(monName(m))} Lv ${m.lvl} · ${m.hp}/${m.max} HP ${monTypeTags(m)}`).concat(["Back"]), i => {
       if (i >= 0 && i < alive.length && G.team[i].hp > 0 && i !== G.active) { G.active = i; hudBuild(); return bmsg([`Go, ${monName(activeMon()).toUpperCase()}!`], showQuestion); }
       showQuestion();
     });
@@ -3738,6 +3805,7 @@ function battleKey(k) {
     return;
   }
   if (k === "inv" && (B.phase === "question" || B.phase === "sa")) return battleAction("bag");
+  if (k === "type") return pickType("next");
   if (B.phase === "question" && B.hand) {
     const h = B.hand, n = h.cards.length, cols = h.opts.cols || n;
     if (/^n[1-4]$/.test(k)) return h.select(+k[1] - 1);
@@ -3758,7 +3826,7 @@ function hudBuild() {
   const wrap = $("screenwrap"); if (!wrap || !B) return;
   let hud = $("hud"); if (!hud) { hud = document.createElement("div"); hud.id = "hud"; wrap.appendChild(hud); }
   const foe = B.foes[B.fi], me = activeMon();
-  const plate = (m, who) => `<div class="plate ${who}"><div class="pn">${escH(monName(m))}${shinyMark(m)} <span>Lv${m.lvl}</span></div>${typeTag(SPECIES[m.sp] ? SPECIES[m.sp].type : "")}
+  const plate = (m, who) => `<div class="plate ${who}"><div class="pn">${escH(monName(m))}${shinyMark(m)} <span>Lv${m.lvl}</span></div>${monTypeTags(m)}
     <div class="hp"><i class="ghost"></i><i class="cur"></i></div>${who === "me" ? `<div class="hpn"><span class="hpv">${m.hp}</span>/${m.max}</div>` : ""}</div>`;
   hud.innerHTML = plate(foe, "foe") + plate(me, "me") + `<div id="dmg"></div>`;
   hudUpdate(true);
@@ -4172,12 +4240,12 @@ function talkVesta() {
 }
 function offerLetter(i) {
   const sp = STARTERS[i], s = SPECIES[sp];
-  menu([`Hire ${s.name}`, "Keep looking"], k => { if (k === 0) chooseStarter(sp); }, `<div class="offer">${monImg(sp)}<div><b>${s.name}</b> ${typeTag(s.type)} · Ch ${TYPES[s.type].ch}<p>${escH(s.dex)}</p></div></div>`);
+  menu([`Hire ${s.name}`, "Keep looking"], k => { if (k === 0) chooseStarter(sp); }, `<div class="offer">${monImg(sp)}<div><b>${s.name}</b> ${monTypeTags({ sp })} · Ch ${[s.type, s.type2].filter(Boolean).map(t => TYPES[t].ch).join(" / ")}<p>${escH(s.dex)}</p></div></div>`);
 }
 function chooseStarter(sp) {
   G.starter = sp; G.team = [mkMon(sp, 5)]; G.bag = { coffee: 3, contract: ECON.startContracts, lunch: 0 }; G.flags.metVesta = true;
   const rv = rivalStarter(sp), fresh = grantPage(1, "vesta");
-  say([`You hired ${SPECIES[sp].name.toUpperCase()}! ${typeTag(SPECIES[sp].type)} ${SPECIES[sp].name} hits harder on Chapter ${TYPES[SPECIES[sp].type].ch} questions.`,
+  say([`You hired ${SPECIES[sp].name.toUpperCase()}! ${monTypeTags({ sp })} ${SPECIES[sp].name} hits harder on Chapter ${monTypes({ sp }).map(t => TYPES[t].ch).join(" and ")} questions.`,
        `CLIFF: Then I'll take ${SPECIES[rv].name.toUpperCase()}!`, "CLIFF: See you on Probation Path. Last one to the gym does payroll!",
        "DIRECTOR VESTA: Here's the one page I saved from the storm. Read it — every page you find goes in your BOOK.",
        "DIRECTOR VESTA: Your four moves in a battle are four answers. Tap a card to raise it, tap again to play it."], () => {
@@ -4385,8 +4453,9 @@ function beginNewGame() {
 }
 function howToPlay(then) {
   say(["HOW TO PLAY", "Each chapter is a gym. Collect four of that chapter's six handbook pages to open the gym: solve puzzles, beat trainers and your rival, and win scraps from wild creatures.",
-       "In battle, your four moves are four answers. Tap a card to raise it, tap again to play it. Right answers hit; wrong answers let the foe hit you and show the right answer.",
-       "Types match chapters (✿ Perk = Ch 12). A matching creature hits 1.5× harder.", "Gym leaders ask short-answer questions, graded 0–10 by key ideas. Six or better hits. No book in gym fights."], then);
+       "Battles take turns. On your turn, your four moves are four answers: tap a card to raise it, tap again to play it. A right answer hits; a wrong one misses.",
+       "On the foe's turn it readies an attack. Answer right to block it; a wrong answer lets it hit. Every miss shows the right answer.",
+       "Types match chapters (✿ Perk = Ch 12). Pick a type card under the answers: a type that matches the question's chapter hits 1.5× harder, and types are strong (×2) or weak (×½) against each other. Check the Spreadsheet for each creature's matchups.", "Gym leaders ask short-answer questions, graded 0–10 by key ideas. Six or better hits. No book in gym fights."], then);
 }
 function startGame() {
   bindWorld(); startLoop(); bindDesktop(); applyLayout(); TITLE_ON = true;
@@ -4456,7 +4525,7 @@ function invKey(k) {
   if (d) { INV.focus = (INV.focus + d + rows.length) % rows.length; rows.forEach((b, i) => b.classList.toggle("on", i === INV.focus)); }
 }
 /* One creature as a line of text. */
-function monLine(m, i) { return `${escH(monName(m))}${shinyMark(m)} Lv${m.lvl} ${typeTag(SPECIES[m.sp].type)} ${m.hp}/${m.max} HP${i === 0 ? " · <b>lead</b>" : ""}`; }
+function monLine(m, i) { return `${escH(monName(m))}${shinyMark(m)} Lv${m.lvl} ${monTypeTags(m)} ${m.hp}/${m.max} HP${i === 0 ? " · <b>lead</b>" : ""}`; }
 function drawInventory() {
   closeInvEl(); if (!INV) return;
   const el = document.createElement("div"); el.id = "inv"; const acts = [];
@@ -5155,12 +5224,12 @@ function drawSpreadsheetRows() {
   $('dexCounts').textContent=`${j.seen.length}/${Object.keys(SPECIES).length} seen · ${j.hired.length}/${Object.keys(SPECIES).length} hired · ★ ${j.shinySeen.length} shiny seen, ${j.shinyHired.length} hired`;
   const rows=Object.entries(SPECIES).map(([sp,s],i)=>({sp,s,i,seen:j.seen.includes(sp),hired:j.hired.includes(sp)})).filter(r=>
     (filter!=='seen'||r.seen)&&(filter!=='hired'||r.hired)&&(filter!=='missing'||!r.hired)&&(!query||(r.seen&&(r.s.name+' '+TYPES[r.s.type].name).toLowerCase().includes(query))));
-  $('dexRows').innerHTML=rows.map(r=>`<tr><td>${String(r.i+1).padStart(3,'0')}</td><td>${r.seen?`<button data-sp="${r.sp}">${escH(r.s.name)}</button>`:'<span class="unknown">???</span>'}</td><td>${r.seen?escH(TYPES[r.s.type].name):'—'}</td><td>${r.hired?'Hired ✓':r.seen?'Seen':'Unknown'}${j.shinyHired.includes(r.sp)?' ★ hired':j.shinySeen.includes(r.sp)?' ★ seen':''}</td></tr>`).join('')||'<tr><td colspan="4">No matching sightings yet.</td></tr>';
+  $('dexRows').innerHTML=rows.map(r=>`<tr><td>${String(r.i+1).padStart(3,'0')}</td><td>${r.seen?`<button data-sp="${r.sp}">${escH(r.s.name)}</button>`:'<span class="unknown">???</span>'}</td><td>${r.seen?escH([r.s.type,r.s.type2].filter(Boolean).map(t=>TYPES[t].name).join(' / ')):'—'}</td><td>${r.hired?'Hired ✓':r.seen?'Seen':'Unknown'}${j.shinyHired.includes(r.sp)?' ★ hired':j.shinySeen.includes(r.sp)?' ★ seen':''}</td></tr>`).join('')||'<tr><td colspan="4">No matching sightings yet.</td></tr>';
   document.querySelectorAll('#dexRows button').forEach(b=>b.onclick=()=>showCreatureNotes(b.dataset.sp));
 }
 function showCreatureNotes(sp) {
   if(!G.journal.seen.includes(sp))return;const s=SPECIES[sp],held=[...G.team,...(G.bench||[])].filter(m=>m.sp===sp).length;
-  $('dexDetail').innerHTML=`<div class="dex-mon">${monImg(sp)}${G.journal.shinySeen.includes(sp)?monImg(sp,96,shinyPal(SPR[sp].pal)):''}<div><h3>${escH(s.name)}</h3><p>${typeTag(s.type)} · Ch ${TYPES[s.type].ch}</p><p>${G.journal.hired.includes(sp)?'Hired before':'Not hired yet'} · ${held} on team / bench now</p></div></div><p>${escH(s.dex)}</p><p><b>Where to look:</b> ${escH(FIELD_NOTES[sp]||'Keep exploring.')}</p>`;
+  $('dexDetail').innerHTML=`<div class="dex-mon">${monImg(sp)}${G.journal.shinySeen.includes(sp)?monImg(sp,96,shinyPal(SPR[sp].pal)):''}<div><h3>${escH(s.name)}</h3><p>${monTypeTags({sp})} · Ch ${[s.type,s.type2].filter(Boolean).map(t=>TYPES[t].ch).join(' / ')}</p><p>${(mu=>`Strong against: ${mu.strong.map(t=>TYPES[t].name).join(', ')||'—'} · Weak to: ${mu.weak.map(t=>TYPES[t].name).join(', ')||'—'}`)(typeMatchups(monTypes({sp})))}</p><p>${G.journal.hired.includes(sp)?'Hired before':'Not hired yet'} · ${held} on team / bench now</p></div></div><p>${escH(s.dex)}</p><p><b>Where to look:</b> ${escH(FIELD_NOTES[sp]||'Keep exploring.')}</p>`;
   $('dexDetail').scrollIntoView?.({block:'nearest'});
 }
 
@@ -7074,6 +7143,7 @@ test("browser", "animated card clicks resolve and continue without script errors
     INSTANT = false; B = null; setCustom(null); Object.assign(G, newState(), { team: [mkMon("flexmunk", 5)] }); useFakeClock(); FAKE_NOW = 0;
     startBattle({ kind: "wild", foes: [mkMon("smorgasbear", 8)] });
     while (B.phase === "msg") $("box").click();
+    B.turn = "def"; B.foeType = "perk"; showQuestion();   // fixed type: a random Shield (×2) attack could knock out Lv 5 Flexmunk   // turn-based battles: a wrong answer costs HP on the foe's turn (spec 2026-12-02-turns-types)
     const wrong = (B.q.ans + 1) % B.q.opts.length, hp = activeMon().hp;
     B.hand.cards[wrong].el.click(); B.hand.cards[wrong].el.click();
     if (B.phase !== "anim") return "card did not start animation";
@@ -9997,6 +10067,114 @@ test("review3", "no sequence of pushes can cut the player off from the mine exit
   for (const r of FOSSIL_ROCKS) if (r.map === "mine") G.flags["rk_" + r.id] = true;
   e = check(); resetBoulders(); return e ? "rocks broken: " + e : true;
 });
+
+/* Turn-based battles and type cards — spec docs/superpowers/specs/2026-12-02-turns-types-design.md */
+
+/* ---- Task 1: the type matrix, dual types, damage ---- */
+test("types", "the matrix holds the approved values; unlisted pairs are 1", () => {
+  const want = { perk: { niche: 2, ledger: 0.5 }, shield: { ledger: 2, law: 0.5 }, niche: { law: 2, ledger: 2, perk: 0.5 },
+                 law: { perk: 2, shield: 2, niche: 0.5 }, ledger: { perk: 2, shield: 0.5, law: 0.5 } };
+  for (const a of Object.keys(TYPES)) for (const d of Object.keys(TYPES)) {
+    const v = typeEff(a, { sp: "x", types: [d] }), w = (want[a] || {})[d] || 1;
+    if (v !== w) return `${a} → ${d}: ${v}, want ${w}`;
+  }
+  return true;
+});
+test("types", "dual types multiply, and 20 species have a second type that differs from the first", () => {
+  const duals = Object.entries(SPECIES).filter(([, s]) => s.type2);
+  if (duals.length !== 20 || duals.some(([, s]) => s.type2 === s.type || !TYPES[s.type2])) return "duals " + duals.map(([k]) => k);
+  const bear = mkMon("smorgasbear", 10);   // perk / shield
+  if (monTypes(bear).join() !== "perk,shield") return "smorgasbear " + monTypes(bear);
+  return typeEff("ledger", bear) === 1 && typeEff("law", bear) === 4 && typeEff("shield", mkMon("tallyram", 5)) === 2 || "products wrong";
+});
+test("types", "attack damage = base × 1.5 for the question's chapter × matrix", () => {
+  const me = mkMon("presoxasaurus", 10), foe = mkMon("coverdillo", 10), base = 8 + 2 * 10;   // coverdillo: shield / law
+  const lawOn17 = attackDmg(me, 17, 1, "law", foe), ledgerOn12 = attackDmg(me, 12, 1, "ledger", foe);
+  return lawOn17 === Math.round(base * 1.5 * 2 * 1) && ledgerOn12 === Math.round(base * 1 * 0.5 * 0.5) && attackDmg(me, 17) === Math.round(base * 1.5) || `law ${lawOn17}, ledger ${ledgerOn12}`;
+});
+
+/* ---- Task 2: attack and defend turns, the type hand ---- */
+/** A wild battle on Ch 12 with an open attack question. */
+function tyBattle(me, foe, kind) {
+  econReset({ team: [me] }); econBattle({ kind: kind || "wild", name: "T", ch: 12, foes: [].concat(foe) });
+  if (!B.q) B.q = drawQ(B); return B;
+}
+const tyWrong = () => (B.q.ans + 1) % B.q.opts.length;
+test("types", "attack turn: a right answer with the chosen type deals matrix damage; then the foe's turn", () => {
+  const me = mkMon("presoxasaurus", 10), foe = mkMon("flexmunk", 25); tyBattle(me, foe);   // law/ledger vs perk/ledger
+  if (B.turn !== "atk") return "starts on " + B.turn;
+  B.atkType = "law"; const hp = foe.hp, r = answerMove(B, B.q.ans), want = attackDmg(me, 12, 1, "law", B.foes[0]);
+  return r.dmg === want && r.eff === 2 && r.atkType === "law" && B.foes[0].hp === hp - want && B.turn === "def" && me.hp === me.max || JSON.stringify({ r, turn: B.turn });
+});
+test("types", "attack turn: a wrong answer misses and costs no HP", () => {
+  const me = mkMon("presoxasaurus", 10), foe = mkMon("flexmunk", 25); tyBattle(me, foe);
+  const r = answerMove(B, tyWrong());
+  return !r.right && r.dmg === 0 && r.taken === 0 && G.team[0].hp === G.team[0].max && B.foes[0].hp === B.foes[0].max && B.turn === "def" || JSON.stringify(r);
+});
+test("types", "defend turn: right blocks; wrong takes foe damage × the matrix; then your turn", () => {
+  tyBattle(mkMon("presoxasaurus", 10), mkMon("flexmunk", 25)); B.turn = "def"; B.foeType = "ledger";
+  const r1 = answerMove(B, B.q.ans), me = G.team[0];
+  if (!r1.right || r1.taken !== 0 || me.hp !== me.max || B.turn !== "atk") return "block: " + JSON.stringify(r1);
+  B.turn = "def"; B.foeType = "ledger"; B.q = drawQ(B);
+  const r2 = answerMove(B, tyWrong()), want = Math.max(1, Math.round(foeDmg(B.foes[0]) * foeEff("ledger", me)));   // ledger → law/ledger: ½
+  return r2.taken === want && me.hp === me.max - want && B.turn === "atk" && r2.eff === 0.5 || "hit: " + JSON.stringify(r2);
+});
+test("types", "with no type card picked, the attack uses one of your types at random", () => {
+  const seen = new Set();
+  for (let k = 0; k < 12; k++) { tyBattle(mkMon("presoxasaurus", 10), mkMon("flexmunk", 25)); const r = answerMove(B, B.q.ans); seen.add(r.atkType); }
+  return [...seen].every(t => ["law", "ledger"].includes(t)) && seen.size === 2 || [...seen].join();
+});
+test("types", "the type hand shows your types with multipliers; tapping one selects it; defend turns show the readied attack", () => {
+  tyBattle(mkMon("presoxasaurus", 10), mkMon("flexmunk", 25)); showQuestion();
+  const btns = [...document.querySelectorAll("#typeHand .tcard")]; if (btns.length !== 2) return "type cards " + btns.length;
+  if (!/×2/.test(btns.find(b => b.dataset.type === "law").textContent)) return "law multiplier: " + btns[0].textContent;
+  btns.find(b => b.dataset.type === "ledger").click();
+  if (B.atkType !== "ledger" || !document.querySelector('#typeHand .tcard.sel[data-type="ledger"]')) return "select failed";
+  B.turn = "def"; B.foeType = "perk"; B.q = drawQ(B); showQuestion(); const box = $("box").textContent;
+  return /readies a PERK attack/.test(box) && !document.querySelector("#typeHand") && !/HIRE/.test(box) || box.slice(0, 160);
+});
+test("types", "a faint gives the next round to your attack; a switch on defense keeps the readied attack", () => {
+  tyBattle(mkMon("presoxasaurus", 30), [mkMon("deduckt", 3), mkMon("buzzroll", 3)], "trainer");
+  B.foes[0].hp = 1; answerMove(B, B.q.ans); if (B.turn !== "def") return "no defend turn";
+  nextTurn(); for (let i = 0; i < 10 && B.phase === "msg"; i++) B.advance();
+  if (B.fi !== 1 || B.turn !== "atk" || B.foeType) return `after the faint: fi ${B.fi}, turn ${B.turn}`;
+  G.team.push(mkMon("flexmunk", 20)); B.turn = "def"; B.foeType = "ledger"; showQuestion();
+  battleAction("team"); B.menuPick(1); for (let i = 0; i < 10 && B.phase === "msg"; i++) B.advance();
+  return G.active === 1 && B.turn === "def" && B.foeType === "ledger" && /readies a LEDGER attack/.test($("box").textContent) || `active ${G.active}, turn ${B.turn}, ${B.foeType}`;
+});
+
+/* ---- Task 3: both types on screen, matchups in the Spreadsheet ---- */
+test("types", "battle plates, the team list, and the Spreadsheet show both types", () => {
+  tyBattle(mkMon("presoxasaurus", 10), mkMon("flexmunk", 25)); const hud = $("hud").textContent; const line = monLine(G.team[0], 0); econReset();
+  if (!/Law/.test(hud) || !/Ledger/.test(hud) || !/Perk/.test(hud)) return "hud " + hud;
+  if (!/Law/.test(line) || !/Ledger/.test(line)) return "team line " + line;
+  econReset({ team: [mkMon("presoxasaurus", 10)], journal: { seen: ["presoxasaurus"], hired: ["presoxasaurus"] } });
+  openSpreadsheet(); const row = $("dexRows").textContent; showCreatureNotes("presoxasaurus"); const notes = $("dexDetail").textContent; closeSpreadsheet();
+  return /Law \/ Ledger/.test(row) && /Strong against: Perk, Shield/.test(notes) && /Weak to: Niche/.test(notes) || `row ${row.slice(0, 60)}, notes ${notes.slice(0, 200)}`;
+});
+
+/* ---- screenshots ---- */
+Object.assign(DEMOS, {
+  /** Your attack turn: two type cards under the answers. */
+  typeatk() { bindWorld(); G.team = [mkMon("presoxasaurus", 20)]; startBattle({ kind: "wild", ch: 17, foes: [mkMon("coverdillo", 18)] }); for (let i = 0; i < 10 && B.phase === "msg"; i++) B.advance(); },
+  /** The foe's turn: it readies a typed attack; answer right to block. */
+  typedef() {
+    bindWorld(); G.team = [mkMon("presoxasaurus", 20)]; startBattle({ kind: "wild", ch: 17, foes: [mkMon("quotapus", 18)] });
+    for (let i = 0; i < 10 && B.phase === "msg"; i++) B.advance(); B.turn = "def"; B.foeType = "niche"; B.q = drawQ(B); showQuestion();
+  },
+  /** Spreadsheet notes with both types and the matchups. */
+  typedex() { bindWorld(); G.team = [mkMon("presoxasaurus", 20)]; G.journal = { seen: ["presoxasaurus", "flexmunk"], hired: ["presoxasaurus"] }; openSpreadsheet(); showCreatureNotes("presoxasaurus"); }
+});
+
+/* ---- final review regressions ---- */
+test("review4", "a readied attack hits at most ×2, so one wrong block at full HP does not knock out an even-level creature", () => {
+  tyBattle(mkMon("smorgasbear", 20), mkMon("presoxasaurus", 20)); B.turn = "def"; B.foeType = "law";   // law → perk/shield is ×4 on the chart
+  const me = G.team[0], r = answerMove(B, tyWrong());
+  return r.eff === 2 && r.taken === Math.round(foeDmg(B.foes[0]) * 2) && me.hp > 0 || JSON.stringify(r) + " hp " + me.hp;
+});
+test("review4", "the animated-card test is deterministic: its readied attack is fixed", () => /B\.foeType = "perk"/.test(String(TESTS.find(t => /animated card clicks resolve/.test(t.name)).fn)) || "the foe's type is still random");
+test("review4", "every short-answer model answer scores 10/10 (the exam and leaders show it as the model)", () =>
+  CHAPTER_ORDER.flatMap(ch => CHAPTERS[ch].sa.map(s => [s.id, Math.round(gradeSA(s, s.model).score * 10)])).filter(([, v]) => v < 10).map(x => x.join(":")).join(" ") || true);
 
 /* ============ boot ============ */
 (async function boot() {
