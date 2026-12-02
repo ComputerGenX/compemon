@@ -3878,10 +3878,11 @@ PAL.flash = ["#ffffff", "#ffffff", "#f2ecd6", "#f2ecd6"];
 
 /* ============ NOTES: the key-idea checklist in gym leader fights — spec §4.2 ============
    NOTES lists the ideas the leader's grader listens for (the rubric labels) and ticks each one live as the answer is typed.
-   Opening NOTES for a question makes that answer hit at half power. A leader's ace seals the notes with Notes Lock. */
+   Opening NOTES for a question makes that answer hit at half power. NOTES work for the whole gym (leader) fight;
+   an Elite ace's opening short answer and the Champion exam are locked. */
 
-/** True when NOTES cannot be used in battle `b`: the leader's ace (last creature) is out and has used Notes Lock. */
-function notesLocked(b) { return !!b && (b.kind === "exam" || ((b.kind === "leader" || b.kind === "elite") && b.fi === b.foes.length - 1)); }
+/** True when NOTES cannot be used in battle `b`: the Champion exam, or an Elite ace. Gym leaders never lock NOTES. */
+function notesLocked(b) { return !!b && (b.kind === "exam" || (b.kind === "elite" && b.fi === b.foes.length - 1)); }
 /** The NOTES button for the leader bar. */
 function notesButton(b) {
   return `<button data-act="notes" id="notesBtn" class="${b.notesOpen ? "on" : ""}">${notesLocked(b) ? "🔒 NOTES" : b.notesOpen ? "NOTES ▲" : "NOTES"}</button>`;
@@ -5304,7 +5305,7 @@ function keyIdeaCard(ch, r) {
 function talkCoach(ch) {
   const c = COACHES[ch];
   say([`${c.name}: ${LEADER_NAMES[ch]} asks short answers with the book closed. Learn the key ideas here first.`,
-       `${c.name}: NOTES help in the fight, but the leader's ace uses Notes Lock. Know those last answers cold.`], () => coachMenu(ch));
+       `${c.name}: NOTES work for the whole fight, at half power. The more you know without them, the harder you hit.`], () => coachMenu(ch));
 }
 function coachMenu(ch) {
   menu(["Study sheet", "Key-idea drill", "Leave"], i => {
@@ -5328,7 +5329,7 @@ function openStudySheet(ch, onClose) {
   const el = document.createElement("div"); el.id = "sheet";
   const close = () => { closeSheetEl(); setCustom(null); if (onClose) onClose(); };
   el.innerHTML = `<div class="bk"><div class="bkhead"><span>📋 Study sheet · ${LEADER_NAMES[ch]} · Chapter ${ch}</span><button class="x" aria-label="Close">✕</button></div><div class="bkbody">
-    <p>The leader asks these as short answers, book closed. Write 12+ words and cover the key ideas. NOTES work in the fight until the ace uses Notes Lock.</p>
+    <p>The leader asks these as short answers, book closed. Write 12+ words and cover the key ideas. NOTES work for the whole fight, at half power.</p>
     ${CHAPTERS[ch].sa.map(sa => `<div class="sq"><p><b>${escH(sa.q)}</b> <button class="go pg" data-p="${sa.p}">Study: Ch ${ch} p.${sa.p}</button></p>
       <ul>${sa.rub.map(cardText).filter(Boolean).map(t => `<li>${escH(t)}</li>`).join("")}</ul></div>`).join("")}</div></div>`;
   document.body.appendChild(el);
@@ -5342,7 +5343,7 @@ for (const [ch, c] of Object.entries(COACHES)) MAPS[c.map].npcs.push({ id: "coac
 /* ============ regions: a route, a town, two puzzle rooms, and a gym per chapter — spec §4.3 ============
    One builder makes each chapter's area from a config (REGIONS[ch]). Pages come from the same six sources as Chapter 13:
    1 the guide, 2 and 3 the two rooms, 4 the rival, 5 three scraps, 6 both route trainers. The gym opens at
-   ECON.gymPages pages; the leader asks short answers only (NOTES at half power, Notes Lock on the ace). */
+   ECON.gymPages pages; the leader asks short answers only (NOTES at half power for the whole fight). */
 const REGIONS = {};
 const regionGrid = (w, h, edge, fill) => Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => x === 0 || y === 0 || x === w - 1 || y === h - 1 ? edge : fill));
 const regionRows = g => g.map(r => r.join(""));
@@ -8233,26 +8234,27 @@ function saBeatCurrent() {
   for (let i = 0; i < 20 && B && B.phase !== "sa"; i++) { passRead(); seen.push($("box").textContent); if (B.phase === "result") B.cont(); else if (B.phase === "msg") B.advance(); }
   return seen.join(" | ");
 }
-test("sahelp", "the ace seals NOTES", () => {
+/* 2026-12-02: the user found gym fights too hard; NOTES now work for the whole leader fight (no Notes Lock on the ace). */
+test("sahelp", "the leader's ace leaves NOTES open", () => {
   useFakeClock();
   try {
     bindInput(); saLeader(); if (B.sa == null) showSA(); const text = saBeatCurrent();
     if (!B || B.phase !== "sa" || B.fi !== 1) return "did not reach the ace";
     const btn = document.querySelector('#box [data-act="notes"]'), label = btn ? btn.textContent : "";
-    toggleNotes(); battleAction("notes"); btn && btn.click(); input.keys.length = 0; econKey(window, "n"); runFrames(1);
-    return /used NOTES LOCK/.test(text) && label === "🔒 NOTES" && !B.notesOpen && $("notesList").hidden || `lock line ${/NOTES LOCK/.test(text)}, label "${label}", open ${B.notesOpen}`;
+    const opened = toggleNotes();
+    return !/NOTES LOCK/.test(text) && label === "NOTES" && opened && B.notesOpen && !$("notesList").hidden || `lock line ${/NOTES LOCK/.test(text)}, label "${label}", opened ${opened}`;
   } finally { econReset(); realClock(); }
 });
-test("sahelp", "NOTES open when the ace enters closes and stays locked", () => {
+test("sahelp", "NOTES can be opened on every leader creature", () => {
   useFakeClock();
   try {
     saLeader(); battleAction("notes"); if (!B.notesOpen) return "could not open NOTES on the first creature";
     saBeatCurrent();
-    return B && B.fi === 1 && !B.notesOpen && $("notesList").hidden && toggleNotes() === false || "NOTES still open on the ace";
+    return B && B.fi === 1 && !notesLocked(B) && toggleNotes() === true && B.notesOpen || "NOTES locked on the ace";
   } finally { econReset(); realClock(); }
 });
-test("sahelp", "a one-creature leader is locked from the start", () => {
-  try { saLeader(null, [mkMon("smorgasbear", 8)]); return notesLocked(B) && toggleNotes() === false && /🔒/.test(document.querySelector('#box [data-act="notes"]').textContent) || "one-creature leader not locked"; }
+test("sahelp", "a one-creature leader allows NOTES", () => {
+  try { saLeader(null, [mkMon("smorgasbear", 8)]); return !notesLocked(B) && toggleNotes() === true && !/🔒/.test(document.querySelector('#box [data-act="notes"]').textContent) || "one-creature leader locked"; }
   finally { econReset(); }
 });
 
@@ -8283,7 +8285,7 @@ test("sahelp", "coach opens the study sheet with every leader question and page"
     for (let i = 0; i < 6 && UI.mode === "text"; i++) advanceText();
     if (UI.mode !== "menu" || UI.opts[0] !== "Study sheet") return "no coach menu"; UI.oi = 0; pickMenu();
     const el = $("sheet"), qs = el ? [...el.querySelectorAll(".sq")] : [];
-    const ok = qs.length === CH12.sa.length && CH12.sa.every((sa, i) => qs[i].textContent.includes(`p.${sa.p}`)) && /Notes Lock/.test(el.textContent);
+    const ok = qs.length === CH12.sa.length && CH12.sa.every((sa, i) => qs[i].textContent.includes(`p.${sa.p}`)) && /NOTES work for the whole fight/.test(el.textContent) && !/Notes Lock/.test(el.textContent);
     handleKey("b"); return ok && !$("sheet") && UI.mode === "menu" && UI.opts[0] === "Study sheet" || `sheet ${!!el}, rows ${qs.length}, mode ${UI.mode}`;
   } finally { const s = $("sheet"); if (s) s.remove(); econReset(); }
 });
@@ -9137,14 +9139,14 @@ for (const ch of [14, 17, 18]) {
     if (!B || B.kind !== "leader" || B.ch !== ch) return `no Chapter ${ch} leader battle`;
     if (!B.saDeck.every(sa => new RegExp("^sa" + ch + "-").test(sa.id))) return "leader asks other chapters";
     const ace = B.foes[B.foes.length - 1];
-    let lockedAtAce = false;
+    let lockedAtAce = false;   // must stay false: NOTES work for the whole leader fight
     for (let i = 0; i < 800 && B; i++) {
       passRead();
       if (B.fi === B.foes.length - 1 && notesLocked(B)) lockedAtAce = true;
       if (B.phase === "msg") B.advance(); else if (B.phase === "sa") submitSA(rgAnswer(B.sa)); else if (B.phase === "result") B.cont(); else if (B.phase === "menu") B.menuPick(B.menuN - 1);
     }
     rgPump();
-    if (!lockedAtAce) return "the ace did not seal NOTES";
+    if (lockedAtAce) return "the ace sealed NOTES";
     if (ace.lvl !== R().gym.leader.team.slice(-1)[0][1]) return "ace level " + ace.lvl;
     return (G.badge === CHAPTER_INFO[ch].badge && G.flags["badge" + ch]) || "badge " + G.badge;
   });
