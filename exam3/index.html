@@ -108,7 +108,7 @@ img.mon{image-rendering:pixelated;background:var(--c0);border:2px solid var(--c3
 #book .pgbtn{font:inherit;text-align:left;background:#fff;border:2px solid var(--c3);border-radius:6px;padding:8px 10px;cursor:pointer}
 #book .pgbtn.locked{opacity:.6;border-style:dashed;cursor:default}
 #book .go{margin:4px 4px 4px 0}
-.types{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px;font-size:12px}.types .tl{opacity:.75}.tcard{font:inherit;font-size:12px;border:2px solid var(--c3);border-radius:6px;background:#fffdf4;color:var(--c3);padding:3px 9px;cursor:pointer}.tcard.sel{background:var(--c3);color:var(--c0)}.note.defn{font-weight:bold}.eff{font-weight:bold;white-space:nowrap}.eff.hi{color:#a8322d}.eff.lo{color:#3f6f8f}
+.types{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px;font-size:12px}.types .tl{opacity:.75}.tcard{font:inherit;font-size:13px;border:2px solid var(--c3);border-radius:6px;background:#fffdf4;color:var(--c3);padding:6px 12px;min-height:38px;cursor:pointer}.tcard.sel{background:var(--c3);color:var(--c0)}.note.defn{font-weight:bold}.eff{font-weight:bold;white-space:nowrap}.eff.hi{color:#a8322d}.eff.lo{color:#3f6f8f}
 #examReport{position:fixed;inset:0;background:rgba(29,36,56,.72);display:flex;justify-content:center;align-items:flex-start;padding:12px;z-index:20;overflow:auto}
 #examReport .bk{background:#fbf6e6;color:var(--c3);border:4px double var(--c3);border-radius:8px;max-width:540px;width:100%;box-sizing:border-box;box-shadow:0 10px 0 rgba(0,0,0,.25)}
 #examReport .bkhead{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:2px solid var(--c3);font-weight:bold}
@@ -1881,9 +1881,9 @@ const ECON = {
   readLockMs: 3000,
   tower: { questions: 10, seconds: 12, payRight: 15, streakBonus: 5 },
   benchMax: 30, poachCost: 300, itemMax: 99,
-  shinyChance: 1 / 64,
+  shinyChance: 1 / 64,   // Release 2: a wild creature is shiny at this chance (looks only)
   fossil: { level: 20 },   // Legacy Dig: a restored fossil joins at this level
-  draft: { level: 25, trainers: 7, rentals: 6, pick: 3, payBase: 150, payStep: 75 },   // Release 2: Draft Day (pay for win k = payBase + payStep × (k − 1))   // Release 2: a wild creature is shiny at this chance (looks only)
+  draft: { level: 25, trainers: 7, rentals: 6, pick: 3, payBase: 150, payStep: 75 },   // Release 2: Draft Day (pay for win k = payBase + payStep × (k − 1))
   /* The League (spec 2026-12-01 §4.4–4.5): Elite Four pay per win, every attempt; the Champion's practice exam */
   league: { memberPay: [600, 700, 800, 900], memberContracts: 1, champFirst: { pay: 3000, contracts: 5 }, champAgain: { pay: 1500, contracts: 2 }, passPoints: 35, margin: 8, exam: { mc: 30, tf: 10, sa: 3 } }
 };
@@ -3522,7 +3522,7 @@ function startBattle(o) {
         member: o.member, pay: o.pay || 0, contracts: o.contracts || 0, respawn: o.respawn || null, aceSA: null,
         turn: "atk", atkType: null, foeType: null };   // card battles alternate: your attack, then the foe's (you defend)
   B.foes.forEach(f => delete f.shiny);   // trainer creatures are never shiny
-  if (o.kind === "wild" && SHINY_ROLL() < ECON.shinyChance) { B.foes[0].shiny = true; B.fx.sparkle = 70; rememberShiny(B.foes[0].sp); }
+  if (o.kind === "wild" && SHINY_ROLL() < ECON.shinyChance) { B.foes[0].shiny = true; B.fx.sparkle = 70; rememberShiny(B.foes[0].sp); checkpointJournal(); }
   setCustom({ key: battleKey, tick: battleTick });
   hudBuild();
   const f = B.foes[0], intro = o.intro ? [].concat(o.intro) : [];
@@ -3663,8 +3663,10 @@ function typeHandHTML(b) {
   const me = activeMon(), foe = b.foes[b.fi], ts = monTypes(me);
   return `<div class="types" id="typeHand"><span class="tl">Type card${ts.length > 1 ? " — tap one" : ""}:</span>${ts.map(t => {
     const e = typeEff(t, foe), m = TYPES[t].ch === b.ch;
-    return `<button type="button" class="tcard tt-${t}${b.atkType === t ? " sel" : ""}" data-type="${t}">${TYPES[t].icon} ${TYPES[t].name}${m ? " ×1.5" : ""}${e !== 1 ? ` ×${e === 0.5 ? "½" : e === 0.25 ? "¼" : e}` : ""}</button>`; }).join("")}${ts.length > 1 && !b.atkType ? `<span class="tl">random if none</span>` : ""}</div>`;
+    return `<button type="button" class="tcard tt-${t}${b.atkType === t ? " sel" : ""}" data-type="${t}">${TYPES[t].icon} ${TYPES[t].name}${m ? " ×1.5" : ""}${e !== 1 ? ` ×${e === 0.5 ? "½" : e === 0.25 ? "¼" : e}` : ""}</button>`; }).join("")}${ts.length > 1 && !b.atkType ? `<span class="tl">random if none</span>` : ""}${ts.length > 1 && typeof isDesktop === "function" && $("app") && $("app").classList.contains("desk") ? `<span class="tl">T to switch</span>` : ""}</div>`;
 }
+/** The answer cards glow when the attack gets ×1.5: the chosen type card matches the chapter, or (none chosen) any type does. */
+function cardGlow() { return B.atkType ? TYPES[B.atkType].ch === B.ch : typeMatches(activeMon(), B.ch); }
 /** Wire the type cards: tap to choose (tap again to clear). T on a keyboard cycles them. */
 function bindTypeHand() { document.querySelectorAll("#typeHand .tcard").forEach(c => c.onclick = e => { e.stopPropagation(); pickType(c.dataset.type); }); }
 function pickType(t) {
@@ -3672,6 +3674,7 @@ function pickType(t) {
   const ts = monTypes(activeMon());
   B.atkType = t === "next" ? ts[(ts.indexOf(B.atkType) + 1) % ts.length] : B.atkType === t ? null : t;
   const el = $("typeHand"); if (el) { el.outerHTML = typeHandHTML(B); bindTypeHand(); }
+  const h = $("hand"); if (h) h.classList.toggle("foil", cardGlow());
 }
 
 /* ---------- box UI ---------- */
@@ -3700,7 +3703,7 @@ function showQuestion(note) {
   boxHTML(`${defNote}${note ? `<div class="note">${note}</div>` : ""}<div class="bq"><span class="qch">${B.kind === "exam" ? `Q${EXAM.i + 1}/${EXAM.items.length} · ` : ""}Ch ${B.ch} · p.${q.p}</span>${escH(q.q)}</div>
     <div id="hand"></div>${def || B.hire || B.kind === "exam" ? "" : typeHandHTML(B)}<div class="res" id="res" hidden></div>
     <div class="bbar">${B.hire ? "" : `${def ? "" : hireButton()}<button data-act="team">TEAM</button><button data-act="bag">BAG</button>${B.kind === "exam" ? "" : `<button data-act="book">BOOK</button>`}${B.kind === "wild" ? `<button data-act="run">RUN</button>` : ""}`}</div>`);
-  B.hand = new Hand($("hand"), q.opts.map(escH), { onPlay: playCard, cols: narrow() ? 2 : 4, foil: !def && typeMatches(me, B.ch), tag: t ? t.icon : "" });
+  B.hand = new Hand($("hand"), q.opts.map(escH), { onPlay: playCard, cols: narrow() ? 2 : 4, foil: !def && cardGlow(), tag: t ? t.icon : "" });
   bindTypeHand();
   document.querySelectorAll("#box .bbar button").forEach(b => b.onclick = () => battleAction(b.dataset.act));
 }
@@ -3711,7 +3714,7 @@ function playCard(i) {
     if (!B) return;
     B.lock = r.right ? null : readLock();   // the 3 seconds start when the explanation appears
     B.hand.mark(r.ans, r.right ? null : i);
-    if (r.taken > 0) { B.fx.hurt = 16; shake($("screenwrap"), 6, 300); popDamage(r.taken, false, "me"); hudUpdate(); }
+    if (r.taken > 0 || (B.kind === "exam" && !r.right)) { B.fx.hurt = 16; shake($("screenwrap"), 6, 300); popDamage(r.taken, false, "me"); hudUpdate(); }
     else if (!hire && r.dmg > 0) { B.fx.flash = 16; B.fx.knock = 10; shake($("screenwrap"), 3, 220); popDamage(r.dmg, r.match, "foe"); hudUpdate(); }
     const res = $("res");
     if (res) {
@@ -3778,7 +3781,7 @@ function battleAction(act) {
   if (act === "book") return useBook(B);
   if (act === "team") {
     const alive = G.team.map((m, i) => [m, i]);
-    return bmenu("Switch to which teammate? (free)", alive.map(([m]) => `${escH(monName(m))} Lv ${m.lvl} · ${m.hp}/${m.max} HP ${monTypeTags(m)}`).concat(["Back"]), i => {
+    return bmenu("Switch to which teammate? (free)", alive.map(([m]) => `${escH(monName(m))}${shinyMark(m)} Lv ${m.lvl} · ${m.hp}/${m.max} HP ${monTypeTags(m)}`).concat(["Back"]), i => {
       if (i >= 0 && i < alive.length && G.team[i].hp > 0 && i !== G.active) { G.active = i; hudBuild(); return bmsg([`Go, ${monName(activeMon()).toUpperCase()}!`], showQuestion); }
       showQuestion();
     });
@@ -4164,7 +4167,8 @@ const PAGE_EARNED = { 1: () => G.team.length > 0, 2: () => !!(G.puzzles.storeroo
   3: () => !!(G.puzzles.records && (G.puzzles.records.matched || []).length === 4), 4: () => !!G.flags.tRival,
   5: () => G.scraps >= 3, 6: () => !!(G.flags.tIntern && G.flags.tAnalyst) };
 function reconcilePages() {
-  if (typeof draftOnLoad === "function") draftOnLoad();   // a reload never resumes a Draft Day run
+  if (typeof draftOnLoad === "function") draftOnLoad();
+  if (typeof fossilOnLoad === "function") fossilOnLoad();   // a reload never resumes a Draft Day run
   for (const n in PAGE_EARNED) if (PAGE_EARNED[n]()) G.pages[12][n - 1] = true;
   if (G.flags.metVesta) G.flags.cliffLeft = true;
   if (typeof reconcileChapter13 === "function") reconcileChapter13();
@@ -5223,7 +5227,7 @@ function drawSpreadsheetRows() {
   const j=G.journal,query=$('dexSearch').value.trim().toLowerCase(),filter=$('dexFilter').value;
   $('dexCounts').textContent=`${j.seen.length}/${Object.keys(SPECIES).length} seen · ${j.hired.length}/${Object.keys(SPECIES).length} hired · ★ ${j.shinySeen.length} shiny seen, ${j.shinyHired.length} hired`;
   const rows=Object.entries(SPECIES).map(([sp,s],i)=>({sp,s,i,seen:j.seen.includes(sp),hired:j.hired.includes(sp)})).filter(r=>
-    (filter!=='seen'||r.seen)&&(filter!=='hired'||r.hired)&&(filter!=='missing'||!r.hired)&&(!query||(r.seen&&(r.s.name+' '+TYPES[r.s.type].name).toLowerCase().includes(query))));
+    (filter!=='seen'||r.seen)&&(filter!=='hired'||r.hired)&&(filter!=='missing'||!r.hired)&&(!query||(r.seen&&(r.s.name+' '+[r.s.type,r.s.type2].filter(Boolean).map(t=>TYPES[t].name).join(' ')).toLowerCase().includes(query))));
   $('dexRows').innerHTML=rows.map(r=>`<tr><td>${String(r.i+1).padStart(3,'0')}</td><td>${r.seen?`<button data-sp="${r.sp}">${escH(r.s.name)}</button>`:'<span class="unknown">???</span>'}</td><td>${r.seen?escH([r.s.type,r.s.type2].filter(Boolean).map(t=>TYPES[t].name).join(' / ')):'—'}</td><td>${r.hired?'Hired ✓':r.seen?'Seen':'Unknown'}${j.shinyHired.includes(r.sp)?' ★ hired':j.shinySeen.includes(r.sp)?' ★ seen':''}</td></tr>`).join('')||'<tr><td colspan="4">No matching sightings yet.</td></tr>';
   document.querySelectorAll('#dexRows button').forEach(b=>b.onclick=()=>showCreatureNotes(b.dataset.sp));
 }
@@ -6039,7 +6043,7 @@ function draftEnd() {
 function draftOnLoad() { DRAFT = null; }
 
 /* ---------- the run on screen ---------- */
-function draftMonLabel(sp) { return `${SPECIES[sp].name} Lv${ECON.draft.level} · ${TYPES[SPECIES[sp].type].name}`; }
+function draftMonLabel(sp) { return `${SPECIES[sp].name} Lv${ECON.draft.level} · ${monTypes({ sp }).map(t => TYPES[t].name).join(" / ")}`; }
 /** Pick three rentals one at a time, then start. Cancel before the third pick leaves without a run. */
 function openDraft() {
   if (!G.team.length) return say(["TOWER HOST: Hire a teammate first. Draft Day needs a trainer, not a team."]);
@@ -6227,7 +6231,7 @@ function defineFossils() {
   MAPS.mine = { name: "Records Mine", ch: 18, w: 14, h: 10, rows: mine, grass: "_",
     legend: { "#": "wall", "_": "gfloor", "o": "rock", "c": "crack", "M": "mat" }, solid: "#o",
     warps: [{ x: 4, y: 9, to: "dunes", tx: 21, ty: 3 }],
-    wild: { rate: 12, table: [["salarite", 19, 23, 50], ["cliffvest", 19, 23, 50]] },
+    wild: { rate: 12, table: [["salarite", 18, 22, 50], ["cliffvest", 18, 22, 50]] },
     signs: [], npcs: [] };
   /* Midpoint Market's east exit */
   const t = MAPS.town18, row = t.rows[10].split(""); row[19] = ":"; t.rows[10] = row.join("");
@@ -6236,12 +6240,15 @@ function defineFossils() {
   SOLID_HOOKS.push((id, x, y) => { const r = fossilRock(id, x, y); return (!!r && !rockBroken(r)) || !!boulderAt(id, x, y); });
 }
 defineFossils();
+/** On a load: boulders start fresh, so a player saved on a boulder start tile moves to the mine entrance. */
+function fossilOnLoad() { resetBoulders(); if (G.map === "mine" && boulderAt("mine", G.x, G.y)) { G.x = 4; G.y = 8; } }
 /** Hook mining into A (called at the end of bindWorld). */
 function bindFossils() {
   const base = HOOKS.interact, basePush = HOOKS.push, baseEnter = HOOKS.enterMap;
   HOOKS.push = (map, x, y, dir) => pushBoulder(map, x, y, dir) || (basePush ? basePush(map, x, y, dir) : false);
   HOOKS.enterMap = id => {
     if (baseEnter) baseEnter(id);
+    ROCK_HIT = null; SWING = null;   // effects belong to the map they started on
     if (id !== "mine") return;
     resetBoulders();
     if (!G.flags.seenMine) { G.flags.seenMine = true; setTimeout0(() => say(["RECORDS MINE. Filing boxes of stone line the walls.", "Two boulders block a nook in the north-west. Walk into a boulder to push it. Leaving the mine puts them back."])); }
@@ -6579,9 +6586,9 @@ function toggleFullscreen() {
 /** Ctrl/Cmd+S: save now, or explain why not. */
 function quickSave() {
   if (typeof TITLE_ON !== "undefined" && TITLE_ON) { toast("Nothing to save yet. Choose Continue or New game first."); return false; }
+  if (typeof DRAFT !== "undefined" && DRAFT) { toast("Finish the Draft Day run to save. Your own team is safe."); return false; }
   if ((typeof B !== "undefined" && B) || (typeof ONLINE !== "undefined" && ONLINE)) { toast("Can't save during a battle — the game saved when it began."); return false; }
   if (typeof TOWER !== "undefined" && TOWER) { toast("Finish or quit the Tower run to save its pay."); return false; }
-  if (typeof DRAFT !== "undefined" && DRAFT) { toast("Finish the Draft Day run to save. Your own team is safe."); return false; }
   const ok = saveGame(); toast(ok ? "Saved." : "Could not save. Check browser storage."); return ok;
 }
 /** A short message in the corner. */
@@ -10175,6 +10182,65 @@ test("review4", "a readied attack hits at most ×2, so one wrong block at full H
 test("review4", "the animated-card test is deterministic: its readied attack is fixed", () => /B\.foeType = "perk"/.test(String(TESTS.find(t => /animated card clicks resolve/.test(t.name)).fn)) || "the foe's type is still random");
 test("review4", "every short-answer model answer scores 10/10 (the exam and leaders show it as the model)", () =>
   CHAPTER_ORDER.flatMap(ch => CHAPTERS[ch].sa.map(s => [s.id, Math.round(gradeSA(s, s.model).score * 10)])).filter(([, v]) => v < 10).map(x => x.join(":")).join(" ") || true);
+
+/* ---- deferred minors (Release 2, Legacy Dig, types) ---- */
+test("polish", "a shiny sighting is written to the save at once", () => withShinyRoll(0, () => {
+  r2Reset(); saveGame(); startBattle({ kind: "wild", ch: 12, foes: [mkMon("vestpup", 3)] });
+  const saved = JSON.parse(localStorage.getItem(SAVE_KEY)).journal; econReset();
+  return (saved.shinySeen || []).includes("vestpup") || JSON.stringify(saved);
+}));
+test("polish", "the in-battle TEAM list stars a shiny teammate", () => {
+  econReset({ team: [mkMon("flexmunk", 10), Object.assign(mkMon("buzzroll", 8), { shiny: true })] }); econBattle({ kind: "wild", ch: 12, foes: [mkMon("deduckt", 3)] });
+  battleAction("team"); const t = $("box").textContent; B.menuPick(-1); econReset();
+  return /Buzzroll ★/.test(t) || t;
+});
+test("polish", "Ctrl+S during a Draft Day battle names the Draft Day run", () => {
+  dfReset(); dfStart(); quickSave(); const t = $("toast").textContent;
+  lgPlay(false); for (let i = 0; i < 10 && UI.mode === "text"; i++) advanceText();
+  return /Draft Day/.test(t) || t;
+});
+test("polish", "a reload inside Records Mine never leaves the player on a boulder", () => {
+  fsMine(2, 2, "up"); BOULDERS.mine = [{ x: 3, y: 4 }, { x: 5, y: 5 }]; saveGame(); econReset(); resetBoulders(); loadGame();   // a page reload puts the boulders back at their start tiles
+  return G.map === "mine" && !boulderAt("mine", G.x, G.y) && canMove(MAPS.mine, G.x, G.y) || `at ${G.x},${G.y}`;
+});
+test("polish", "the gym heal tile says it healed and does not also swing the pick", () => {
+  econReset({ team: [Object.assign(mkMon("flexmunk", 10), { hp: 1 })], map: "gym", x: 1, y: 12, dir: "up", flags: { pick: true, pickOn: true } }); bindWorld(); SWING = null;
+  if (npcAt(MAPS.gym, 1, 11)) return true;   // a person there answers A
+  interact(); const t = UI.mode === "text" ? $("box").textContent : ""; for (let i = 0; i < 5 && UI.mode === "text"; i++) advanceText();
+  return !SWING && G.team[0].hp === G.team[0].max && /heal/i.test(t) || `swing ${!!SWING}, text ${t}`;
+});
+test("polish", "Records Mine wild levels match the design (18–22), and rock chips clear on a warp", () => {
+  const lv = MAPS.mine.wild.table.flatMap(r => [r[1], r[2]]);
+  if (Math.min(...lv) !== 18 || Math.max(...lv) !== 22) return "levels " + lv;
+  fsReset(1, 7, "right"); ROCK_HIT = { x: 2, y: 2, map: "dunes", start: frameNo }; warpTo("town18", 18, 10);
+  return ROCK_HIT === null || "ROCK_HIT kept";
+});
+test("polish", "the card glow follows the chosen type card", () => {
+  econReset({ team: [mkMon("presoxasaurus", 20)] }); econBattle({ kind: "wild", ch: 17, foes: [mkMon("flexmunk", 20)] });
+  if (!B.q) B.q = drawQ(B); showQuestion(); const hand = () => $("hand").classList.contains("foil");
+  pickType("ledger"); const ledger = hand(); pickType("law"); const law = hand(); econReset();
+  return !ledger && law || `ledger ${ledger}, law ${law}`;
+});
+test("polish", "Draft Day labels and Spreadsheet search use both types", () => {
+  if (!/Law \/ Ledger/.test(draftMonLabel("presoxasaurus"))) return draftMonLabel("presoxasaurus");
+  econReset({ team: [mkMon("flexmunk", 5)], journal: { seen: ["flexmunk"], hired: ["flexmunk"] } }); openSpreadsheet();
+  $("dexSearch").value = "ledger"; $("dexSearch").dispatchEvent(new Event("input")); const rows = $("dexRows").textContent; closeSpreadsheet();
+  return /Flexmunk/.test(rows) || rows.slice(0, 80);
+});
+test("polish", "type cards are at least 36 px tall, and a computer shows the T key", () => {
+  try {
+    setDesktop(true, false); econReset({ team: [mkMon("presoxasaurus", 20)] }); econBattle({ kind: "wild", ch: 17, foes: [mkMon("flexmunk", 20)] });
+    if (!B.q) B.q = drawQ(B); showQuestion(); const c = document.querySelector("#typeHand .tcard"), h = c.getBoundingClientRect().height, hint = /T to switch/.test($("typeHand").textContent);
+    return h >= 36 && hint || `height ${h}, hint ${hint}`;
+  } finally { setDesktop(false); econReset(); }
+});
+test("polish", "a wrong exam card in practice still shakes the screen", () => {
+  lgReset(); let e = exStart(); if (e) return e; EXAM.practice = true;
+  for (let i = 0; i < 20 && B.phase === "msg"; i++) B.advance();
+  if (B.phase !== "question") { exClose(); return "no question: " + B.phase; }
+  playCard((B.q.ans + 1) % B.q.opts.length); const hurt = B.fx.hurt; B = null; setCustom(null); hudClear(); boxHTML(""); EXAM = null;
+  return hurt > 0 || "no hurt effect";
+});
 
 /* ============ boot ============ */
 (async function boot() {
