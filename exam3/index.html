@@ -153,7 +153,7 @@ button:disabled{opacity:.6;cursor:default}
 #keys{font-size:11px;color:var(--c0);opacity:.75;text-align:center;line-height:1.5}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--c0);color:var(--c3);border:3px solid var(--c3);border-radius:8px;padding:8px 14px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
 #toast.show{opacity:1}
-#app.desk.wide{max-width:none;display:grid;grid-template-columns:auto minmax(420px,520px);grid-template-rows:auto auto 1fr;grid-template-areas:"obj obj" "screen box" "screen keys";justify-content:center;align-items:start;column-gap:16px;row-gap:8px;padding:16px}
+#app.desk.wide{max-width:none;display:grid;grid-template-columns:auto minmax(420px,560px);grid-template-rows:auto auto auto 1fr;grid-template-areas:"obj obj" "screen box" "screen bar" "screen keys";justify-content:center;align-items:start;column-gap:16px;row-gap:8px;padding:16px}
 #app.desk.wide #screenwrap{grid-area:screen}#app.desk.wide #box{grid-area:box}#app.desk.wide #keys{grid-area:keys;text-align:left}
 .tbar{height:6px;background:var(--c3);border-radius:3px;overflow:hidden;margin:4px 0}.tbar i{display:block;height:100%;width:100%;background:#6fbf5a}
 
@@ -162,6 +162,39 @@ button:disabled{opacity:.6;cursor:default}
 #dex .bkhead{background:var(--c2);color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}#dex h2{font-size:19px;margin:5px 0}#dex small{font-size:10px;letter-spacing:1px}
 #dex .bkbody{padding:14px;font-size:13px}#dex button,#dex input,#dex select{font:inherit;padding:8px;border:1px solid #a7b3a4;border-radius:4px;max-width:100%}#dex button{cursor:pointer;background:#fffdf4;color:#1d2438}#dex button:focus-visible{outline:3px solid #436b55;outline-offset:1px}#dex .dex-controls{display:flex;gap:12px;flex-wrap:wrap}#dex label{display:flex;flex-direction:column;gap:5px}#dex .dex-formula{padding:8px;background:#e5eadb;font-size:11px}
 #dex table{border-collapse:collapse;width:100%;font-size:12px}#dex th,#dex td{border:1px solid #c2c9b8;text-align:left;padding:6px}#dex th{background:#d5dfcb}#dex tbody tr:nth-child(even){background:#eff1e5}#dex table button{border:0;padding:4px;background:transparent;text-decoration:underline}#dex .unknown{letter-spacing:3px;color:#65705d}.dex-scroll{overflow-x:auto}#dexDetail{border-top:2px solid var(--c2);margin-top:16px;padding-top:10px;line-height:1.5}.dex-mon{display:flex;align-items:center;gap:14px}.dex-mon img{width:96px;height:96px;image-rendering:pixelated}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* battle roster cards (user, 2026-12-02): ready, out of energy, empty slot */
+.roster{position:absolute;display:flex;gap:3px;padding:3px 5px;background:rgba(29,36,56,.55);border-radius:5px}
+.roster.foe{left:5px;top:calc(5px + var(--foeh,48px))}.roster.me{right:5px;bottom:calc(5px + var(--meh,56px))}
+.roster i{display:block;width:8px;height:11px;border-radius:2px;border:1.5px solid var(--c0);background:linear-gradient(#fffbf2,#e9d9a8);transition:opacity .3s,background .3s}
+.roster i.out{background:#59606f;border-color:#9aa0ad;opacity:.85}.roster i.empty{background:transparent;border-style:dashed;opacity:.35}
+.roster.next{box-shadow:0 0 0 2px #e8a35a;animation:pop .35s}
+#app.desk.wide .roster i{width:12px;height:16px;border-width:2px}#app.desk.wide .roster{gap:4px;padding:4px 6px}
+/* computer: toolbar and larger reading text (user, 2026-12-02) */
+#deskbar{display:none}
+#app.desk:not(.combat) #deskbar{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+#app.desk.wide #deskbar{grid-area:bar}
+#deskbar button{font:inherit;font-size:13px;font-weight:bold;background:var(--c2);color:var(--c0);border:2px solid var(--c0);border-radius:6px;padding:6px 10px;cursor:pointer}
+#deskbar button:hover{background:#4d8f86}#deskbar button:focus-visible{outline:3px solid #e8a35a;outline-offset:1px}
+#deskbar kbd{font:inherit;font-size:10px;font-weight:normal;opacity:.8;border:1px solid var(--c0);border-radius:3px;padding:0 3px;margin-left:3px}
+#app.desk #box{font-size:17px;line-height:1.45}
+#app.desk .bq{font-size:19px;line-height:1.4}#app.desk .qch{font-size:12px}
+#app.desk .card{font-size:16px;min-height:96px}#app.desk .card .num{font-size:12px}
+#app.desk .card:not(.done):hover{border-color:var(--c2);background:linear-gradient(#fffdf7,#f7eed0)}#app.desk .card:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+#app.desk .note{font-size:14px}#app.desk .res{font-size:16px}#app.desk .res .why{font-size:15px}#app.desk .res .why.read{font-size:16px}
+#app.desk textarea#saText{font-size:17px}#app.desk ul.rub,#app.desk ul.notes{font-size:15px}#app.desk .bbar button,#app.desk .go{font-size:14px;padding:7px 12px}
+#app.desk.wide #hud{font-size:14px}#app.desk.wide .plate .hpn{font-size:12px}#app.desk.wide .plate .hp{height:8px}
+/* TOWN MAP */
+#townmap{position:fixed;inset:0;background:rgba(29,36,56,.8);z-index:30;overflow:auto;padding:12px;display:flex;align-items:flex-start;justify-content:center}
+#townmap .bk{width:100%;max-width:980px;background:#fbf6e6;color:var(--c3);border:3px solid var(--c2);border-radius:8px;overflow:hidden}
+#townmap .bkhead{background:var(--c2);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}#townmap h2{font-size:19px;margin:4px 0}#townmap small{font-size:10px;letter-spacing:1px}
+#townmap button{font:inherit;padding:8px 12px;border:1px solid #a7b3a4;border-radius:4px;background:#fffdf4;color:var(--c3);cursor:pointer}
+.tmhere{padding:10px 14px 0;font-size:14px}.tmscroll{overflow-x:auto;padding:6px 8px}.tmscroll svg{display:block;width:100%;min-width:640px;height:auto}
+#townmap .road{stroke:#c9b98a;stroke-width:9;stroke-linecap:round}#townmap .road.shut{stroke-dasharray:4 10;opacity:.6}
+#townmap .place rect{fill:#3f7a72;stroke:var(--c3);stroke-width:3}#townmap .place circle{fill:#fffdf4;stroke:var(--c3);stroke-width:3}
+#townmap .place text{font:bold 15px ui-monospace,Menlo,Consolas,monospace;fill:var(--c3)}#townmap .place.shut rect,#townmap .place.shut circle{fill:#d9d3c0;stroke:#8d8a80}#townmap .place.shut text{fill:#8d8a80}
+#townmap .place .ring{fill:none;stroke:#c8553d;stroke-width:4;animation:blink 1s steps(2) infinite}#townmap .place.here text{fill:#c8553d}
+.tmkey{display:flex;gap:6px;align-items:center;padding:4px 14px 12px;font-size:12px}.tmkey .k{display:inline-block;width:12px;height:12px;border:2px solid var(--c3);margin-left:8px}.tmkey .k.town{background:#3f7a72;border-radius:3px}.tmkey .k.route{background:#fffdf4;border-radius:50%}.tmkey .k.ring{border-color:#c8553d;border-radius:50%}
+body.monochrome #townmap{filter:grayscale(1)}
 body.monochrome{--c0:#ededed;--c1:#b7b7b7;--c2:#707070;--c3:#252525}body.monochrome #screen,body.monochrome #box,body.monochrome #objective,body.monochrome #pad,body.monochrome #keys,body.monochrome #toast,body.monochrome .bk{filter:grayscale(1)}body.monochrome #book,body.monochrome #inv,body.monochrome #dex{background:rgba(25,25,25,.75)}
 </style>
 </head>
@@ -175,6 +208,7 @@ body.monochrome{--c0:#ededed;--c1:#b7b7b7;--c2:#707070;--c3:#252525}body.monochr
     <div class="mid"><button data-k="start">START</button></div>
     <div class="ab"><button data-k="b">B</button><button data-k="a">A</button></div>
   </div>
+  <div id="deskbar" role="toolbar" aria-label="Game menu"></div>
   <div id="keys" hidden><span>Arrows/WASD move · Z/Enter A · X/Esc B · M START · Shift run (with shoes) · Tab bag · Ctrl+S save · F full screen</span> <button id="fsBtn" type="button" hidden>⛶ Full screen</button></div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
@@ -3383,7 +3417,61 @@ CHAPTERS[18] = CH18;
     "Practice exam: Chapter 18 scenario — temporary hours cuts keep employees and skills while lowering cash payroll.");
   P18(2, 2, "Demand should recover in three months. Why might reduced hours beat layoffs?", ["Hours return faster than a workforce can be rebuilt", "Cutting hours always saves more money than layoffs", "Cutting hours prevents any employee dissatisfaction", "Cutting hours turns fixed pay into variable pay"],
     "Practice exam: Chapter 18 scenario — restoring hours is generally faster than rebuilding a workforce after layoffs.");
+
+  /* Preserve the source exam's numbering even though the game files questions by chapter. This lets the audit prove
+     that every objective item is present exactly once instead of merely checking a total count. */
+  const practiceNumbers = {
+    12: [1, 2, 3, 4, 5, 31, 33],
+    13: [6, 7, 8, 9, 10, 11, 12, 32],
+    14: [13, 14, 15, 16, 17, 18, 19, 34],
+    17: [20, 21, 22, 23, 24, 25, 26, 27, 35],
+    18: [28, 29, 30, 36, 40, 41, 42]
+  };
+  for (const [ch, numbers] of Object.entries(practiceNumbers)) {
+    const questions = BANK[ch].qs.filter(q => q.src === "practice");
+    questions.forEach((q, i) => q.num = numbers[i]);
+  }
 }
+
+/* The three source short answers are Champion-only. Their complete scenarios were the one genuine gap in the game:
+   individual gym questions covered the ideas, but players could not practice the integrated prompts. Question 39 keeps
+   the game's no-calculation rule while testing the same labor-cost reasoning as the PDF. */
+const PRACTICE_SA = [
+  {
+    id: "practice-sa-37", num: 37, src: "practice", examOnly: true, ch: 12, p: 5,
+    q: "Practice exam #37 — Benefits Strategy and Employee Preferences: A firm has young graduates, workers with dependents, and near-retirees, but everyone receives the same medical and retirement options. Employees want more choice; the CFO wants to limit costs. Explain two employer and two employee design considerations; whether flexible benefits fit, with two advantages and two disadvantages; how DB and DC plans differ in promises, investment risk, and cost predictability; and one cost-containment method with retention consequences.",
+    model: "Employer factors include budget, competitive benefits, retention, and compliance; employee factors include family needs, career stage, equity, and choice. Flexible benefits can improve fit and understanding, while creating adverse selection, poor coverage choices, and administrative cost. Defined benefit plans promise formula-based retirement income, place primary investment risk on the employer, and make employer cost less predictable; defined contribution plans define contributions, place investment outcomes largely on employees, and make employer cost more predictable. Fixed employer contributions, negotiated provider rates, or thoughtful cost sharing can contain costs, but affordability and retention consequences must be considered.",
+    rub: [
+      { p: 2.5, l: "Employer and employee design considerations", re: [/budget|competit\w*|retention|compliance/, /family|career stage|equit\w*|choice|employee needs?/] },
+      { p: 2.5, l: "Flexible benefits: advantages and disadvantages", re: [/flexib\w*|cafeteria/, /fit|understand\w*|choice/, /adverse selection|poor coverage|inadequate coverage|admin\w*|complex\w*/] },
+      { p: 2.5, l: "DB and DC promises, risk, and cost predictability", re: [/defined benefit|\bdb\b/, /defined contribution|\bdc\b/, /formula|contribution/, /investment risk|employer risk|employee risk/, /predictab\w*/] },
+      { p: 2.5, l: "Cost containment and retention consequences", re: [/fixed (employer )?contribution|negotiat\w*|cost shar\w*|deductible|copay|provider rates?/, /retention|afford\w*|leave|turnover|burden/] }
+    ]
+  },
+  {
+    id: "practice-sa-38", num: 38, src: "practice", examOnly: true, ch: 17, p: 5,
+    q: "Practice exam #38 — Pay Discrimination and Comparable Worth: A firm finds substantially equal work with an unexplained sex-based pay difference; similarly valued but dissimilar male- and female-dominated job families with different pay; and a neutral promotion credential that disproportionately excludes a protected group and appears unnecessary. Explain the Equal Pay Act concern and criteria; comparable-worth analysis; the potential Title VII issue and how it differs from disparate treatment; and why market rates alone do not establish fairness.",
+    model: "For substantially equal work, evaluate skill, effort, responsibility, similar working conditions, and the same establishment, then investigate seniority, merit, production, or a factor other than sex as defenses. Comparable worth uses a common job-evaluation system to investigate systematically different pay for similarly valued but dissimilar jobs; federal law does not generally require comparable worth. A neutral credential with disproportionate effects may create disparate-impact concerns, while disparate treatment is intentional unequal treatment. Market rates may reflect historical segregation and unequal access, so they do not independently establish fairness.",
+    rub: [
+      { p: 2.5, l: "Equal Pay Act criteria and possible defenses", re: [/equal pay act|substantially equal/, /skill|effort|responsibilit\w*|working conditions?/, /seniority|merit|production|factor other than sex/] },
+      { p: 2.5, l: "Comparable worth uses common internal job-value criteria", re: [/comparable worth/, /job evaluation|point totals?|internal value|similarly valued/, /dissimilar jobs?|job families/] },
+      { p: 2.5, l: "Disparate impact differs from intentional treatment", re: [/disparate impact|neutral (rule|practice|credential)|disproportionat\w*/, /disparate treatment|intentional\w*|on purpose/] },
+      { p: 2.5, l: "Market rates alone do not establish fairness", re: [/market rates?|external market|market surveys?/, /segregat\w*|unequal (access|opportunit\w*)|historical|do not.*fair|not.*fair/] }
+    ]
+  },
+  {
+    id: "practice-sa-39", num: 39, src: "practice", examOnly: true, ch: 18, p: 2,
+    q: "Practice exam #39 — Labor Cost Management (concept version): A firm wants the same percentage reduction in total labor costs that it plans to get by cutting paid hours, but employer benefit costs will remain unchanged. Explain why the hours cut alone misses the total-cost target; recommend another cost action and one drawback; and discuss transparency plus centralized versus decentralized implementation.",
+    model: "Total labor cost combines cash compensation and employer benefits. If paid hours reduce cash payroll while benefits remain fixed, total labor cost falls by a smaller percentage than cash payroll, so the hours cut alone misses an equal percentage total-cost target. Another action could negotiate benefit costs, reduce supplemental staffing, or carefully modify employer contributions; each can hurt retention, morale, access, or affordability. Leaders should explain the criteria and trade-offs transparently. Central rules improve consistency and cost control, local discretion improves responsiveness, and a hybrid can balance both.",
+    rub: [
+      { p: 2, l: "Total labor cost combines cash pay and benefits", re: [/total labor cost|labor costs?/, /cash (compensation|pay|payroll)|wages?/, /benefits?/] },
+      { p: 2, l: "Fixed benefits make total savings smaller than cash savings", re: [/benefits?[^.]{0,40}(remain|fixed|unchanged|stay)/, /(smaller|less|below|miss\w*|short)[^.]{0,50}(total|target|savings)/] },
+      { p: 2, l: "Another cost action and a drawback", re: [/negotiat\w*|supplemental staff|contractors?|employer contributions?|cost shar\w*|benefit costs?/, /retention|morale|access|afford\w*|turnover|leave|drawback/] },
+      { p: 2, l: "Explain decisions and trade-offs transparently", re: [/transparen\w*|explain\w*|communicat\w*/, /criteria|trade.?offs?|reason\w*|decision/] },
+      { p: 2, l: "Central consistency versus local responsiveness", re: [/central\w*[^.]{0,60}(consisten\w*|control)/, /decentral\w*|local discretion|local respons\w*|hybrid/] }
+    ]
+  }
+];
 
 /* ============ engine: state, maps, movement, sight, encounters, text box, menus, input, loop, save ============
    Map data (pokered-style: everything is data, the engine only reads it):
@@ -3678,13 +3766,13 @@ function render() {
 }
 /** Wide desktop: the largest half-step scale whose screen (plus frame, padding, and the objective row) fits the window. */
 function wideScale(winW, winH, objH) {
-  const availW = winW - 520 - 72, availH = winH - 32 - 20 - (objH ? objH + 8 : 0);
+  const availW = winW - 560 - 72, availH = winH - 32 - 20 - (objH ? objH + 8 : 0);
   return Math.max(1, Math.floor(Math.min(availW / VIEW_W, availH / VIEW_H) * 2) / 2);
 }
 function fitScreen() {
   const cv = $("screen"); if (!cv) return;
   const app = $("app"), wide = !!(app && app.classList.contains("wide"));
-  // wide desktop: the screen fills the height beside a ~520px text box; otherwise the original phone rule
+  // wide desktop: the screen fills the height beside a ~560px text box; otherwise the original phone rule
   const w = Math.min((app && app.clientWidth) || innerWidth, 560) - 24, h = innerHeight * 0.5;
   const s = wide ? wideScale(innerWidth, innerHeight, 26) : Math.max(1, Math.floor(Math.min(w / VIEW_W, h / VIEW_H) * 2) / 2) || 1;
   cv.style.width = VIEW_W * s + "px"; cv.style.height = VIEW_H * s + "px";
@@ -4126,7 +4214,7 @@ function nextTurn() {
 function foeFainted() {
   const foe = B.foes[B.fi];
   if (B.fi + 1 < B.foes.length) {
-    B.fi++; const nf = B.foes[B.fi]; rememberCreature(nf.sp); checkpointJournal(); hudUpdate(); B.turn = "atk"; B.foeType = null; B.atkType = null;
+    B.fi++; const nf = B.foes[B.fi]; rememberCreature(nf.sp); checkpointJournal(); hudUpdate(); rosterMarkNext(); B.turn = "atk"; B.foeType = null; B.atkType = null;
     if (B.kind === "elite" || B.kind === "draft") B.ch = foeChapter(nf);
     const lines = [`${monName(foe).toUpperCase()} is out of energy!`, `${B.name} sent out ${monName(nf).toUpperCase()}!`];
     if (notesLocked(B)) { B.notesOpen = false; lines.push(`${B.name}'s ${monName(nf).toUpperCase()} used NOTES LOCK! Your notes are sealed for the rest of this battle.`); }
@@ -4349,8 +4437,8 @@ function hudBuild() {
   const foe = B.foes[B.fi], me = activeMon();
   const plate = (m, who) => `<div class="plate ${who}"><div class="pn">${escH(monName(m))}${shinyMark(m)} <span>Lv${m.lvl}</span></div>${monTypeTags(m)}
     <div class="hp"><i class="ghost"></i><i class="cur"></i></div>${who === "me" ? `<div class="hpn"><span class="hpv">${m.hp}</span>/${m.max}</div>` : ""}</div>`;
-  hud.innerHTML = plate(foe, "foe") + plate(me, "me") + `<div id="dmg"></div>`;
-  hudUpdate(true);
+  hud.innerHTML = plate(foe, "foe") + plate(me, "me") + battleRosters(B) + `<div id="dmg"></div>`;
+  hudUpdate(true); rosterPlace(hud);
 }
 function hudUpdate(instant) {
   const hud = $("hud"); if (!hud || !B) return;
@@ -4359,7 +4447,7 @@ function hudUpdate(instant) {
     if (instant) { g.style.transition = c.style.transition = "none"; } else { g.style.transition = c.style.transition = ""; }
     c.style.width = w; g.style.width = w; c.classList.toggle("low", m.hp / m.max < 0.25);
     const v = p.querySelector(".hpv"); if (v) v.textContent = m.hp; };
-  set(".plate.foe", B.foes[B.fi]); set(".plate.me", activeMon());
+  set(".plate.foe", B.foes[B.fi]); set(".plate.me", activeMon()); rosterUpdate(B);
 }
 function hudClear() { const h = $("hud"); if (h) h.remove(); }
 function popDamage(n, match, who) {
@@ -4904,7 +4992,7 @@ function talkCourier() {
 }
 function openStartMenu() {
   const ch=currentChapter();
-  menu(["TEAM", "BAG", "BOOK", "SAVE / BACKUP", "BATTLE FRIEND", "RESTART", "COMPÉMON SPREADSHEET", "CLOSE"], i => {
+  menu(["TEAM", "BAG", "BOOK", "SAVE / BACKUP", "BATTLE FRIEND", "RESTART", "COMPÉMON SPREADSHEET", "TOWN MAP", "CLOSE"], i => {
     if (i === 0) return openInventory("team");
     if (i === 1) return openInventory("bag");
     if (i === 2) return openBook(null);
@@ -4912,6 +5000,7 @@ function openStartMenu() {
     if (i === 4) return openOnlineLobby();
     if (i === 5) return newGame(openStartMenu);
     if (i === 6) return openSpreadsheet();
+    if (i === 7) return openTownMap();
   }, `<b>${escH((MAPS[G.map] || {}).name || "")}</b> · Ch ${ch} pages ${G.pages[ch].filter(Boolean).length}/6 · $${G.money || 0} · Badges ${G.badge}`);
 }
 
@@ -6342,7 +6431,13 @@ function buildExam(r) {
     return shuffle(got, r);
   };
   items.push(...part("mc", spec.mc), ...part("tf", spec.tf));
-  for (const ch of shuffle(chs, r).slice(0, spec.sa)) { const pool = CHAPTERS[ch].sa; items.push({ kind: "sa", ch, sa: pool[Math.floor(r() * pool.length)] }); }
+  const practice = PRACTICE_SA[Math.floor(r() * PRACTICE_SA.length)];
+  const saItems = [{ kind: "sa", ch: practice.ch, sa: practice }];
+  for (const ch of shuffle(chs.filter(ch => ch !== practice.ch), r).slice(0, spec.sa - 1)) {
+    const pool = CHAPTERS[ch].sa;
+    saItems.push({ kind: "sa", ch, sa: pool[Math.floor(r() * pool.length)] });
+  }
+  items.push(...shuffle(saItems, r));
   return { items };
 }
 /** Points for one answer: MC/TF right = 1, wrong = 0; a short answer = score10 / 10. */
@@ -6394,7 +6489,7 @@ function examNextTurn() {
     return bmsg([`${old} is out of energy!`, `Go, ${monName(activeMon()).toUpperCase()}!`], () => { hudBuild(); examNextTurn(); });
   }
   const fi = Math.max(0, b.foes.findIndex(f => f.hp > 0));
-  if (b.foes.some(f => f.hp > 0) && fi !== b.fi) { b.fi = fi; rememberCreature(b.foes[fi].sp); hudBuild(); return bmsg([`${b.name} sent out ${monName(b.foes[fi]).toUpperCase()}!`], examNextTurn); }
+  if (b.foes.some(f => f.hp > 0) && fi !== b.fi) { b.fi = fi; rememberCreature(b.foes[fi].sp); hudBuild(); rosterMarkNext(); return bmsg([`${b.name} sent out ${monName(b.foes[fi]).toUpperCase()}!`], examNextTurn); }
   if (X.i >= X.items.length) return examFinish(false);
   if (PART_LINES[X.i] && !X.shown[X.i]) { X.shown[X.i] = true; return bmsg([PART_LINES[X.i]], examNextTurn); }
   const it = X.items[X.i]; b.ch = it.ch;
@@ -7252,6 +7347,134 @@ function updateObjective() {
     `<ul>${list.map(s => `<li>${escH(s)}</li>`).join("")}</ul>`;
   if (!el.onclick) el.onclick = () => el.classList.toggle("open");
 }
+
+/* ============ battle roster cards, the TOWN MAP, and the computer toolbar (user, 2026-12-02) ============
+   Roster: in battle, a row of small cards shows each side's creatures out of 6 (or the team size if larger): a solid card
+   is ready, a dark card is out of energy, a faint dashed card is an empty slot. Wild battles show only your own row.
+   TOWN MAP: START menu (and the computer toolbar) shows the region with "you are here"; rooms count as their area.
+   Toolbar: computer mode only, outside battle: START, TEAM, BAG, SPREADSHEET, MAP, SAVE. */
+
+const ROSTER_MIN = 6;
+/** One row of roster cards for a list of creatures. */
+function rosterHTML(list, who) {
+  const n = Math.max(ROSTER_MIN, list.length);
+  let h = `<div class="roster ${who}" aria-label="${who === "foe" ? "Foe" : "Your"} team: ${list.filter(m => m.hp > 0).length} of ${list.length} ready">`;
+  for (let i = 0; i < n; i++) h += `<i class="${i >= list.length ? "empty" : list[i].hp > 0 ? "ok" : "out"}"></i>`;
+  return h + "</div>";
+}
+/** The battle's rosters: yours always, the foe's in every battle but a wild one. */
+function battleRosters(b) { return (b.kind === "wild" ? "" : rosterHTML(b.foes, "foe")) + rosterHTML(G.team, "me"); }
+/** Refresh the cards in place (keeps the row's classes, such as .next). */
+function rosterUpdate(b) {
+  const hud = $("hud"); if (!hud || !b) return;
+  for (const [who, list] of [["foe", b.foes], ["me", G.team]]) {
+    const r = hud.querySelector(".roster." + who); if (!r) continue;
+    const tmp = document.createElement("div"); tmp.innerHTML = rosterHTML(list, who);
+    r.innerHTML = tmp.firstChild.innerHTML; r.setAttribute("aria-label", tmp.firstChild.getAttribute("aria-label"));
+  }
+}
+/** Put each row of cards just past its name plate (plates grow with the desktop font). */
+function rosterPlace(hud) {
+  for (const who of ["foe", "me"]) { const p = hud.querySelector(".plate." + who); if (p) hud.style.setProperty(who === "foe" ? "--foeh" : "--meh", p.offsetHeight + 3 + "px"); }
+}
+/** The foe is about to send out its next creature: its row of cards glows until the next HUD build. */
+function rosterMarkNext() { const r = document.querySelector("#hud .roster.foe"); if (r) r.classList.add("next"); }
+
+/* ---------- TOWN MAP ---------- */
+/** Places on the map: towns and routes, in map units. `open` hides a place (shown as ???) until it is reachable. */
+const TOWN_MAP = [
+  { id: "hollow", x: 1, y: 1.3, kind: "town" },
+  { id: "path", x: 1, y: 3, kind: "route", side: true },
+  { id: "falls", x: 1, y: 4.8, kind: "town" },
+  { id: "coverage", x: 2.7, y: 3.6, kind: "route", side: true, open: () => G.badge >= 1 },
+  { id: "harbor", x: 4, y: 1.3, kind: "town", open: () => G.badge >= 1 },
+  { id: "route14", x: 5.5, y: 1.3, kind: "route", open: () => regionOpen(14) },
+  { id: "town14", x: 7, y: 1.3, kind: "town", open: () => regionOpen(14) },
+  { id: "route17", x: 8.5, y: 1.3, kind: "route", open: () => regionOpen(17) },
+  { id: "town17", x: 10, y: 1.3, kind: "town", open: () => regionOpen(17) },
+  { id: "route18", x: 11.5, y: 1.3, kind: "route", open: () => regionOpen(18) },
+  { id: "town18", x: 13, y: 1.3, kind: "town", open: () => regionOpen(18) },
+  { id: "dunes", x: 14.6, y: 1.3, kind: "route", open: () => regionOpen(18) },
+  { id: "league", x: 10, y: 3.6, kind: "town", open: () => leagueOpen() },
+  { id: "garden", x: 12, y: 3.6, kind: "town", open: () => gardenOpen(), hide: true },
+];
+/** Roads between places (drawn as lines under the dots). */
+const TOWN_ROADS = [["hollow", "path"], ["path", "falls"], ["falls", "coverage"], ["coverage", "harbor"], ["harbor", "route14"], ["route14", "town14"],
+  ["town14", "route17"], ["route17", "town17"], ["town17", "route18"], ["route18", "town18"], ["town18", "dunes"], ["town17", "league"], ["league", "garden"]];
+
+/** The places to draw now (the Garden appears only once it opens). */
+function townMapPlaces() { return TOWN_MAP.filter(p => !p.hide || p.open()); }
+/** The map place a map id belongs to: itself, or the nearest place through its warps (rooms count as their area). */
+function townMapPlace(id) {
+  const ids = new Set(TOWN_MAP.map(p => p.id)), seen = new Set([id]); let q = [id];
+  while (q.length) {
+    const nq = [];
+    for (const m of q) { if (ids.has(m)) return m; for (const w of (MAPS[m] && MAPS[m].warps) || []) if (!seen.has(w.to)) { seen.add(w.to); nq.push(w.to); } }
+    q = nq;
+  }
+  return null;
+}
+/** The map drawing: an SVG with roads, places, labels, and the "you are here" ring. */
+function townMapSVG() {
+  const places = townMapPlaces(), at = Object.fromEntries(places.map(p => [p.id, p])), here = townMapPlace(G.map), U = 60;
+  const open = p => !p.open || p.open(), name = p => open(p) ? MAPS[p.id].name : "???";
+  let s = `<svg viewBox="${-0.6 * U} 0 ${16.4 * U} ${5.6 * U}" role="img" aria-label="Region map">`;
+  for (const [a, b] of TOWN_ROADS) if (at[a] && at[b]) s += `<line class="road${open(at[a]) && open(at[b]) ? "" : " shut"}" x1="${at[a].x * U}" y1="${at[a].y * U}" x2="${at[b].x * U}" y2="${at[b].y * U}"/>`;
+  for (const p of places) {
+    const x = p.x * U, y = p.y * U, cls = `place ${p.kind}${open(p) ? "" : " shut"}${p.id === here ? " here" : ""}`;
+    s += `<g class="${cls}" data-place="${p.id}">`;
+    if (p.id === here) s += `<circle class="ring" cx="${x}" cy="${y}" r="${0.42 * U}"/>`;
+    s += p.kind === "town" ? `<rect x="${x - 0.22 * U}" y="${y - 0.22 * U}" width="${0.44 * U}" height="${0.44 * U}" rx="4"/>` : `<circle cx="${x}" cy="${y}" r="${0.14 * U}"/>`;
+    const [lx, ly, anc] = p.side ? [x + 0.3 * U, y + 0.1 * U, "start"] : [x, p.kind === "town" ? y + 0.62 * U : y - 0.34 * U, "middle"];   // side: a label beside a north-south road
+    s += `<text x="${lx}" y="${ly}" text-anchor="${anc}">${escH(name(p))}</text></g>`;
+  }
+  return s + "</svg>";
+}
+let TOWNMAP = null;
+/** Open the TOWN MAP over the game. B, START, A, or Escape closes it. */
+function openTownMap(onClose) {
+  if (TOWNMAP || B) return false;
+  const here = townMapPlace(G.map), inRoom = here !== G.map && MAPS[G.map];
+  TOWNMAP = { prev: UI.mode === "custom" ? UI.custom : null, onClose: onClose || null };
+  setCustom({ key: k => { if (k === "a" || k === "b" || k === "start") closeTownMap(); } });
+  const el = document.createElement("div"); el.id = "townmap"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "tmTitle");
+  el.innerHTML = `<div class="bk"><header class="bkhead"><div><small>REGION</small><h2 id="tmTitle">Town Map</h2></div><button id="tmClose" type="button" aria-label="Close map">Close</button></header>
+    <div class="tmhere">You are here: <b>${escH(here ? MAPS[here].name : "?")}</b>${inRoom ? ` (${escH(MAPS[G.map].name)})` : ""}</div>
+    <div class="tmscroll">${townMapSVG()}</div><div class="tmkey"><span class="k town"></span>town <span class="k route"></span>route <span class="k ring"></span>you</div></div>`;
+  document.body.appendChild(el); $("tmClose").onclick = () => closeTownMap();
+  const sc = el.querySelector(".tmscroll"), ring = el.querySelector(".ring");   // a narrow screen scrolls the map so "you" is in view
+  if (sc && ring && sc.scrollWidth > sc.clientWidth) { const r = ring.getBoundingClientRect(), b = sc.getBoundingClientRect(); sc.scrollLeft += r.left + r.width / 2 - (b.left + b.width / 2); }
+  el.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeTownMap(); } });
+  el.addEventListener("click", e => { if (e.target === el) closeTownMap(); });
+  return true;
+}
+/** Close the TOWN MAP and restore the previous control mode. */
+function closeTownMap() {
+  if (!TOWNMAP) return; const t = TOWNMAP; TOWNMAP = null; const el = $("townmap"); if (el) el.remove();
+  setCustom(t.prev); if (t.onClose) t.onClose();
+}
+
+/* ---------- computer toolbar ---------- */
+const DESK_ACTS = [["start", "☰ START", "M"], ["team", "TEAM", ""], ["bag", "BAG", "Tab"], ["dex", "SPREADSHEET", ""], ["map", "MAP", ""], ["save", "SAVE", "Ctrl+S"]];
+/** Run a toolbar button. It works only in the field, between steps; otherwise it explains why. */
+function deskAct(act) {
+  if (act === "save") return quickSave();
+  const busy = B || (typeof TITLE_ON !== "undefined" && TITLE_ON) || UI.mode !== "walk" || (typeof ONLINE !== "undefined" && ONLINE) || (typeof TOWER !== "undefined" && TOWER);
+  if (busy) { toast("Finish what is on screen first."); return false; }
+  if (walk) { if (act === "start") { press("start"); return true; } toast("Stop walking first."); return false; }
+  if (act === "start") openStartMenu();
+  else if (act === "team" || act === "bag") openInventory(act);
+  else if (act === "dex") openSpreadsheet();
+  else if (act === "map") openTownMap();
+  return true;
+}
+/** Fill the toolbar once. Buttons drop focus after a click so the keyboard goes back to the game. */
+function bindDeskbar() {
+  const bar = $("deskbar"); if (!bar || bar.dataset.ready) return; bar.dataset.ready = "1";
+  bar.innerHTML = DESK_ACTS.map(([a, label, key]) => `<button type="button" data-act="${a}"${key ? ` title="Key: ${key}"` : ""}>${label}${key ? ` <kbd>${key}</kbd>` : ""}</button>`).join("");
+  bar.addEventListener("click", e => { const b = e.target.closest("button[data-act]"); if (!b) return; b.blur(); deskAct(b.dataset.act); });
+}
+bindDeskbar();
 
 /* ============ tests: ?test=basic|art|play|all ============ */
 const TESTS = [];
@@ -10023,7 +10246,8 @@ test("exam", "the exam has 30 MC, 10 TF, then 3 SA from all chapters", () => {
     if (part.some(x => x.q.kind !== kind || x.q.ch !== x.ch)) return kind + " has a wrong question";
   }
   const sa = it.filter(x => x.kind === "sa");
-  if (new Set(sa.map(x => x.ch)).size !== 3 || sa.some(x => !x.sa || !CHAPTERS[x.ch].sa.includes(x.sa))) return "short answers " + sa.map(x => x.ch);
+  if (new Set(sa.map(x => x.ch)).size !== 3 || sa.some(x => !x.sa || !(CHAPTERS[x.ch].sa.includes(x.sa) || PRACTICE_SA.includes(x.sa)))) return "short answers " + sa.map(x => x.ch);
+  if (sa.filter(x => x.sa.src === "practice").length !== 1) return "practice short answers " + sa.map(x => x.sa.id);
   const ids = it.filter(x => x.q).map(x => x.q.id);
   if (new Set(ids).size !== ids.length) return "a question repeats";
   const idsB = b.items.filter(x => x.q).map(x => x.q.id);
@@ -11036,15 +11260,113 @@ test("audit", "no question asks for or leans on a year, and none needs a calcula
 });
 
 /* ---- the MGMT 623 Exam 3 practice exam (user, 2026-12-02): 30 MC + 6 TF + 3 bonus, no calculations ---- */
-test("audit", "the practice exam's 39 items join their chapters, well formed and with no giveaway lengths", () => {
+test("audit", "all 42 practice-exam items are numbered once; objective items are well formed", () => {
   const qs = CHAPTER_ORDER.flatMap(ch => CHAPTERS[ch].qs).filter(q => q.src === "practice");
   if (qs.length !== 39) return "practice items " + qs.length;
+  const all = [...qs, ...PRACTICE_SA], numbers = all.map(x => x.num).sort((a, b) => a - b);
+  if (all.length !== 42 || numbers.some((n, i) => n !== i + 1)) return "practice numbering " + numbers.join(",");
   const by = Object.fromEntries(CHAPTER_ORDER.map(ch => [ch, qs.filter(q => q.ch === ch).length]));
   if (by[12] !== 7 || by[13] !== 8 || by[14] !== 8 || by[17] !== 9 || by[18] !== 7) return "per chapter " + JSON.stringify(by);
   if (qs.filter(q => q.kind === "tf").length !== 6) return "true/false count";
   const bad = qs.find(q => !/^Practice exam:/.test(q.e) || !(q.p >= 1 && q.p <= 6) || !(q.d >= 1 && q.d <= 3) ||
     (q.kind === "mc" ? (q.a.length !== 4 || new Set(q.a).size !== 4 || q.a[0].length > 1.5 * Math.min(...q.a.slice(1).map(a => a.length)) && q.a[0].length === Math.max(...q.a.map(a => a.length))) : typeof q.tf !== "boolean"));
   return !bad || "bad practice item " + bad.id + ": " + bad.q.slice(0, 50);
+});
+test("audit", "the three integrated practice short answers are Champion-ready and their model answers earn full credit", () => {
+  if (PRACTICE_SA.length !== 3 || PRACTICE_SA.map(s => s.num).join() !== "37,38,39") return "practice short answers " + PRACTICE_SA.map(s => s.num);
+  const bad = PRACTICE_SA.find(s => !s.examOnly || s.src !== "practice" || !CHAPTERS[s.ch] || !(s.p >= 1 && s.p <= 6) || s.rub.reduce((n, x) => n + x.p, 0) !== 10 || Math.round(gradeSA(s, s.model).score * 10) !== 10);
+  return !bad || "bad practice short answer " + bad.id;
+});
+test("audit", "plain-language answers pass the integrated practice scenarios while filler misses", () => {
+  const answers = [
+    "The employer weighs its budget and legal compliance; employees weigh family needs and choice. Flexible benefits improve fit but add administration and adverse selection. A DB plan promises a formula and puts investment risk on the employer, while a DC plan defines contributions, puts risk on the worker, and gives the firm more predictable cost. Negotiating provider rates can save money but may hurt access and retention.",
+    "The Equal Pay Act compares substantially equal skill, effort, responsibility, and working conditions, unless seniority, merit, production, or another factor explains the gap. Comparable worth uses common job-evaluation points for dissimilar jobs. A neutral credential that disproportionately harms a group is disparate impact; intentional unequal treatment is disparate treatment. Market rates may carry historical segregation, so they do not prove fairness.",
+    "Labor cost includes cash payroll and benefits. If hours reduce cash but benefits remain fixed, total savings are smaller than cash savings and miss the target. The firm could negotiate benefit costs, but that may hurt affordability and retention. Leaders should explain the decision and trade-offs. Central rules bring consistency, while local discretion brings responsiveness; a hybrid can balance them."
+  ];
+  const scores = PRACTICE_SA.map((s, i) => Math.round(gradeSA(s, answers[i]).score * 10));
+  const filler = PRACTICE_SA.map(s => Math.round(gradeSA(s, "I think the company should choose the best plan for everyone.").score * 10));
+  return scores.every(n => n >= 6) && filler.every(n => n < 6) || `scores ${scores}; filler ${filler}`;
+});
+
+/* Battle roster cards, the TOWN MAP, and the computer toolbar (user, 2026-12-02) */
+function dkReset(extra) { lgReset(Object.assign({ map: "falls", x: 10, y: 9, dir: "down" }, extra || {})); setDesktop(false); hudClear(); }
+function endBattleForTest() { B = null; setCustom(null); hudClear(); boxHTML(""); }
+const dkSlots = who => [...document.querySelectorAll(`#hud .roster.${who} i`)].map(i => i.className);
+
+test("desk", "a trainer battle shows one card per foe creature out of 6, empty slots faded; a knocked-out foe shows as out", () => {
+  dkReset();
+  startBattle({ kind: "leader", name: "LEADER T", foes: [mkMon("deduckt", 6), mkMon("smorgasbear", 8)], ch: 12 });
+  const s = dkSlots("foe"); if (s.length !== 6) return "foe slots " + s.length;
+  if (s.filter(c => c === "ok").length !== 2 || s.filter(c => c === "empty").length !== 4) return "foe " + s;
+  B.foes[0].hp = 0; hudUpdate(true);
+  const t = dkSlots("foe"); endBattleForTest();
+  return t.join() === "out,ok,empty,empty,empty,empty" || "after a knockout " + t;
+});
+test("desk", "the player's roster shows the team out of 6; wild battles show no foe roster", () => {
+  dkReset(); G.team[1].hp = 0;
+  startBattle({ kind: "wild", foes: [mkMon("deduckt", 3)], ch: 12 });
+  const foe = dkSlots("foe"), me = dkSlots("me"); endBattleForTest();
+  if (foe.length) return "wild foe roster " + foe;
+  return me.join() === "ok,out,ok,empty,empty,empty" || "me " + me;
+});
+test("desk", "a send-out marks the foe roster as about to send", () => {
+  dkReset();
+  startBattle({ kind: "leader", name: "LEADER T", foes: [mkMon("deduckt", 6), mkMon("smorgasbear", 8)], ch: 12 });
+  B.foes[0].hp = 0; foeFainted();
+  const r = document.querySelector("#hud .roster.foe"), on = !!(r && r.classList.contains("next")); endBattleForTest();
+  return on || "no .next on the foe roster during the send-out";
+});
+
+test("desk", "every area and room belongs to a TOWN MAP place; the Garden stays hidden until it opens", () => {
+  const miss = Object.keys(MAPS).filter(id => MAPS[id].warps && MAPS[id].warps.length && !townMapPlace(id));   // other tests add exit-less fixture maps if (miss.length) return "no place for " + miss;
+  const want = { gym13: "harbor", spire3: "harbor", elite2: "league", champ: "league", mine: "dunes", home: "hollow", tunnel: "path", storeroom: "hollow" };
+  for (const [id, p] of Object.entries(want)) if (townMapPlace(id) !== p) return id + " → " + townMapPlace(id);
+  dkReset({ league: { reached: false, wins: 0, best: 0, last: null, hof: [] } });
+  if (townMapPlaces().some(p => p.id === "garden")) return "garden shown while closed";
+  dkReset({ league: { reached: true, wins: 0, best: 0, last: null, hof: [] } });
+  return townMapPlaces().some(p => p.id === "garden") || "garden missing after it opens";
+});
+test("desk", "TOWN MAP is in the START menu and marks where you are", () => {
+  dkReset({ map: "gym13", x: 4, y: 9 }); openStartMenu();
+  const i = UI.opts.indexOf("TOWN MAP"); if (i < 0) { pickMenu(true); return "no TOWN MAP in " + UI.opts; }
+  UI.oi = i; pickMenu();
+  const el = $("townmap"), here = el && el.querySelector(".here");
+  const ok = !!here && here.dataset.place === "harbor"; closeTownMap();
+  return ok && !$("townmap") || "here " + (here && here.dataset.place);
+});
+
+test("desk", "the computer toolbar appears only in desktop mode and hides in battle", () => {
+  dkReset(); const bar = $("deskbar"); if (!bar) return "no #deskbar";
+  if (getComputedStyle(bar).display !== "none") return "visible on phone";
+  setDesktop(true, true); const acts = [...bar.querySelectorAll("button")].map(b => b.dataset.act).join();
+  if (getComputedStyle(bar).display === "none") { setDesktop(false); return "hidden on desktop"; }
+  startBattle({ kind: "wild", foes: [mkMon("deduckt", 3)], ch: 12 });
+  const inBattle = getComputedStyle(bar).display; endBattleForTest(); setDesktop(false);
+  if (inBattle !== "none") return "visible in battle";
+  return acts === "start,team,bag,dex,map,save" || "buttons " + acts;
+});
+test("desk", "toolbar buttons open their screens in the field and wait during text", () => {
+  dkReset(); setDesktop(true, true);
+  deskAct("map"); const map = !!$("townmap"); closeTownMap();
+  deskAct("start"); const menuOpen = UI.mode === "menu" && UI.opts.includes("TOWN MAP"); pickMenu(true);
+  deskAct("dex"); const dex = !!$("dex") && getComputedStyle($("dex")).display !== "none"; if (typeof closeSpreadsheet === "function") closeSpreadsheet(); else if ($("dex")) $("dex").remove();
+  say(["Hello."]); deskAct("map"); const blocked = !$("townmap"); advanceText(); setDesktop(false);
+  return map && menuOpen && dex && blocked || JSON.stringify({ map, menuOpen, dex, blocked });
+});
+test("desk", "desktop mode makes questions and answer cards larger than on a phone", () => {
+  dkReset();
+  startBattle({ kind: "wild", foes: [mkMon("deduckt", 3)], ch: 12 }); while (B && B.advance) B.advance();
+  const px = () => { const q = document.querySelector("#box .bq"), c = document.querySelector("#box .card"); return [q, c].map(e => e ? parseFloat(getComputedStyle(e).fontSize) : 0); };
+  const phone = px(); setDesktop(true, true); const desk = px(); endBattleForTest(); setDesktop(false);
+  return desk[0] >= 18 && desk[1] >= 16 && desk[0] > phone[0] && desk[1] > phone[1] || "phone " + phone + " desk " + desk;
+});
+Object.assign(DEMOS, {
+  townmap(QS) { dkReset({ map: QS.get("map") || "gym13", x: 4, y: 9, badge: +(QS.get("badge") || 2) }); openTownMap(); },
+  roster(QS) {
+    dkReset(); G.team[2].hp = 0;
+    startBattle({ kind: "leader", name: "LEADER T", foes: ["deduckt", "smorgasbear", "vestpup", "buzzroll"].map(sp => mkMon(sp, 12)), ch: 12 });
+    while (B && B.advance) B.advance(); B.foes[0].hp = 0; B.fi = 1; hudBuild();
+  }
 });
 
 /* ============ boot ============ */
