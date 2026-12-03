@@ -7213,9 +7213,9 @@ function bindFossils() {
 
 /** Snowball chutes: x column, top row (start), land row (last row hit), knock = where a hit player lands. */
 const SNOW_CHUTES = [
-  { x: 20, top: 16, land: 19, knock: { x: 20, y: 21 }, period: 72, off: 0 },
-  { x: 3, top: 10, land: 13, knock: { x: 3, y: 15 }, period: 80, off: 25 },
-  { x: 20, top: 4, land: 7, knock: { x: 20, y: 9 }, period: 64, off: 40 }
+  { x: 20, top: 16, land: 19, knock: { x: 20, y: 21 }, period: 96, off: 0 },
+  { x: 3, top: 10, land: 13, knock: { x: 3, y: 15 }, period: 100, off: 25 },
+  { x: 20, top: 4, land: 7, knock: { x: 20, y: 9 }, period: 90, off: 40 }
 ];
 const SNOW_BALL_SPEED = 5;   // frames per tile
 /** Fields where the under-snow creature roams (inclusive rectangles). */
@@ -7512,7 +7512,7 @@ function openChest(h, c) {
 function tutorTip(sa, text) {
   if (sa.kind === "fill") { const w = sa.model.split(/\s+/); return `It's ${w.length === 1 ? "one word" : w.length + " words"}, starting with "${sa.model[0].toUpperCase()}".`; }
   const miss = gradeSA(sa, text || "").items.find(it => it.ok < it.p);
-  return miss ? `Make sure you cover this key idea: ${miss.l}.` : "You already cover every key idea. Send it!";
+  return miss ? `Make sure you cover this key idea: "${miss.l}". It's on handbook page ${sa.p}.` : "You already cover every key idea. Send it!";
 }
 /** Spend a tutor call in a leader short answer. */
 function useTutor() {
@@ -7569,7 +7569,7 @@ function bindHideouts() {
     if (baseEnter) baseEnter(id);
     const h = hideoutAt(id); if (!h) return;
     HIDE.grace = frameNo + HIDE_GRACE;
-    if (!G.flags["seen_" + id]) { G.flags["seen_" + id] = true; setTimeout0(() => say(h.first)); }
+    if (!G.flags["seenHide_" + id]) { G.flags["seenHide_" + id] = true; setTimeout0(() => say(h.first)); }   // own flag: the Ch 13 hook marks seen_<id> first
   };
 }
 
@@ -11824,6 +11824,143 @@ test("hideouts", "FLASH CARDS in the BAG open the coach's study menu", () => {
   return ok || "mode " + UI.mode;
 });
 DEMOS.hideout = () => { const q = new URLSearchParams(location.search), h = HIDEOUTS[Number(q.get("i")) || 0]; hoReset({ map: h.id, x: MAPS[h.id].warps[0].x, y: MAPS[h.id].warps[0].y - 1, dir: "up" }); frameNo = 40; };
+
+/* End-to-end play tests for the 2026-12-03 route work: real frames and the real input queue, no teleports inside a map. */
+/** Shortest walk on one map from (sx, sy) to (tx, ty); warps other than the goal are avoided. Returns directions. */
+function ptPath(id, sx, sy, tx, ty) {
+  const m = MAPS[id], prev = new Map([[sx + "," + sy, null]]), q = [[sx, sy]];
+  while (q.length) {
+    const [x, y] = q.shift();
+    if (x === tx && y === ty) { const out = []; let k = x + "," + y; while (prev.get(k)) { out.unshift(prev.get(k).d); k = prev.get(k).from; } return out; }
+    for (const [d, [dx, dy]] of Object.entries(DIRS)) {
+      const nx = x + dx, ny = y + dy, k = nx + "," + ny;
+      if (prev.has(k) || !canMove(m, nx, ny) || (m.warps.some(w => w.x === nx && w.y === ny) && !(nx === tx && ny === ty))) continue;
+      prev.set(k, { from: x + "," + y, d }); q.push([nx, ny]);
+    }
+  }
+  return null;
+}
+const ptClearText = () => { for (let i = 0; i < 20 && UI.mode === "text"; i++) advanceText(); };
+/** Danger on tile (x, y) of the current map within the next n frames: a skeleton or a snowball. */
+function ptDanger(x, y, n) {
+  const h = hideoutAt(G.map);
+  for (let f = frameNo; f <= frameNo + n; f++) {
+    if (h && h.skeletons.some((s, i) => { const p = skelPos(s, f); return skelAwake(h, i) && p.x === x && p.y === y; })) return true;
+    if (G.map === "route17" && snowBallAt(x, y, f)) return true;
+  }
+  return false;
+}
+/** True when a walking climb of chute c that starts at frame s meets no snowball. */
+function ptClimbSafe(c, s, y0) {
+  for (let k = 0; k <= y0 - c.top + 1; k++) for (let f = s + k * (STEP_FRAMES + 1); f < s + (k + 1) * (STEP_FRAMES + 1) + 2; f++) if (snowBallAt(c.x, y0 - k, f)) return false;
+  return true;
+}
+/** Walk to (tx, ty) on the current map one real step at a time, waiting when a hazard would meet the player. */
+function ptWalk(tx, ty, log) {
+  for (let guard = 0; guard < 4000; guard++) {
+    ptClearText();
+    if (B) {   // grass encounters are normal; a skeleton battle means the dodge failed
+      if (B.foes[0].sp === "boneus") return "a skeleton caught the player at " + G.map + " " + G.x + "," + G.y;
+      B = null; hudClear(); boxHTML(""); setCustom(null); UI.mode = "walk"; if (log) log.wild = (log.wild || 0) + 1; continue;
+    }
+    if (G.x === tx && G.y === ty) return true;
+    const p = ptPath(G.map, G.x, G.y, tx, ty); if (!p) return `no path on ${G.map} from ${G.x},${G.y} to ${tx},${ty}`;
+    const [dx, dy] = DIRS[p[0]], nx = G.x + dx, ny = G.y + dy, run = !!G.flags.shoes;
+    const inChute = (c, x, y) => c.x === x && y >= c.top && y <= c.land;
+    const chute = G.map === "route17" && SNOW_CHUTES.find(c => inChute(c, nx, ny) && !inChute(c, G.x, G.y));
+    if (chute && !ptClimbSafe(chute, frameNo + 1, ny)) { frame(); if (log) log.waits++; continue; }
+    const climbing = G.map === "route17" && SNOW_CHUTES.some(c => c.x === G.x && G.y >= c.top && G.y <= c.land);   // committed: keep climbing
+    if (!climbing && (ptDanger(nx, ny, 2 * STEP_FRAMES + 2) || ptDanger(G.x, G.y, STEP_FRAMES))) {
+      if (ptDanger(G.x, G.y, STEP_FRAMES)) { const back = Object.entries(DIRS).find(([, [ax, ay]]) => canMove(curMap(), G.x + ax, G.y + ay) && !ptDanger(G.x + ax, G.y + ay, 2 * STEP_FRAMES) && !curMap().warps.some(w => w.x === G.x + ax && w.y === G.y + ay)); if (back) { input.moves.push(back[0]); frame(); for (let i = 0; i < 20 && walk; i++) frame(); continue; } }
+      frame(); if (log) log.waits++; continue;
+    }
+    if (log) { (log.trail = log.trail || []).push(G.x + "," + G.y + p[0]); if (log.trail.length > 12) log.trail.shift(); }
+    while (fade > 4) frame();
+    const map0 = G.map; input.run = run; input.moves.length = 0; input.moves.push(p[0]); frame(); for (let i = 0; i < 20 && walk; i++) frame(); input.run = false;
+    if (log && G.flags.snowHit && !log.hitAt) log.hitAt = `${log.trail.slice(-3)} frame ${frameNo}`;
+    if (G.map !== map0) return true;
+  }
+  const p = ptPath(G.map, G.x, G.y, tx, ty);
+  return `stuck at ${G.map} ${G.x},${G.y} mode ${UI.mode} next ${p && p[0]} walk ${!!walk} fade ${fade} moves ${input.moves.length} dangerNext ${p && ptDanger(G.x + DIRS[p[0]][0], G.y + DIRS[p[0]][1], 18)} box ${($("box").textContent || "").slice(0, 80)}`;
+}
+function ptReset(extra) { econReset(Object.assign({ badge: 5, team: [mkMon("flexmunk", 26)], money: 0, bag: { coffee: 0, lunch: 0, contract: 0 } }, extra || {})); bindWorld(); fade = 0; walk = null; HIDE.rest = {}; input.moves.length = 0; }
+
+test("playtest", "walk into each hidden area, dodge the skeletons, open every chest, and walk back out", () => {
+  const notes = [];
+  for (const h of HIDEOUTS) {
+    const m = MAPS[h.route], w0 = m.warps[0], back = MAPS[w0.to].warps.find(w => w.to === h.route);
+    ptReset({ map: h.route, x: back.tx, y: back.ty, dir: "right", flags: { shoes: true, pick: true } });
+    frameNo = 7000;
+    let r = ptWalk(h.entry.door[0], h.entry.door[1]); if (r !== true) return h.route + " to door: " + r;
+    const d = Object.entries(DIRS).find(([, [dx, dy]]) => G.x + dx === h.entry.x && G.y + dy === h.entry.y)[0];
+    const tr = []; input.moves.push(d); for (let i = 0; i < 12; i++) { frame(); tr.push(G.map + ":" + UI.mode); }
+    if (G.map !== h.id) return h.route + ": walking into the tree did not enter " + h.id + " (at " + G.map + ")";
+    let firstLine = ""; for (let i = 0; i < 20 && UI.mode === "text"; i++) { firstLine += $("box").textContent + " | "; advanceText(); }
+    if (!firstLine.includes(h.name.toUpperCase())) return h.id + ": no first-visit line; said " + firstLine + " flag " + G.flags["seen_" + h.id] + " trace " + tr.join(",");
+    const log = { waits: 0 };
+    for (const c of h.chests) {
+      const spots = Object.entries(DIRS).map(([dd, [dx, dy]]) => ({ x: c.x - dx, y: c.y - dy, face: dd })).filter(s => canMove(MAPS[h.id], s.x, s.y) && ptPath(h.id, G.x, G.y, s.x, s.y));
+      if (!spots.length) return h.id + " chest " + c.id + ": no standing spot";
+      r = ptWalk(spots[0].x, spots[0].y, log); if (r !== true) return h.id + " chest " + c.id + ": " + r;
+      G.dir = spots[0].face; const before = JSON.stringify([G.bag, G.money, G.flags.flashcards]); handleKey("a");
+      const said = UI.mode === "text" ? $("box").textContent : ""; ptClearText();
+      if (!G.flags["chest_" + h.id + c.id] || JSON.stringify([G.bag, G.money, G.flags.flashcards]) === before) return h.id + " chest " + c.id + " gave nothing: " + said;
+    }
+    const ex = MAPS[h.id].warps[0]; r = ptWalk(ex.x, ex.y, log); if (r !== true) return h.id + " exit: " + r;
+    for (let i = 0; i < 12; i++) frame();
+    if (G.map !== h.route || G.x !== h.entry.door[0] || G.y !== h.entry.door[1]) return h.id + ": came out at " + G.map + " " + G.x + "," + G.y;
+    notes.push(h.id + " waits " + log.waits);
+  }
+  return true;
+});
+
+test("playtest", "standing in a skeleton's hall starts a Boneus battle in that route's chapter and backdrop", () => {
+  for (const h of HIDEOUTS.filter(h => h.skeletons.length)) {
+    const s = h.skeletons[0]; ptReset({ map: h.id, x: s.x1, y: s.y, dir: "left" }); HIDE.grace = 0;
+    for (let i = 0; i < 2 * (s.x1 - s.x0 + 1) * SKEL_STEP + 5 && !B; i++) { frame(); ptClearText(); }
+    const ok = B && B.foes[0].sp === "boneus" && B.ch === (MAPS[h.route].ch || 12) && B.scene === MAPS[h.route].biome;
+    const info = B ? `${B.foes[0].sp} ch ${B.ch} scene ${B.scene}` : "none";
+    B = null; hudClear(); boxHTML(""); setCustom(null);
+    if (!ok) return h.id + ": " + info;
+  }
+  return true;
+});
+
+test("playtest", "climb all of Statute Trail from Summit Row to Docket Square with real frames, past every snowball", () => {
+  ptReset({ badge: 4, map: "town14", x: 18, y: 10, dir: "right" }); frameNo = 9000;
+  input.moves.push("right"); for (let i = 0; i < 12; i++) frame(); ptClearText();
+  if (G.map !== "route17") return "did not enter the route: " + G.map;
+  const exit = MAPS.route17.warps[1], log = { waits: 0 };
+  for (const flag of ["trainer17a", "trainer17b", "rival17"]) G.flags[flag] = true;   // trainers are covered elsewhere
+  const r = ptWalk(exit.x, exit.y, log); if (r !== true) { const m = MAPS.route17, nx = G.x, ny = G.y - 1; return r + ` up: canMove ${canMove(m, nx, ny)} char ${m.rows[ny][nx]} npc ${JSON.stringify(npcAt(m, nx, ny) && npcAt(m, nx, ny).id)} trail ${log.trail} waits ${log.waits}`; }
+  for (let i = 0; i < 12; i++) frame();
+  return G.map === "town17" && !G.flags.snowHit || `ended at ${G.map}, hit ${G.flags.snowHit} at ${log.hitAt}`;
+});
+
+test("playtest", "TUTOR and HIGHLIGHT work by clicking the real buttons, and both items survive save and reload", () => {
+  ptReset({ bag: { coffee: 0, lunch: 0, contract: 0, tutor: 2, marker: 2 } });
+  startBattle({ kind: "wild", ch: 13, foes: [mkMon("vestpup", 9)] }); while (B && B.advance) B.advance();
+  for (let k = 0; k < 10 && B.q.opts.length !== 4; k++) { B.q = null; showQuestion(); }
+  const hb = [...document.querySelectorAll("#box .bbar button")].find(b => b.dataset.act === "marker"); if (!hb) return "no HIGHLIGHT button";
+  hb.click(); const struck = document.querySelectorAll("#hand .struck").length, noMore = ![...document.querySelectorAll("#box .bbar button")].some(b => b.dataset.act === "marker");
+  B = null; hudClear(); boxHTML(""); setCustom(null);
+  if (struck !== 2 || !noMore) return `struck ${struck}, button gone ${noMore}`;
+  startBattle({ kind: "leader", name: "LEADER TEST", ch: 13, foes: [mkMon("vestpup", 9)] }); while (B && B.advance) B.advance();
+  if (B.phase !== "sa") showQuestion();
+  const tb = [...document.querySelectorAll("#box .bbar button")].find(b => b.dataset.act === "tutor"); if (!tb) { B = null; return "no TUTOR button"; }
+  $("saText").value = "partial draft"; tb.click();
+  const tip = $("box").textContent.match(/GYM TUTOR: [^\n]+/), kept = $("saText").value;
+  B = null; hudClear(); boxHTML(""); setCustom(null);
+  if (!tip || kept !== "partial draft") return `tip ${tip} draft ${kept}`;
+  saveGame(); const bag = { ...G.bag }; Object.assign(G, newState()); loadGame();
+  return G.bag.tutor === 1 && G.bag.marker === 1 && bag.tutor === 1 || "after reload " + JSON.stringify(G.bag);
+});
+
+DEMOS.tutor = () => {
+  ptReset({ bag: { coffee: 0, lunch: 0, contract: 0, tutor: 2, marker: 2 } });
+  startBattle({ kind: "leader", name: "LEADER BASTION", ch: 13, foes: [mkMon("vestpup", 9)] }); while (B && B.advance) B.advance();
+  if (B.phase !== "sa") showQuestion(); B.sa = B.saDeck[0]; showSA(); battleAction("tutor");
+};
 
 /* Turn-based battles and type cards — spec docs/superpowers/specs/2026-12-02-turns-types-design.md */
 
