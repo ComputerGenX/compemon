@@ -70,7 +70,7 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 .tap{font-size:11px;opacity:.6;text-align:right;margin-top:4px;animation:blink 1.2s steps(2) infinite}
 .mult{display:inline-block;background:#c8553d;color:#fff;border-radius:4px;padding:0 5px;font-weight:bold;animation:pop .35s}
 .tt{display:inline-block;font-size:10px;border:1px solid var(--c3);border-radius:3px;padding:0 4px;margin-left:2px}
-textarea#saText{width:100%;font:inherit;font-size:15px;border:2px solid var(--c3);border-radius:6px;padding:8px;background:#fffdf6;color:var(--c3)}
+textarea#saText,input#saText{box-sizing:border-box;width:100%;font:inherit;font-size:15px;border:2px solid var(--c3);border-radius:6px;padding:8px;background:#fffdf6;color:var(--c3)}
 .sarow{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px}
 .sascore{font-size:20px;font-weight:bold;margin-bottom:6px}
 ul.rub{list-style:none;margin:0;padding:0;font-size:13px}ul.rub li{padding:2px 0}ul.rub li span{opacity:.6;float:right}
@@ -181,7 +181,7 @@ button:disabled{opacity:.6;cursor:default}
 #app.desk .card{font-size:16px;min-height:96px}#app.desk .card .num{font-size:12px}
 #app.desk .card:not(.done):hover{border-color:var(--c2);background:linear-gradient(#fffdf7,#f7eed0)}#app.desk .card:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
 #app.desk .note{font-size:14px}#app.desk .res{font-size:16px}#app.desk .res .why{font-size:15px}#app.desk .res .why.read{font-size:16px}
-#app.desk textarea#saText{font-size:17px}#app.desk ul.rub,#app.desk ul.notes{font-size:15px}#app.desk .bbar button,#app.desk .go{font-size:14px;padding:7px 12px}
+#app.desk textarea#saText,#app.desk input#saText{font-size:17px}#app.desk ul.rub,#app.desk ul.notes{font-size:15px}#app.desk .bbar button,#app.desk .go{font-size:14px;padding:7px 12px}
 #app.desk.wide #hud{font-size:14px}#app.desk.wide .plate .hpn{font-size:12px}#app.desk.wide .plate .hp{height:8px}
 /* TOWN MAP */
 #townmap{position:fixed;inset:0;background:rgba(29,36,56,.8);z-index:30;overflow:auto;padding:12px;display:flex;align-items:flex-start;justify-content:center}
@@ -2042,6 +2042,11 @@ PAL.tp_house = ["#fbf3e0", "#e8d6b0", "#b79c74", "#4a3a2c"];
 PAL.tp_wood = ["#f6e7c8", "#dcb987", "#a8784f", "#4a3426"];
 PAL.tp_iwall = ["#f4efe4", "#d6cfc0", "#9a9384", "#3a3632"];
 PAL.tp_stone = ["#f2f2ea", "#cfd8c8", "#8fa596", "#2f3b38"];
+PAL.tp_haunt = ["#f5efff", "#cbb8df", "#8a5caf", "#342743"];
+PAL.tp_alpine = ["#edf1e8", "#aebbb1", "#657b7b", "#293943"];
+PAL.tp_dunes = ["#fff0bd", "#e7bd68", "#b96f45", "#583637"];
+PAL.tp_snow = ["#f8fcff", "#c8e2e9", "#789bab", "#34495e"];
+PAL.tp_badlands = ["#f4dfb8", "#c88958", "#86554a", "#382e38"];
 PAL.player = ["#fff8ec", "#f1c39b", "#278b83", "#1d303d"];
 SPR.player = { w: 16, h: 16, pal: "player", rows: ["......3333......", "....33222233....", "...3222222223...", "..322222222223..", "..333333333333..", "..311111111113..", "..311311113113..", "..311311113113..", "...3111111113...", "....33111133....", "...3222222223...", "..312222222213..", "..313222222313..", "...3222222223...", "....33333333....", "....333..333....", "......3333......", "....33222233....", "...3222222223...", "..322222222223..", "..333333333333..", "..311111111113..", "..311311113113..", "..311311113113..", "...3111111113...", "....33111133....", "...3222222223...", "..312222222213..", "..313222222313..", "...3222222223...", "...3333..3333...", "...333....333...", "......3333......", "....33222233....", "...3222222223...", "..322222222223..", "..322222222223..", "..322222222223..", "..322222222223..", "..322222222223..", "...3222222223...", "....33111133....", "...3222222223...", "..312222222213..", "..313222222313..", "...3222222223...", "....33333333....", "....333..333....", "......3333......", "....33222233....", "...3222222223...", "..322222222223..", "..322222222223..", "..322222222223..", "..322222222223..", "..322222222223..", "...3222222223...", "....33111133....", "...3222222223...", "..312222222213..", "..313222222313..", "...3222222223...", "...3333..3333...", "...333....333...", "......3333......", "....33222233....", "...3222222223...", "..322222222223..", "33333322222223..", "..311122222223..", "..313112222223..", "..313111222223..", "...3111112223...", "....33111133....", "....32222223....", "....32212223....", "....32212223....", "....32222223....", "....33333333....", "....333..333....", "......3333......", "....33222233....", "...3222222223...", "..322222222223..", "33333322222223..", "..311122222223..", "..313112222223..", "..313111222223..", "...3111112223...", "....33111133....", "....32222223....", "....32212223....", "....32212223....", "....32222223....", "...3333..3333...", "...333....333..."] };
 PAL.cliff = ["#f4f7ff", "#eebf98", "#4f7fc4", "#1f2440"];
@@ -2116,9 +2121,43 @@ SPR.t_gate = { w: 16, h: 16, pal: "tp_stone", rows: ["0000000000000000", "111111
 SPR.t_gate_open = { w: 16, h: 16, pal: "tp_stone", rows: ["3223333333333223", "3223333333333223", "1111111111111111", "1111111111111111", "0000000000000000", "1111111111111111", "1111111111111111", "1111111111111111", "0000000000000000", "1111111111111111", "1111111111111111", "1111111111111111", "0000000000000000", "1111111111111111", "1111111111111111", "1111111111111111"] };
 SPR.t_gfloor = { w: 16, h: 16, pal: "tp_stone", rows: ["1111111100000002", "1111111100000002", "1111111100000002", "1111111100000002", "1111111100000002", "1111111100000002", "1111111100000002", "1111111100000002", "0000000011111112", "0000000011111112", "0000000011111112", "0000000011111112", "0000000011111112", "0000000011111112", "0000000011111112", "2222222222222222"] };
 SPR.t_server = { w: 16, h: 16, pal: "tp_stone", rows: ["3222222222222223", "3233333333333323", "3232002222222323", "3232222222222323", "3233333333333323", "3232002222222323", "3232222222222323", "3233333333333323", "3232002222222323", "3232222222222323", "3233333333333323", "3232002222222323", "3232222222222323", "3233333333333323", "3233333333333323", "3222222222222223"] };
-SPR.t_grave = { w: 16, h: 16, pal: "tp_stone", rows: ["1111111111111111", "1221111111111221", "1111133333333111", "1111300000001311", "1111300000001311", "1111302222201311", "1111300000001311", "1111302222001311", "1111300000001311", "1111300000001311", "1111300000001311", "1111300000011311", "1113222222222231", "1113333333333331", "1111111111111111", "2211111111111111"] };
 SPR.t_rock = { w: 16, h: 16, pal: "tp_stone", rows: ["1111111111111111", "1111111111111221", "1111133333111111", "1113300000331111", "1130000111123111", "1130001111123111", "1300011111222311", "1300111112222311", "1301111122222311", "1311111222223311", "1131122222233111", "1113333333331111", "1112222222222111", "1111111111111111", "1221111111111111", "1111111111111111"] };
 SPR.t_crack = { w: 16, h: 16, pal: "tp_sand", rows: ["1111111111111111", "1111111111111221", "1111133333111111", "1113300000331111", "1130003111123111", "1130001311123111", "1300011131222311", "1300113312222311", "1301113122222311", "1311113222223311", "1131123222233111", "1113333333331111", "1112222222222111", "1111111111111111", "1221111111111111", "1111111111111111"] };
+SPR.t_spire_floor = { w: 16, h: 16, pal: "tp_haunt", rows: ["1111111100000002", "1111111100000002", "1122111100000002", "1111111100000002", "1111111100022002", "1111111100000002", "1111111100000002", "1111111100000002", "0000000011111112", "0000000011111112", "0000220011111112", "0000000011111112", "0000000011111112", "0000000011112212", "0000000011111112", "2222222222222222"] };
+SPR.t_haunt = { w: 16, h: 16, pal: "tp_haunt", rows: ["1111111100000002", "1111111100000002", "1122111100000002", "1111111100000002", "1133333100333302", "1133333103000032", "1311111303000032", "1311111303333332", "0322222311311112", "0322222311311112", "0311111313111112", "0333333313111112", "0033333031111112", "0000000333112212", "0000000333111112", "2222222222222222", "1111111100000002", "1111111100000002", "1122111100000002", "1111111100333302", "1111111103000032", "1133333103000032", "1133333103333332", "1311111300030002", "0311111311311112", "0322222311311112", "0322222313111112", "0311111313111112", "0333333331111112", "0033333333112212", "0000000333111112", "2222222222222222"], anim: true };
+SPR.t_grave = { w: 16, h: 16, pal: "tp_haunt", rows: ["1111111111111111", "1221111111111221", "1111133333333111", "1111300000001311", "1111300000001311", "1111302222201311", "1111300000001311", "1111302222001311", "1111300000001311", "1111300000001311", "1111300000001311", "1111300000011311", "1113222222222231", "1113333333333331", "1111111111111111", "2211111111111111"] };
+SPR.t_grave_round = { w: 16, h: 16, pal: "tp_haunt", rows: ["1111111100000002", "1111111100000002", "1122113333330002", "1111130000003002", "1111300000000302", "1111300022000302", "1111300222200302", "1111300022000302", "0000300000000312", "0000300000000312", "0000300000000312", "0000300000000312", "0003222222222232", "0003333333333332", "0000000011111112", "2222222222222222"] };
+SPR.t_grave_broken = { w: 16, h: 16, pal: "tp_haunt", rows: ["1111111100000002", "1111111100000002", "1122133333000002", "1111300000300002", "1111300000332002", "1111300022003002", "1111300200003002", "1111302000003002", "0000300000003112", "0000300000003112", "0000230000003112", "0000030000003112", "0003222222222232", "0003333333333332", "0000000011111112", "2222222222222222"] };
+SPR.t_stair_up = { w: 16, h: 16, pal: "tp_haunt", rows: ["0000000000000000", "1133333333333311", "1132300220032311", "2232302222032322", "0032302222032300", "1132300220032311", "1132300220032311", "2232333333332322", "0032222222222300", "1132111111112311", "1132111111012311", "2232111111312322", "0032111111112300", "1132111111112311", "1132111111112311", "2232222222222322"] };
+SPR.t_stair_down = { w: 16, h: 16, pal: "tp_haunt", rows: ["0000000000000000", "1133333333333311", "1132300220032311", "2232300220032322", "0032302222032300", "1132302222032311", "1132300220032311", "2232333333332322", "0032222222222300", "1132111111112311", "1132111111012311", "2232111111312322", "0032111111112300", "1132111111112311", "1132111111112311", "2232222222222322"] };
+SPR.t_alpine_ground = { w: 16, h: 16, pal: "tp_alpine", rows: ["1111111111111111", "1111111111111111", "1111111111122111", "1122111111112111", "1112111111111111", "1111111111111111", "1111111111111111", "1111111111111111", "1111111111111111", "1111112211111111", "1111111211111111", "1111111111111111", "1111111111111221", "1111111111111121", "1112211111111111", "1111211111111111"] };
+SPR.t_alpine_trail = { w: 16, h: 16, pal: "tp_alpine", rows: ["0000000000000000", "0000000001200000", "0120000002100000", "0210000000000000", "0000000000000000", "0000000000000000", "0000012000000000", "0000021000000000", "0000000000000000", "0000000000001200", "0000000000002100", "0000000000000000", "0000000000000000", "0012000000000000", "0021000001200000", "0000000002100000"] };
+SPR.t_alpine_shrub = { w: 16, h: 16, pal: "tp_alpine", rows: ["1111111111111111", "1111111111111111", "1111111111132111", "1123111111323111", "1132311113222311", "1322231132222231", "3222223111111111", "1111111111111111", "1111111111111111", "1111112211111113", "1111111311111132", "1111113231111322", "1111132223113222", "1111322222311121", "1112211111111111", "1111211111111111"] };
+SPR.t_alpine_cliff = { w: 16, h: 16, pal: "tp_alpine", rows: ["0000000000000000", "0000000000000000", "0000000000000000", "1111111111111111", "1111111111111111", "3332222333322223", "3222211332222113", "3222111332221113", "3211112332111123", "3211222332112223", "3222223332222233", "3211222332112223", "3222111332221113", "3332222333322223", "3222222332222223", "3333333333333333"] };
+SPR.t_alpine_pine = { w: 16, h: 16, pal: "tp_alpine", rows: ["1111111133111111", "1111111322311111", "1111113222232111", "1122132222223111", "1112322222222311", "1111113222231111", "1111132222223111", "1111322222222311", "1113222222222231", "1133333333333333", "1111111333311111", "1111111322311111", "1111111322311221", "1111113333331121", "1112211111111111", "1111211111111111"] };
+SPR.t_alpine_scree = { w: 16, h: 16, pal: "tp_alpine", rows: ["1111111111111111", "1133311111111111", "1322231111333111", "1133311113222311", "1112111111333111", "1111111111111111", "1111111111111111", "1111113331111111", "1111132223111111", "1111113331111111", "1111111211113331", "1111111111132223", "1111111111113331", "1113331111111121", "1132223111111111", "1113331111111111"] };
+SPR.t_alpine_sign = { w: 16, h: 16, pal: "tp_alpine", rows: ["1111111111111111", "1111111111111111", "1133333333333311", "1130000000000311", "1130000000000311", "1130222222220311", "1130000000000311", "1130222222000311", "1130000000000311", "1133333333333311", "1111111331111111", "1111111331111111", "1111111331111221", "1111111331111121", "1112211331111111", "1111211111111111"] };
+SPR.t_dune_ground = { w: 16, h: 16, pal: "tp_dunes", rows: ["0000000000000000", "0000000010000000", "0111111100000000", "1000000000000000", "0000000000000001", "0000000011111111", "0000000100000000", "0000000000000000", "0000000010000000", "0011111100000000", "0100000000000000", "0000000000000000", "0000000000000001", "0000000000111111", "0000000001000000", "0000000000000000"] };
+SPR.t_dune_trail = { w: 16, h: 16, pal: "tp_dunes", rows: ["1111111111111111", "1111111111120111", "1120111111102111", "1102111111111111", "1111111111111111", "1111111111111111", "1111112011111111", "1111110211111111", "1111111111111111", "1111111111111111", "1201111111111111", "1021111111111111", "1111111111112011", "1111111111110211", "1111111111111111", "1111111201111111"] };
+SPR.t_dune_grass = { w: 16, h: 16, pal: "tp_dunes", rows: ["0000000000000000", "0000000010000000", "0111111100200200", "1020020002022020", "0202202020233202", "2023320213333331", "0333333100000000", "0000000000000000", "0000000010000000", "0011111100000020", "0100002002000202", "0000020220202023", "0000202332020333", "0000033333311111", "0000000001000000", "0000000000000000"] };
+SPR.t_sandstone = { w: 16, h: 16, pal: "tp_dunes", rows: ["0000000000000000", "0000000000000000", "0000000000000000", "1111111111111111", "1111111111111111", "2222332222222222", "3333333333333333", "2222222222233222", "2222222222232222", "2222222222222222", "3333333333333333", "2222223322222222", "2222223222222233", "2222222222222232", "3333333333333333", "2222222222222222"] };
+SPR.t_cactus = { w: 16, h: 16, pal: "tp_dunes", rows: ["0000000000000000", "0000000020000000", "0111111323000000", "1000000323000000", "0003330323000001", "0003330323111111", "0003333323033300", "0003333323033300", "0003333323333300", "0011111323333300", "0100000323333300", "0000000323000000", "0000000323000001", "0000000323111111", "0000033333330000", "0000033333330000"] };
+SPR.t_dune_rock = { w: 16, h: 16, pal: "tp_dunes", rows: ["0000000000000000", "0000000010000000", "0111111100000000", "1000000000000000", "0000000000000001", "0000033333311111", "0003322222233000", "0032222111123000", "0322211111122300", "0322211112222300", "0333333333333330", "0000000000000000", "0000000000000001", "0000000000111111", "0000000001000000", "0000000000000000"] };
+SPR.t_dune_sign = { w: 16, h: 16, pal: "tp_dunes", rows: ["0000000000000000", "0000000010000000", "0133333333333300", "1030000000000300", "0030000000000301", "0030222222220311", "0030000000000300", "0030222222000300", "0030000000000300", "0033333333333300", "0100000330000000", "0000000330000000", "0000000330000001", "0000000330111111", "0000000331000000", "0000000000000000"] };
+SPR.t_snow_ground = { w: 16, h: 16, pal: "tp_snow", rows: ["0000000000000000", "0000000000000000", "0000000000110000", "0011000000010000", "0001000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000001100000000", "0000000100000000", "0000000000000000", "0000000000000110", "0000000000000010", "0001100000000000", "0000100000000000"] };
+SPR.t_snow_path = { w: 16, h: 16, pal: "tp_snow", rows: ["1111111111111111", "1111111110211111", "1021111112011111", "1201111111111111", "1111111111111111", "1111111111111111", "1111102111111111", "1111120111111111", "1111111111111111", "1111111111110211", "1111111111112011", "1111111111111111", "1111111111111111", "1102111111111111", "1120111110211111", "1111111112011111"] };
+SPR.t_snow_brush = { w: 16, h: 16, pal: "tp_snow", rows: ["0000000000000000", "0000000000000000", "0000000000133000", "0013300000300300", "0030030003000030", "0300003033222233", "3322223300000000", "0000000000000000", "0000000000000000", "0000001100000003", "0000000330000030", "0000003003000300", "0000030000303322", "0000332222330010", "0001100000000000", "0000100000000000"] };
+SPR.t_icewall = { w: 16, h: 16, pal: "tp_snow", rows: ["0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "1110111011101110", "2221222122212221", "2232223222322232", "2322232223222322", "3222322232223222", "3223222322232232", "3232223222322322", "3222322232223222", "3232232223222322", "3222322232223222", "3333333333333333", "3333333333333333"] };
+SPR.t_snow_pine = { w: 16, h: 16, pal: "tp_snow", rows: ["0000000033000000", "0000000300300000", "0000003000030000", "0011030000003000", "0001322222222300", "0000003000030000", "0000030000003000", "0000322222222300", "0003000000000030", "0033333333333333", "0000000333300000", "0000000322300000", "0000000322300110", "0000003333330010", "0001100000000000", "0000100000000000"] };
+SPR.t_snowdrift = { w: 16, h: 16, pal: "tp_snow", rows: ["0000000000000000", "0000000000000000", "0000000000110000", "0011000000010000", "0001000000000000", "0000000000000000", "0000000000000000", "0000000000000111", "0000000000111111", "0000001111111111", "0011111111111111", "1111111111111111", "2222222222222222", "0000000000000010", "0001100000000000", "0000100000000000"] };
+SPR.t_snow_sign = { w: 16, h: 16, pal: "tp_snow", rows: ["0000000000000000", "0000000000000000", "0033333333333300", "0030000000000300", "0030000000000300", "0030222222220300", "0030000000000300", "0030222222000300", "0030000000000300", "0033333333333300", "0000000330000000", "0000000330000000", "0000000330000110", "0000000330000010", "0001100330000000", "0000100000000000"] };
+SPR.t_badland_ground = { w: 16, h: 16, pal: "tp_badlands", rows: ["0000000000000000", "0000000000000000", "0012000000000000", "0021000000012000", "0000000000021000", "0000000000000000", "0000000000000000", "0000000000000000", "0000001200000000", "0000002100000000", "0000000000000000", "0000000000000000", "0120000000000000", "0210000000000000", "0000000000001200", "0000000000002100"] };
+SPR.t_badland_path = { w: 16, h: 16, pal: "tp_badlands", rows: ["1111111111111111", "1111111120111111", "1201111102111111", "1021111111111111", "1111111111111111", "1111111111111111", "1111120111111111", "1111102111111111", "1111111111111111", "1111111111112011", "1111111111110211", "1111111111111111", "1111111111111111", "1120111111111111", "1102111112011111", "1111111110211111"] };
+SPR.t_badland_scrub = { w: 16, h: 16, pal: "tp_badlands", rows: ["0000000000000000", "0000000000000000", "0012000000200200", "0021020002022020", "0202202020233202", "2023320203333330", "0333333000000000", "0000000000000000", "0000001200000000", "0000002100000020", "0000002002000202", "0000020220202023", "0120202332020333", "0210033333300000", "0000000000001200", "0000000000002100"] };
+SPR.t_mesa = { w: 16, h: 16, pal: "tp_badlands", rows: ["0000000000000000", "0000000000000000", "0000000000000000", "1111111111111111", "1111111111111111", "2222222333332222", "3321122333322112", "2221122222222112", "2222221111222222", "2222221111222222", "3333332222333333", "2222222222222222", "2222111122211112", "2233333333333333", "3333333333333333", "2233333333333333"] };
+SPR.t_juniper = { w: 16, h: 16, pal: "tp_badlands", rows: ["0000000000000000", "0000000000000000", "0012003300000000", "0023332233312000", "0032222222231000", "0322222222223000", "0033322223330000", "0000000330000000", "0000001330000000", "0000002330000000", "0000000330000000", "0000000330000000", "0120000330000000", "0210000330000000", "0000000330001200", "0000000000002100"] };
+SPR.t_red_rock = { w: 16, h: 16, pal: "tp_badlands", rows: ["0000000000000000", "0000000000000000", "0012000000000000", "0021000000012000", "0000003333021000", "0000332222330000", "0003221111223000", "0032211112222300", "0322111122222230", "0333333333333330", "0000000000000000", "0000000000000000", "0120000000000000", "0210000000000000", "0000000000001200", "0000000000002100"] };
+SPR.t_badland_sign = { w: 16, h: 16, pal: "tp_badlands", rows: ["0000000000000000", "0000000000000000", "0033333333333300", "0030000000000300", "0030000000000300", "0030222222220300", "0030000000000300", "0030222222000300", "0030000000000300", "0033333333333300", "0000000330000000", "0000000330000000", "0120000330000000", "0210000330000000", "0000000330001200", "0000000000002100"] };
 
 /* ============ creatures: types (one per exam chapter), species, stats ============ */
 const TYPES = {
@@ -4084,6 +4123,57 @@ const RESPAWN = { map: "wellness", x: 4, y: 6 };  // world.js sets the real tile
 const POOLS = new Proxy({}, { get: (_, ch) => () => CHAPTERS[ch].qs });
 const SA_POOLS = new Proxy({}, { get: (_, ch) => () => CHAPTERS[ch].sa });
 const NEXT_WORDS = ["Nice.", "Clean hit.", "Textbook.", "That's on the exam."];
+/* Focused recall prompts for gym leaders. They alternate with explanation prompts; exact concepts and accepted classroom
+   synonyms live here so adding or revising a chapter never requires changing battle flow. */
+const GYM_FILLS = {
+  12: [
+    { id: "fill12-total", p: 1, q: "Pay plus employee benefits together are called ___.", model: "total compensation", answers: ["total compensation"] },
+    { id: "fill12-flex", p: 5, q: "A plan that lets employees choose among benefit options is a ___ benefits plan.", model: "flexible", answers: ["flexible", "cafeteria", "flexible benefits", "cafeteria plan"] },
+    { id: "fill12-selection", p: 5, q: "When higher-risk employees disproportionately choose richer coverage, the result is ___.", model: "adverse selection", answers: ["adverse selection"] },
+    { id: "fill12-indirect", p: 1, q: "Employer-paid benefits are a form of ___ compensation.", model: "indirect", answers: ["indirect", "indirect compensation"] }
+  ],
+  13: [
+    { id: "fill13-db", p: 4, q: "A retirement plan that promises a formula-based benefit is a ___ plan.", model: "defined benefit", answers: ["defined benefit", "defined benefit plan", "db", "d b"] },
+    { id: "fill13-dc", p: 4, q: "A retirement plan built around an employee's individual account is a ___ plan.", model: "defined contribution", answers: ["defined contribution", "defined contribution plan", "dc", "d c"] },
+    { id: "fill13-life", p: 5, q: "The person named to receive a life-insurance death benefit is the ___.", model: "beneficiary", answers: ["beneficiary", "beneficiaries"] },
+    { id: "fill13-fmla", p: 2, q: "The common acronym for the Family and Medical Leave Act is ___.", model: "FMLA", answers: ["fmla", "f m l a"] }
+  ],
+  14: [
+    { id: "fill14-dual", p: 2, q: "Parallel advancement paths for technical experts and managers form a ___.", model: "dual career ladder", answers: ["dual career ladder", "dual career path", "dual career paths"] },
+    { id: "fill14-parachute", p: 3, q: "An executive agreement that pays benefits after certain terminations is a ___.", model: "golden parachute", answers: ["golden parachute"] },
+    { id: "fill14-commission", p: 4, q: "Sales pay based directly on sales volume is called ___.", model: "commission", answers: ["commission", "commissions", "commission pay"] },
+    { id: "fill14-saypay", p: 5, q: "An advisory shareholder vote on executive compensation is called ___.", model: "say on pay", answers: ["say on pay", "say-on-pay"] }
+  ],
+  17: [
+    { id: "fill17-flsa", p: 1, q: "The federal law governing minimum wage and overtime is commonly shortened to ___.", model: "FLSA", answers: ["flsa", "f l s a"] },
+    { id: "fill17-impact", p: 3, q: "A neutral policy that disproportionately harms a protected group may create ___.", model: "disparate impact", answers: ["disparate impact"] },
+    { id: "fill17-worth", p: 4, q: "The idea of comparing different jobs of equal organizational value is ___.", model: "comparable worth", answers: ["comparable worth"] },
+    { id: "fill17-nonexempt", p: 2, q: "A worker who remains eligible for overtime protections is ___.", model: "nonexempt", answers: ["nonexempt", "non exempt", "non-exempt"] }
+  ],
+  18: [
+    { id: "fill18-furlough", p: 2, q: "Temporary unpaid time away from work used to reduce labor cost is a ___.", model: "furlough", answers: ["furlough"] },
+    { id: "fill18-freeze", p: 2, q: "A temporary stop on filling open positions is a hiring ___.", model: "freeze", answers: ["freeze", "hiring freeze"] },
+    { id: "fill18-comparatio", p: 4, q: "The measure that compares employee pay with the range midpoint is the ___.", model: "compa-ratio", answers: ["compa ratio", "compa-ratio", "comparatio"] },
+    { id: "fill18-variable", p: 5, q: "Pay that changes with performance or business results is ___ pay.", model: "variable", answers: ["variable", "variable pay"] }
+  ]
+};
+for (const [ch, fills] of Object.entries(GYM_FILLS)) fills.forEach(f => { f.kind = "fill"; f.ch = +ch; });
+
+/** Normalize a cloze response without demanding punctuation or hyphens. */
+function fillWords(text) { return normalizeAnswer(text).replace(/[^a-z0-9]+/g, " ").trim(); }
+/** Grade a gym cloze response by its accepted terms; unlike an explanation, a one-word response is intentionally valid. */
+function gradeGymFill(fill, text) {
+  const got = fillWords(text), padded = " " + got + " ";
+  const ok = !!got && fill.answers.some(a => { const want = fillWords(a); return got === want || padded.includes(" " + want + " "); });
+  return { score: ok ? 1 : 0, words: String(text || "").trim().split(/\s+/).filter(Boolean).length,
+    items: [{ l: "Correct fill: " + fill.model, ok: ok ? 10 : 0, p: 10 }] };
+}
+/** Draw the next alternating recall/explanation prompt for a gym leader. */
+function nextLeaderPrompt(b) {
+  const fillTurn = (b.leaderPromptN++ % 2) === 0, fills = b.fillDeck || [];
+  if (fillTurn && fills.length) return fills[b.fillI++ % fills.length];
+  return b.saDeck[b.saI++ % b.saDeck.length];
+}
 
 /* ---------- question decks ----------
    A deck's state is plain data in G.decks[ch], so it saves and the order survives a reload.
@@ -4122,9 +4212,10 @@ function startBattle(o) {
   saveGame(); // checkpoint the encounter tile before B disables saving
   G.active = Math.max(0, firstAlive());
   const ch = o.kind === "elite" || o.kind === "draft" ? foeChapter(o.foes[0]) : o.ch || 12;
-  B = { kind: o.kind, foes: o.foes.map(f => ({ ...f })), fi: 0, ch, onEnd: o.onEnd || null, noMiss: true, name: o.name || "",
+  B = { kind: o.kind, foes: o.foes.map(f => ({ ...f })), fi: 0, ch, scene: (MAPS[G.map] && MAPS[G.map].biome) || "meadow", onEnd: o.onEnd || null, noMiss: true, name: o.name || "",
         phase: "msg", q: null, sa: null, hand: null, fx: { wipe: 26, flash: 0, knock: 0, hurt: 0 },
         saDeck: o.kind === "leader" ? shuffle(SA_POOLS[ch](), rng("sa")) : null, saI: 0,
+        fillDeck: o.kind === "leader" ? shuffle(GYM_FILLS[ch] || [], rng("fill")) : null, fillI: 0, leaderPromptN: 0,
         member: o.member, pay: o.pay || 0, contracts: o.contracts || 0, respawn: o.respawn || null, aceSA: null,
         turn: "atk", atkType: null, foeType: null };   // card battles alternate: your attack, then the foe's (you defend)
   B.foes.forEach(f => delete f.shiny);   // trainer creatures are never shiny
@@ -4156,7 +4247,8 @@ function answerMove(b, i) {
 }
 function answerSA(b, text) {
   if (b.kind === "exam") return examAnswerSA(b, text);
-  const sa = b.sa || (b.sa = b.saDeck[b.saI++ % b.saDeck.length]), g = gradeSA(sa, text);
+  const sa = b.sa || (b.sa = b.kind === "leader" ? nextLeaderPrompt(b) : b.saDeck[b.saI++ % b.saDeck.length]);
+  const g = sa.kind === "fill" ? gradeGymFill(sa, text) : gradeSA(sa, text);
   const score10 = Math.round(g.score * 10), hit = score10 >= 6, me = activeMon(), foe = b.foes[b.fi];
   record({ ch: b.ch, p: sa.p }, hit && !b.notesUsed);   // a hit made with NOTES open does not count as mastered
   let dmg = 0, taken = 0, lvl = false;
@@ -4165,7 +4257,7 @@ function answerSA(b, text) {
   if (hit) { dmg = attackDmg(me, b.ch, score10 / 10 * (notes ? 0.5 : 1)); foe.hp = Math.max(0, foe.hp - dmg); lvl = gainXP(me); }
   else { b.noMiss = false; taken = foeDmg(foe); me.hp = Math.max(0, me.hp - taken); }
   b.sa = null;
-  return { score10, hit, dmg, taken, items: g.items, words: g.words, model: sa.model, lvl, match: typeMatches(me, b.ch), notes };
+  return { score10, hit, dmg, taken, items: g.items, words: g.words, model: sa.model, lvl, match: typeMatches(me, b.ch), notes, kind: sa.kind || "short" };
 }
 function useBook(b) {
   if (!b || b.kind === "leader") return false;
@@ -4344,17 +4436,18 @@ function playCard(i) {
   if (INSTANT) resolve(); else setTimeout(resolve, REDUCED ? 60 : 380);
 }
 function showSA() {
-  const b = B, sa = b.sa || (b.sa = b.saDeck[b.saI++ % b.saDeck.length]); b.phase = "sa"; b.hand = null;
+  const b = B, sa = b.sa || (b.sa = b.kind === "leader" ? nextLeaderPrompt(b) : b.saDeck[b.saI++ % b.saDeck.length]);
+  const fill = sa.kind === "fill"; b.phase = "sa"; b.hand = null;
   const box = $("box"); if (box) box.onclick = null;
-  boxHTML(`<div class="bq"><span class="qch">${b.kind === "exam" ? `Q${EXAM.i + 1}/${EXAM.items.length} · ` : ""}Ch ${b.ch} · ${b.kind === "elite" ? "Elite ace" : b.kind === "exam" ? "Exam short answer" : "Leader"} · p.${sa.p}</span>${escH(sa.q)}</div>
-    <textarea id="saText" rows="5" placeholder="Explain the idea in your own words. A sentence or two (6+ words) is enough."></textarea>
-    <div class="sarow"><span id="wc">0 words</span><button id="saGo" class="go">Answer ▶</button></div>
+  boxHTML(`<div class="bq"><span class="qch">${b.kind === "exam" ? `Q${EXAM.i + 1}/${EXAM.items.length} · ` : ""}Ch ${b.ch} · ${b.kind === "elite" ? "Elite ace" : b.kind === "exam" ? "Exam short answer" : fill ? "Leader · Fill in the blank" : "Leader · Short answer"} · p.${sa.p}</span>${escH(sa.q)}</div>
+    ${fill ? '<input id="saText" type="text" autocomplete="off" spellcheck="true" placeholder="Type the missing term or phrase.">' : '<textarea id="saText" rows="5" placeholder="Explain the idea in your own words. A sentence or two (6+ words) is enough."></textarea>'}
+    <div class="sarow"><span id="wc">${fill ? "Focused recall" : "0 words"}</span><button id="saGo" class="go">Answer ▶</button></div>
     <ul class="notes" id="notesList" hidden></ul>
-    <div class="bbar"><button data-act="team">TEAM</button><button data-act="bag">BAG</button>${notesButton(b)}</div>
-    <div class="note">${b.kind === "exam" ? `Each short answer earns its score / 10 exam points. ${EXAM.practice ? "Practice mode preserves team HP." : "Any lost fraction reduces your team HP."}` : "The book is closed in this fight. 6/10 or better hits; higher scores hit harder."}</div>`);
+    <div class="bbar"><button data-act="team">TEAM</button><button data-act="bag">BAG</button>${b.kind === "leader" ? '<button data-act="book">BOOK</button>' : ""}${notesButton(b)}</div>
+    <div class="note">${b.kind === "exam" ? `Each short answer earns its score / 10 exam points. ${EXAM.practice ? "Practice mode preserves team HP." : "Any lost fraction reduces your team HP."}` : fill ? "Recall the missing concept. NOTES and BOOK stay available; either makes this an assisted half-power answer." : "Explain the idea in your own words. NOTES and BOOK stay available; assisted answers hit at half power."}</div>`);
   const ta = $("saText"), wc = $("wc");
   ta.value = b.saDraft || "";
-  ta.oninput = () => { b.saDraft = ta.value; const n = ta.value.trim().split(/\s+/).filter(Boolean).length; wc.textContent = n + (n === 1 ? " word" : " words"); if (b.notesOpen) drawNotes(ta.value); };
+  ta.oninput = () => { b.saDraft = ta.value; const n = ta.value.trim().split(/\s+/).filter(Boolean).length; if (!fill) wc.textContent = n + (n === 1 ? " word" : " words"); if (b.notesOpen) drawNotes(ta.value); };
   ta.oninput(); drawNotes(ta.value);
   document.querySelectorAll("#box .bbar button").forEach(btn => btn.onclick = () => battleAction(btn.dataset.act));
   $("saGo").onclick = () => submitSA(ta.value);
@@ -4367,9 +4460,9 @@ function submitSA(text) {
   hudUpdate(); b.lock = (exam ? partial : !r.hit) ? readLock() : null;
   boxHTML(`<div class="sascore"><span id="sc">0</span>/10 ${exam ? `— ${r.score10 / 10}/1 point earned; ${round1(1 - r.score10 / 10)} point lost.` : r.hit ? "— hit!" : "— not enough to land a hit."}</div>
     <ul class="rub">${r.items.map(it => `<li class="${it.ok >= it.p ? "y" : it.ok > 0 ? "h" : "n"}">${it.ok >= it.p ? "✔" : it.ok > 0 ? "◐" : "✘"} ${escH(it.l)} <span>${it.ok}/${it.p}</span></li>`).join("")}</ul>
-    ${r.words < 6 ? `<div class="note">Under 6 words: capped at 3.5/10.</div>` : ""}
+    ${r.kind !== "fill" && r.words < 6 ? `<div class="note">Under 6 words: capped at 3.5/10.</div>` : ""}
     <div class="res ${r.hit ? "ok" : "no"}">${exam ? `Champion lost <b>${r.dmg}</b> HP. Team lost <b>${r.taken}</b> HP.${EXAM.practice ? " Practice mode: team HP is preserved." : ""}` : r.hit ? `${escH(monName(me))} hits for <b>${r.dmg}</b>${r.match ? ' <span class="mult">×1.5</span>' : ""}.${r.notes ? " <i>(NOTES: half power)</i>" : ""}` : `${escH(monName(foe))} hits back for <b>${r.taken}</b>.`}${r.lvl ? ` <b>${escH(monName(me))} grew to Lv ${me.lvl}!</b>` : ""}</div>
-    <details${(exam ? !partial : r.hit) ? "" : " open"}><summary>Model answer</summary><p>${escH(r.model)}</p></details><div class="tap" id="tapline"></div>`);
+    <details${(exam ? !partial : r.hit) ? "" : " open"}><summary>${r.kind === "fill" ? "Correct fill" : "Model answer"}</summary><p>${escH(r.model)}</p></details><div class="tap" id="tapline"></div>`);
   countUp($("sc"), 0, r.score10, 500); readCountdown($("tapline"), b.lock, "Tap here or press A ▶");
   b.phase = "result"; b.cont = gated(b.lock, () => { b.cont = null; b.lock = null; nextTurn(); });
   const box = $("box"); if (box) setTimeout(() => { if (B && B.cont) box.onclick = e => { if (!e.target.closest("details")) B && B.cont && B.cont(); }; }, 300);
@@ -4378,6 +4471,10 @@ function battleAction(act) {
   if (!B || !["question", "sa"].includes(B.phase)) return;
   if (B.phase === "sa") B.saDraft = $("saText").value;
   if (act === "notes") return toggleNotes();
+  if (act === "book" && B.kind === "leader") {
+    B.notesUsed = true; B.saDraft = $("saText") ? $("saText").value : B.saDraft;
+    return openBook(showSA, { ch: B.ch });
+  }
   if (B.kind === "exam" && (act === "bag" || act === "book")) return bmsg([act === "bag" ? "The bag is closed during the exam." : "The book is closed during the exam."], showQuestion);
   if (act === "run") return tryRun(B);
   if (act === "hire") {
@@ -4459,10 +4556,34 @@ function popDamage(n, match, who) {
 
 /* ---------- battle scene on the canvas ---------- */
 function drawOverlay(g) { if (B) drawBattle(g); }
+/** Draw a quiet, low-contrast route backdrop; the creatures and cards remain the visual focus. */
+function drawBattleBackdrop(g, scene) {
+  const W = PAL.world;
+  if (!scene || scene === "meadow") {
+    g.fillStyle = W[0]; g.fillRect(0, 0, VIEW_W, VIEW_H);
+    g.fillStyle = "#e9e1c4"; for (let y = 0; y < VIEW_H; y += 4) g.fillRect(0, y, VIEW_W, 1);
+    return W;
+  }
+  const P = PAL[scene === "mountain" ? "tp_alpine" : scene === "dunes" ? "tp_dunes" : scene === "snow" ? "tp_snow" : "tp_badlands"] || W;
+  g.fillStyle = P[0]; g.fillRect(0, 0, VIEW_W, VIEW_H);
+  if (scene === "mountain") {
+    g.fillStyle = P[1]; g.beginPath(); g.moveTo(0, 74); g.lineTo(27, 33); g.lineTo(50, 65); g.lineTo(78, 24); g.lineTo(112, 67); g.lineTo(137, 38); g.lineTo(160, 70); g.lineTo(160, 144); g.lineTo(0, 144); g.fill();
+    g.fillStyle = P[0]; g.beginPath(); g.moveTo(19, 45); g.lineTo(27, 33); g.lineTo(34, 43); g.lineTo(29, 41); g.lineTo(26, 46); g.fill();
+  } else if (scene === "dunes") {
+    g.fillStyle = P[1]; for (let x = 0; x < VIEW_W; x += 8) g.fillRect(x, 62 + Math.round(Math.sin(x / 22) * 5), 9, VIEW_H);
+    g.fillStyle = P[2]; for (let x = 0; x < VIEW_W; x += 16) g.fillRect(x, 91 + Math.round(Math.sin(x / 18) * 3), 10, 1);
+  } else if (scene === "snow") {
+    g.fillStyle = P[1]; g.beginPath(); g.moveTo(0, 75); g.lineTo(42, 58); g.lineTo(82, 72); g.lineTo(121, 50); g.lineTo(160, 69); g.lineTo(160, 144); g.lineTo(0, 144); g.fill();
+    g.fillStyle = P[0]; for (let x = 0; x < VIEW_W; x += 13) g.fillRect(x, 83 + x % 7, 8, 2);
+  } else {
+    g.fillStyle = P[1]; g.fillRect(0, 68, VIEW_W, 76); g.fillStyle = P[2];
+    g.fillRect(8, 42, 34, 27); g.fillRect(15, 35, 20, 8); g.fillRect(104, 48, 43, 21); g.fillRect(113, 39, 24, 10);
+    g.fillStyle = P[3]; g.fillRect(8, 66, 34, 3); g.fillRect(104, 66, 43, 3);
+  }
+  return P;
+}
 function drawBattle(g) {
-  const W = PAL.world, t = performance.now() / 1000, fx = B.fx;
-  g.fillStyle = W[0]; g.fillRect(0, 0, VIEW_W, VIEW_H);
-  g.fillStyle = "#e9e1c4"; for (let y = 0; y < VIEW_H; y += 4) g.fillRect(0, y, VIEW_W, 1);
+  const W = drawBattleBackdrop(g, B.scene), t = performance.now() / 1000, fx = B.fx;
   const plat = (cx, cy, rx, ry) => { g.fillStyle = W[2]; g.beginPath(); g.ellipse(cx, cy + 1, rx, ry, 0, 0, Math.PI * 2); g.fill();
     g.fillStyle = W[1]; g.beginPath(); g.ellipse(cx, cy, rx, ry - 1, 0, 0, Math.PI * 2); g.fill(); };
   plat(112, 56, 34, 7); plat(44, 126, 38, 8);
@@ -4482,9 +4603,9 @@ function drawBattle(g) {
 }
 PAL.flash = ["#ffffff", "#ffffff", "#f2ecd6", "#f2ecd6"];
 
-/* ============ NOTES: the key-idea checklist in gym leader fights — spec §4.2 ============
-   NOTES lists the ideas the leader's grader listens for (the rubric labels) and ticks each one live as the answer is typed.
-   Opening NOTES for a question makes that answer hit at half power. NOTES work for the whole gym (leader) fight;
+/* ============ NOTES: assisted feedback in gym leader fights — spec §4.2 ============
+   NOTES gives live progress without printing answer phrases that can be pasted into the response. On a cloze prompt it points
+   to the relevant handbook page. NOTES and the searchable BOOK remain available for the whole gym fight at half power;
    an Elite ace's opening short answer and the Champion exam are locked. */
 
 /** True when NOTES cannot be used in battle `b`: the Champion exam, or an Elite ace. Gym leaders never lock NOTES. */
@@ -4499,16 +4620,20 @@ function toggleNotes() {
   b.notesOpen = !b.notesOpen; if (b.notesOpen) b.notesUsed = true;
   drawNotes($("saText") ? $("saText").value : ""); return true;
 }
-/** Redraw the button and checklist: ✔ idea covered, ◐ partly covered, ✘ not yet. */
+/** Redraw the button and assisted progress: ✔ idea covered, ◐ partly covered, ✘ not yet. */
 function drawNotes(text) {
   const b = B, list = $("notesList"), btn = $("notesBtn"); if (!b || !list) return;
   if (btn) { btn.textContent = notesLocked(b) ? "🔒 NOTES" : b.notesOpen ? "NOTES ▲" : "NOTES"; btn.classList.toggle("on", !!b.notesOpen); }
   list.hidden = !b.notesOpen || notesLocked(b);
   if (list.hidden) return;
-  list.dataset.cap = "Key ideas the leader listens for · this answer hits at half power";
-  list.innerHTML = gradeSA(b.sa, text).items.map(it => {
+  list.dataset.cap = "Study help · this answer hits at half power";
+  if (b.sa.kind === "fill") {
+    list.innerHTML = `<li>Search Chapter ${b.ch}, page ${b.sa.p}. The missing term stays hidden until you answer.</li>`;
+    return;
+  }
+  list.innerHTML = gradeSA(b.sa, text).items.map((it, i) => {
     const st = it.ok >= it.p ? "y" : it.ok > 0 ? "h" : "n";
-    return `<li class="${st}">${st === "y" ? "✔" : st === "h" ? "◐" : "✘"} ${escH(it.l)}</li>`;
+    return `<li class="${st}">${st === "y" ? "✔" : st === "h" ? "◐" : "✘"} Key idea ${i + 1}</li>`;
   }).join("");
 }
 
@@ -4651,6 +4776,18 @@ const R5 = (...g) => g.join("");
 const OUT_LEGEND = { ".": "grass", ",": "tall", ":": "path", "*": "flower", "T": "tree", "F": "fence", "S": "sign", "~": "water", "=": "bridge",
                      "R": "roof", "W": "wallh", "D": "door", "O": "window", "Y": "glass" };
 const OUT_SOLID = "TFS~RWOY";
+/** Distinct visual languages for the five main routes. Encounter and movement rules stay common; only the world art changes. */
+const ROUTE_THEMES = Object.freeze({
+  meadow: { id: "meadow", edge: "T", ground: ".", tall: ",", path: ":", feature: "T", sign: "S", legend: OUT_LEGEND, solid: OUT_SOLID },
+  mountain: { id: "mountain", edge: "M", ground: ".", tall: ",", path: ":", feature: "P", sign: "S",
+    legend: { ".": "alpine_ground", ",": "alpine_shrub", ":": "alpine_trail", "M": "alpine_cliff", "P": "alpine_pine", "r": "alpine_scree", "S": "alpine_sign", "~": "water", "=": "bridge" }, solid: "MPS~" },
+  dunes: { id: "dunes", edge: "D", ground: ".", tall: ",", path: ":", feature: "C", sign: "S",
+    legend: { ".": "dune_ground", ",": "dune_grass", ":": "dune_trail", "D": "sandstone", "C": "cactus", "r": "dune_rock", "S": "dune_sign" }, solid: "DCSr" },
+  snow: { id: "snow", edge: "I", ground: ".", tall: ",", path: ":", feature: "P", sign: "S",
+    legend: { ".": "snow_ground", ",": "snow_brush", ":": "snow_path", "I": "icewall", "P": "snow_pine", "d": "snowdrift", "S": "snow_sign" }, solid: "IPS" },
+  badlands: { id: "badlands", edge: "B", ground: ".", tall: ",", path: ":", feature: "J", sign: "S",
+    legend: { ".": "badland_ground", ",": "badland_scrub", ":": "badland_path", "B": "mesa", "J": "juniper", "r": "red_rock", "S": "badland_sign" }, solid: "BJrS" }
+});
 const IN_LEGEND = { "_": "floor", "#": "iwall", "M": "mat", "C": "counter", "K": "cabinet", "b": "bed", "d": "desk", "B": "menuboard",
                     "g": "gfloor", "G": "gate", "D": "door", "Q": "server" };
 const IN_SOLID = "#CKbdBQ";
@@ -4704,7 +4841,7 @@ function defineMaps() {
     rows: ["##########", "#KKKKKKKK#", "#________#", "#________#", "#________#", "#___QQ___#", "#________#", "####M#####"],
     warps: [{ x: 4, y: 7, to: "hollow", tx: 3, ty: 12 }], signs: [{ x: 4, y: 5, text: ["A Buzzroll hive server hums. Every cell holds one timesheet."] }, { x: 5, y: 5, text: ["The server's lights blink in payroll order."] }],
     npcs: [] };
-  MAPS.path = { name: "Probation Path", w: 12, h: 36, legend: OUT_LEGEND, solid: OUT_SOLID, grass: ",",
+  MAPS.path = { name: "Probation Path", biome: "meadow", w: 12, h: 36, legend: OUT_LEGEND, solid: OUT_SOLID, grass: ",",
     rows: [R5("TTTTT:", "TTTTTT"), R5("T....:", ".....T"), R5("T.,,,:", ",,,..T"), R5("T.,,,:", ",,,..T"), R5("T....:", ".....T"), R5("T.S..:", "..*..T"),
            R5("T....:", ":::..T"), R5("T.,,,,", ",,:..T"), R5("T.,,,,", ",,:..T"), R5("T.,,,,", ",,:..T"), R5("T.....", "..:..T"), R5("TTTT..", "..:..T"),
            R5("T.....", "..:..T"), R5("T.,,,,", "..:..T"), R5("T.,,,,", "..:..T"), R5("T.....", "..:..T"), R5("T..:::", "::...T"), R5("T..:,,", ",,,..T"),
@@ -5069,7 +5206,7 @@ function howToPlay(then) {
   say(["HOW TO PLAY", "Each chapter is a gym. Collect four of that chapter's six handbook pages to open the gym: solve puzzles, beat trainers and your rival, and win scraps from wild creatures.",
        "Battles take turns. On your turn, your four moves are four answers: tap a card to raise it, tap again to play it. A right answer hits; a wrong one misses.",
        "On the foe's turn it readies an attack. Answer right to block it; a wrong answer lets it hit. Every miss shows the right answer.",
-       "Types match chapters (✿ Perk = Ch 12). Pick a type card under the answers: a type that matches the question's chapter hits 1.5× harder, and types are strong (×2) or weak (×½) against each other. Check the Spreadsheet for each creature's matchups.", "Gym leaders ask short-answer questions, graded 0–10 by key ideas. Six or better hits. No book in gym fights."], then);
+       "Types match chapters (✿ Perk = Ch 12). Pick a type card under the answers: a type that matches the question's chapter hits 1.5× harder, and types are strong (×2) or weak (×½) against each other. Check the Spreadsheet for each creature's matchups.", "Gym leaders alternate fill-in-the-blank recall with short explanations. NOTES and BOOK stay available as half-power study help."], then);
 }
 function startGame() {
   bindWorld(); startLoop(); bindDesktop(); applyLayout(); TITLE_ON = true;
@@ -5217,14 +5354,20 @@ function reconcileChapter13() {
 function defineChapter13() {
   const grid=(w,h,edge,fill)=>Array.from({length:h},(_,y)=>Array.from({length:w},(_,x)=>x===0||y===0||x===w-1||y===h-1?edge:fill));
   const finish=g=>g.map(r=>r.join(""));
-  const c=grid(18,28,"T",".");
-  for(let y=1;y<27;y++)c[y][8]=":";
-  for(let x=0;x<=8;x++)c[24][x]=":";
-  for(let y=4;y<=7;y++)for(let x=3;x<=6;x++)c[y][x]=",";
-  for(let y=13;y<=17;y++)for(let x=10;x<=15;x++)c[y][x]=",";
+  /* Route 2: a cool slate pass. Switchbacks, scree, pines, and a river crossing replace the meadow grid. */
+  const mt=ROUTE_THEMES.mountain,c=grid(18,28,mt.edge,mt.ground),trail=(x0,y0,x1,y1)=>{
+    if(x0===x1)for(let y=Math.min(y0,y1);y<=Math.max(y0,y1);y++)c[y][x0]=mt.path;
+    else for(let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++)c[y0][x]=mt.path;
+  };
+  for(let y=4;y<=7;y++)for(let x=3;x<=6;x++)c[y][x]=mt.tall;
+  for(let y=13;y<=17;y++)for(let x=12;x<=15;x++)c[y][x]=mt.tall;
+  for(let y=19;y<=22;y++)for(let x=2;x<=5;x++)c[y][x]=mt.tall;
+  for(const [x,y] of [[2,2],[15,3],[3,14],[15,20],[12,25]])c[y][x]=mt.feature;
+  for(const [x,y] of [[5,2],[12,5],[2,11],[14,11],[6,16],[10,21],[14,24]])c[y][x]="r";
+  trail(0,24,8,24);trail(8,18,8,24);trail(8,18,12,18);trail(12,12,12,18);trail(8,12,12,12);trail(8,0,8,12);
   for(let x=1;x<17;x++)c[9][x]=x===8?"=":"~";
-  c[0][8]=":";c[22][5]="S";c[11][5]="S";
-  MAPS.coverage={name:"Coverage Causeway",ch:13,w:18,h:28,rows:finish(c),legend:OUT_LEGEND,solid:OUT_SOLID,grass:",",
+  c[0][8]=mt.path;c[22][5]=mt.sign;c[11][5]=mt.sign;
+  MAPS.coverage={name:"Coverage Causeway",biome:mt.id,ch:13,w:18,h:28,rows:finish(c),legend:mt.legend,solid:mt.solid,grass:mt.tall,
     warps:[{x:0,y:24,to:"falls",tx:18,ty:13},{x:8,y:0,to:"harbor",tx:10,ty:16}],
     wild:{rate:30,table:[["vestpup",8,11,55],["coverdillo",9,11,30],["advershell",8,10,15]]},
     signs:[{x:5,y:22,text:["COVERAGE CAUSEWAY — Harbor of Plans to the north.","Find four Chapter 13 pages to open the Harbor Gym. New Shield-type partners wait in the grass."]},{x:5,y:11,text:["The Leave Office and Pension Archive are in the harbor. Their case files hold two pages."]}],
@@ -5297,7 +5440,7 @@ function bindChapter13() {
     base.enterMap?.(id);
     if(MAPS[id]?.ch===13 && !G.flags["seen_"+id]){
       G.flags["seen_"+id]=true;
-      const lines={coverage:["COVERAGE CAUSEWAY. Guide Rowan waits by the entrance. Harbor of Plans is north."],harbor:["HARBOR OF PLANS. Visit the Leave Office to the west and Pension Archive to the east. A nurse waits near the plaza."],leave13:["Read each of the four case files along the north wall.","Rule card: covered employer, qualifying reason, 12 months employed, 1,250 hours in the preceding 12 months, and 50+ employees within 75 miles."],pension13:["Four files need sorting. DB promises a benefit formula; the employer bears investment risk. DC defines account contributions; the employee bears investment risk."],gym13:["A plan-review gate protects the leader. Face it and press A. The nurse can heal your team."]};
+      const lines={coverage:["COVERAGE CAUSEWAY. Slate switchbacks climb past pines and a cold river. Guide Rowan waits by the entrance; Harbor of Plans is north."],harbor:["HARBOR OF PLANS. Visit the Leave Office to the west and Pension Archive to the east. A nurse waits near the plaza."],leave13:["Read each of the four case files along the north wall.","Rule card: covered employer, qualifying reason, 12 months employed, 1,250 hours in the preceding 12 months, and 50+ employees within 75 miles."],pension13:["Four files need sorting. DB promises a benefit formula; the employer bears investment risk. DC defines account contributions; the employee bears investment risk."],gym13:["A plan-review gate protects the leader. Face it and press A. The nurse can heal your team."]};
       if(lines[id])setTimeout0(()=>say(lines[id]));
     }
   };
@@ -5580,12 +5723,13 @@ function defineTower() {
 defineTower();
 
 /* ============ Severance Spire (Harbor of Plans): a haunted office tower — spec §5.13 ============
-   Three dim floors with gravestones, laid-off employees drawn in a pale ghost palette, and three spooky creatures
-   (Seveyerance, Pinkslip, Cardboo) that live only here. Battles use Chapter 13 questions. Original names and layout. */
+   Three dim floors with distinct layouts, varied gravestones, signed stairs, and visible floating-junk encounter layers.
+   Laid-off employees use a pale ghost palette; Seveyerance, Pinkslip and Cardboo live only here. Battles use Chapter 13. */
 PAL.ghost = ["#eef2f6", "#b8c4d6", "#6d7a99", "#2a2f45"];   // laid-off employees: a pale, washed-out look
 const SPIRE_MAPS = ["spire1", "spire2", "spire3"];
-const SPIRE_WILD = { rate: 18, table: [["seveyerance", 9, 12, 34], ["pinkslip", 9, 11, 33], ["cardboo", 10, 12, 33]] };
-const SPIRE_LEGEND = Object.assign({}, IN_LEGEND, { "+": "grave" }), SPIRE_SOLID = IN_SOLID + "+";
+const SPIRE_WILD = { rate: 12, table: [["seveyerance", 9, 12, 34], ["pinkslip", 9, 11, 33], ["cardboo", 10, 12, 33]] };
+const SPIRE_LEGEND = Object.assign({}, IN_LEGEND, { "_": "spire_floor", ",": "haunt", "+": "grave", "o": "grave_round", "x": "grave_broken", "U": "stair_up", "N": "stair_down" });
+const SPIRE_SOLID = IN_SOLID + "+ox";
 
 /** Talk to (or be spotted by) a laid-off employee: a Chapter 13 battle; the boss also pays $400 and 3 contracts once. */
 function startSpireTrainer(npc) {
@@ -5612,24 +5756,27 @@ function defineSpire() {
   MAPS.harbor.warps.push({ x: 3, y: 15, to: "spire1", tx: 4, ty: 8 });
   MAPS.harbor.signs.push({ x: 1, y: 15, text: ["SEVERANCE SPIRE", "Closed after the last restructuring. Some say the staff never left."] });
   setTiles("harbor", 1, 15, ["S"]);
-  const base = { legend: SPIRE_LEGEND, solid: SPIRE_SOLID, ch: 13, w: 10, h: 10, signs: [] };
-  MAPS.spire1 = Object.assign({}, base, { name: "Severance Spire 1F", grass: "",
-    rows: ["##########", "#+_+__+_D#", "#________#", "#_+____+_#", "#________#", "#__+__+__#", "#________#", "#_+____+_#", "#________#", "####M#####"],
-    warps: [{ x: 4, y: 9, to: "harbor", tx: 3, ty: 16 }, { x: 8, y: 1, to: "spire2", tx: 8, ty: 2 }],
-    npcs: [ghostTrainer("odessa", 5, 4, "down", 3, "spireOdessa", "FORMER CLERK ODESSA", [["pinkslip", 10]],
+  const base = { legend: SPIRE_LEGEND, solid: SPIRE_SOLID, ch: 13 };
+  MAPS.spire1 = Object.assign({}, base, { name: "Severance Spire 1F", w: 10, h: 10, grass: "",
+    rows: ["##########", "#o_+__x_U#", "#________#", "#_###____#", "#___#____#", "#_o_#_+__#", "#___#____#", "#x_______#", "#________#", "####M#####"],
+    warps: [{ x: 4, y: 9, to: "harbor", tx: 3, ty: 16 }, { x: 8, y: 1, to: "spire2", tx: 10, ty: 2 }],
+    signs: [{ x: 8, y: 1, text: ["STAIRS UP ↑ · 2F", "The violet plaque hums above the door."] }],
+    npcs: [ghostTrainer("odessa", 6, 4, "right", 2, "spireOdessa", "FORMER CLERK ODESSA", [["pinkslip", 10]],
       ["ODESSA: They printed my notice on pink paper. It followed me here.", "ODESSA: Let's see if you know what protects people when the job ends."],
       ["ODESSA: Unemployment insurance is temporary income for eligible workers. I should have read that sooner."])] });
-  MAPS.spire2 = Object.assign({}, base, { name: "Severance Spire 2F", grass: "_", wild: SPIRE_WILD,
-    rows: ["##########", "#D_+__+_D#", "#________#", "#+_+__+_+#", "#________#", "#_+_++_+_#", "#________#", "#+______+#", "#________#", "##########"],
-    warps: [{ x: 8, y: 1, to: "spire1", tx: 8, ty: 2 }, { x: 1, y: 1, to: "spire3", tx: 1, ty: 2 }],
-    npcs: [ghostTrainer("tobias", 5, 4, "up", 2, "spireTobias", "FORMER ANALYST TOBIAS", [["cardboo", 11]],
+  MAPS.spire2 = Object.assign({}, base, { name: "Severance Spire 2F", w: 12, h: 10, grass: ",", wild: SPIRE_WILD,
+    rows: ["############", "#U_,,_+___N#", "#___##_____#", "#_,,____o__#", "###_####___#", "#_x_,,,____#", "#___#__+___#", "#______o,,_#", "#x_________#", "############"],
+    warps: [{ x: 10, y: 1, to: "spire1", tx: 8, ty: 2 }, { x: 1, y: 1, to: "spire3", tx: 1, ty: 2 }],
+    signs: [{ x: 10, y: 1, text: ["STAIRS DOWN ↓ · 1F", "The lobby is below."] }, { x: 1, y: 1, text: ["STAIRS UP ↑ · 3F", "A bent spoon floats past the sign."] }],
+    npcs: [ghostTrainer("tobias", 3, 6, "up", 2, "spireTobias", "FORMER ANALYST TOBIAS", [["cardboo", 11]],
       ["TOBIAS: I packed my whole desk into one box. The box kept me.", "TOBIAS: Quiz time. No coffee breaks."], ["TOBIAS: Fair answers. Mind the boxes upstairs."]),
-           ghostTrainer("june", 7, 8, "left", 5, "spireJune", "FORMER RECRUITER JUNE", [["seveyerance", 11], ["pinkslip", 11]],
+           ghostTrainer("june", 6, 8, "up", 3, "spireJune", "FORMER RECRUITER JUNE", [["seveyerance", 11], ["pinkslip", 11]],
       ["JUNE: I used to watch every candidate. Now the eye watches me.", "JUNE: Show me you know your plan options!"], ["JUNE: You'd have passed my screen."])] });
-  MAPS.spire3 = Object.assign({}, base, { name: "Severance Spire 3F", grass: "_", wild: SPIRE_WILD,
-    rows: ["##########", "#D_+_+_+_#", "#________#", "#_+____+_#", "#________#", "#+_+__+_+#", "#________#", "#_+____+_#", "#________#", "##########"],
+  MAPS.spire3 = Object.assign({}, base, { name: "Severance Spire 3F", w: 10, h: 12, grass: ",", wild: SPIRE_WILD,
+    rows: ["##########", "#N__x____#", "#_####___#", "#_,,__#o_#", "###_#____#", "#___#_,,_#", "#_o_#____#", "#___###_+#", "#,,______#", "#__x_###_#", "#________#", "##########"],
     warps: [{ x: 1, y: 1, to: "spire2", tx: 1, ty: 2 }],
-    npcs: [ghostTrainer("morrow", 5, 2, "left", 4, "spireMorrow", "FORMER VP MORROW", [["cardboo", 13], ["seveyerance", 14]],
+    signs: [{ x: 1, y: 1, text: ["STAIRS DOWN ↓ · 2F", "The upper office ends here."] }],
+    npcs: [ghostTrainer("morrow", 7, 6, "down", 2, "spireMorrow", "FORMER VP MORROW", [["cardboo", 13], ["seveyerance", 14]],
       ["FORMER VP MORROW: I signed a hundred layoff notices from this office. Then they sent me one.", "MORROW: Prove you understand what a benefits plan promises, and to whom."],
       ["MORROW: The spire is quiet now. Thank you."], "rival")] });
 }
@@ -5921,8 +6068,8 @@ function keyIdeaCard(ch, r) {
 /** A gym coach's greeting, then the prep menu. */
 function talkCoach(ch) {
   const c = COACHES[ch];
-  say([`${c.name}: ${LEADER_NAMES[ch]} asks short answers with the book closed. Learn the key ideas here first.`,
-       `${c.name}: NOTES work for the whole fight, at half power. The more you know without them, the harder you hit.`], () => coachMenu(ch));
+  say([`${c.name}: ${LEADER_NAMES[ch]} mixes fill-in-the-blank recall with short explanations. Learn the key ideas here first.`,
+       `${c.name}: NOTES and your BOOK work for the whole fight, at half power. The more you recall unaided, the harder you hit.`], () => coachMenu(ch));
 }
 function coachMenu(ch) {
   menu(["Study sheet", "Key-idea drill", "Leave"], i => {
@@ -5946,7 +6093,7 @@ function openStudySheet(ch, onClose) {
   const el = document.createElement("div"); el.id = "sheet";
   const close = () => { closeSheetEl(); setCustom(null); if (onClose) onClose(); };
   el.innerHTML = `<div class="bk"><div class="bkhead"><span>📋 Study sheet · ${LEADER_NAMES[ch]} · Chapter ${ch}</span><button class="x" aria-label="Close">✕</button></div><div class="bkbody">
-    <p>The leader asks these as short answers, book closed. Explain the key ideas in your own words; exact phrasing is not needed. NOTES work for the whole fight, at half power.</p>
+    <p>The leader alternates focused fill-in-the-blank recall with these short explanations. Exact phrasing is not needed. NOTES and the searchable BOOK work for the whole fight, at half power.</p>
     ${CHAPTERS[ch].sa.map(sa => `<div class="sq"><p><b>${escH(sa.q)}</b> <button class="go pg" data-p="${sa.p}">Study: Ch ${ch} p.${sa.p}</button></p>
       <ul>${sa.rub.map(cardText).filter(Boolean).map(t => `<li>${escH(t)}</li>`).join("")}</ul></div>`).join("")}</div></div>`;
   document.body.appendChild(el);
@@ -5965,6 +6112,15 @@ const REGIONS = {};
 const regionGrid = (w, h, edge, fill) => Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => x === 0 || y === 0 || x === w - 1 || y === h - 1 ? edge : fill));
 const regionRows = g => g.map(r => r.join(""));
 const BACK = { up: "down", down: "up", left: "right", right: "left" };
+/** Paint an orthogonal trail through anchor points, preserving a clear visual line between a route's exits. */
+function paintRouteTrail(g, points, tile) {
+  for (let i = 1; i < points.length; i++) {
+    const [ax, ay] = points[i - 1], [bx, by] = points[i];
+    if (ax === bx) for (let y = Math.min(ay, by); y <= Math.max(ay, by); y++) g[y][ax] = tile;
+    else if (ay === by) for (let x = Math.min(ax, bx); x <= Math.max(ax, bx); x++) g[ay][x] = tile;
+    else throw new Error("Route trail segments must be orthogonal");
+  }
+}
 
 /** The chapter's gym door opens at ECON.gymPages pages. */
 /** A region's road is open once its chapter has content and the badge count reaches CHAPTER_INFO[ch].opensAt. */
@@ -6060,14 +6216,15 @@ function defineRegion(cfg) {
   const ch = cfg.ch, rt = cfg.route.id, tw = cfg.town.id, gy = cfg.gym.id, e = cfg.entry;
   REGIONS[ch] = cfg; CHAPTER_INFO[ch].leader = cfg.gym.leader.title; CHAPTER_INFO[ch].hints = cfg.hints;
   cfg.gymDoor = { x: 10, y: 3 }; cfg.gym.gate = { x: 4, y: 6 };   // fixed by the town and gym layouts below
-  /* route: a west-to-east path; tall grass patches; the guide at the start, two trainers, the rival near the end */
-  const g = regionGrid(26, 14, "T", ".");
-  for (let x = 0; x < 26; x++) g[7][x] = ":";
-  for (const [x0, y0, x1, y1] of cfg.route.tall) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) g[y][x] = ",";
-  for (const [x, y] of cfg.route.trees || []) g[y][x] = "T";
-  for (const s of cfg.route.signs) g[s.y][s.x] = "S";
+  /* route: each chapter gets its own palette, silhouettes, landmarks, and trail shape. */
+  const theme = ROUTE_THEMES[cfg.route.biome || "meadow"], g = regionGrid(26, 14, theme.edge, theme.ground);
+  for (const [x0, y0, x1, y1] of cfg.route.tall) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) g[y][x] = theme.tall;
+  for (const [char, x, y] of cfg.route.decor || []) g[y][x] = char;
+  for (const [x, y] of cfg.route.trees || []) g[y][x] = theme.feature;
+  paintRouteTrail(g, cfg.route.trail || [[0, 7], [25, 7]], theme.path);
+  for (const s of cfg.route.signs) g[s.y][s.x] = theme.sign;
   const trainer = (id, t, extra) => ({ id, ch, x: t.x, y: t.y, spr: t.spr, dir: t.dir, script: startRegionTrainer, trainer: { sight: t.sight || 4, ...extra, name: t.name, team: t.team, pre: t.pre, win: t.win, after: t.after }, ...(extra.hideIf ? { hideIf: extra.hideIf } : {}) });
-  MAPS[rt] = { name: cfg.route.name, ch, w: 26, h: 14, rows: regionRows(g), legend: OUT_LEGEND, solid: OUT_SOLID, grass: ",",
+  MAPS[rt] = { name: cfg.route.name, biome: theme.id, ch, w: 26, h: 14, rows: regionRows(g), legend: theme.legend, solid: theme.solid, grass: theme.tall,
     warps: [{ x: 0, y: 7, to: e.map, tx: e.back.x, ty: e.back.y }, { x: 25, y: 7, to: tw, tx: 1, ty: 10 }],
     wild: cfg.route.wild, signs: cfg.route.signs.map(s => ({ x: s.x, y: s.y, text: s.text })),
     npcs: [{ id: "guide" + ch, x: 2, y: 8, spr: cfg.guide.spr, dir: "up", script: () => talkRegionGuide(ch) },
@@ -6162,7 +6319,8 @@ defineRegion({
   hints: { 1: "Guide Priya at the start of Ladder Pass", 2: "Pay Mix Desk (west building, Summit Row)", 3: "Career Ladder Office (east building, Summit Row)", 4: "Beat Cliff near the end of Ladder Pass", 5: "Three scraps from wild creatures and trainers", 6: "Beat both Ladder Pass trainers" },
   story: { pages: "Take Ladder Pass east of Harbor of Plans.", gym: "Win the Summit Badge at the Summit Gym in Summit Row." },
   gymOpenLine: "Four pages! The Summit Gym, north of the Summit Row plaza, is open. The other pages are optional study.",
-  route: { id: "route14", name: "Ladder Pass", tall: [[4, 2, 8, 5], [12, 9, 17, 12], [19, 2, 23, 5]], trees: [[11, 3], [11, 4], [3, 11], [4, 11], [21, 11]],
+  route: { id: "route14", name: "Ladder Pass", biome: "dunes", trail: [[0, 7], [4, 7], [4, 5], [10, 5], [10, 9], [17, 9], [17, 7], [25, 7]],
+    tall: [[2, 2, 6, 4], [11, 10, 15, 12], [19, 2, 23, 4]], trees: [[8, 2], [15, 3], [3, 11], [21, 11]], decor: [["r", 1, 2], ["r", 12, 3], ["r", 18, 11], ["r", 24, 9]],
     signs: [{ x: 3, y: 6, text: ["LADDER PASS — Summit Row to the east.", "Chapter 14: special groups need special pay. Find four pages to open the Summit Gym."] },
             { x: 18, y: 8, text: ["Supervisors, directors, executives, scientists, sales forces, contingent workers: each group, a different climb."] }],
     wild: { rate: 30, table: [["quotapus", 13, 16, 40], ["herdvisor", 13, 16, 35], ["optowl", 14, 17, 20], ["ibexec", 14, 16, 5]] } },
@@ -6193,7 +6351,7 @@ defineRegion({
       win: ["LEADER STERLING: You explained the special groups like a compensation committee. The Summit Badge is yours."],
       after: "Your SUMMIT BADGE is earned. Review the weak-spot report, or keep climbing." } },
   coach: { name: "COACH TAMSIN", spr: "villager1" },
-  firstVisit: { route14: ["LADDER PASS. Guide Priya waits at the start. Summit Row is east."], town14: ["SUMMIT ROW. The Pay Mix Desk is west and the Career Ladder Office is east. A nurse waits in the plaza."],
+  firstVisit: { route14: ["LADDER PASS. Wind-rippled dunes climb between sandstone shelves. Guide Priya waits at the start; Summit Row is east."], town14: ["SUMMIT ROW. The Pay Mix Desk is west and the Career Ladder Office is east. A nurse waits in the plaza."],
     paymix14: ["Read each file at a cabinet and match it to a special group. One wrong match resets this room."], ladder14: ["Sort each job step onto the technical or the management path. One wrong sort resets this room."],
     gym14: ["The Summit Gym. Answer the gate, then face Leader Sterling. Coach Tamsin has a study sheet."] }
 });
@@ -6205,7 +6363,8 @@ defineRegion({
   hints: { 1: "Guide Omar at the start of Statute Trail", 2: "Wage & Hour Desk (west building, Docket Square)", 3: "Equal Pay Review (east building, Docket Square)", 4: "Beat Cliff near the end of Statute Trail", 5: "Three scraps from wild creatures and trainers", 6: "Beat both Statute Trail trainers" },
   story: { pages: "Take Statute Trail east of Summit Row.", gym: "Win the Statute Badge at the Docket Gym in Docket Square." },
   gymOpenLine: "Four pages! The Docket Gym, north of the Docket Square plaza, is open. The other pages are optional study.",
-  route: { id: "route17", name: "Statute Trail", tall: [[3, 2, 7, 5], [10, 9, 15, 12], [17, 2, 22, 5]], trees: [[9, 3], [9, 4], [5, 10], [6, 10], [20, 11]],
+  route: { id: "route17", name: "Statute Trail", biome: "snow", trail: [[0, 7], [4, 7], [4, 5], [9, 5], [9, 9], [15, 9], [15, 7], [25, 7]],
+    tall: [[2, 2, 6, 4], [10, 10, 14, 12], [18, 2, 22, 4]], trees: [[11, 3], [2, 10], [18, 10], [23, 11]], decor: [["d", 7, 3], ["d", 13, 2], ["d", 6, 11], ["d", 20, 5], ["d", 21, 10]],
     signs: [{ x: 3, y: 6, text: ["STATUTE TRAIL — Docket Square to the east.", "Chapter 17: the law sets floors and bans discrimination in pay. Find four pages to open the Docket Gym."] },
             { x: 16, y: 8, text: ["Minimum wage. Overtime. Child labor. Equal pay. Every rule here has a reason and a limit."] }],
     wild: { rate: 30, table: [["equalynx", 17, 20, 35], ["overtimber", 17, 20, 35], ["floorbadger", 18, 21, 25], ["quotapus", 18, 21, 5]] } },
@@ -6236,7 +6395,7 @@ defineRegion({
       win: ["LEADER VERITY: You argued like counsel, with the qualifiers intact. The Statute Badge is yours."],
       after: "Your STATUTE BADGE is earned. The League is south of Docket Square." } },
   coach: { name: "COACH ODELL", spr: "analyst" },
-  firstVisit: { route17: ["STATUTE TRAIL. Guide Omar waits at the start. Docket Square is east."], town17: ["DOCKET SQUARE. The Wage & Hour Desk is west and Equal Pay Review is east. The League gate is south."],
+  firstVisit: { route17: ["STATUTE TRAIL. Snowdrifts and ice walls narrow the road. Guide Omar waits at the start; Docket Square is east."], town17: ["DOCKET SQUARE. The Wage & Hour Desk is west and Equal Pay Review is east. The League gate is south."],
     wagehour17: ["Read each file at a cabinet: is it one of the FLSA's basic standards? One wrong sort resets this room."], eqpay17: ["Read each file at a cabinet: is it one of the four Equal Pay Act defenses? One wrong sort resets this room."],
     gym17: ["The Docket Gym. Answer the gate, then face Leader Verity. Coach Odell has a study sheet."] }
 });
@@ -6248,9 +6407,10 @@ defineRegion({
   hints: { 1: "Guide Hana at the start of Budget Bypass", 2: "Labor Cost Lab (west building, Midpoint Market)", 3: "Range Review Office (east building, Midpoint Market)", 4: "Beat Cliff near the end of Budget Bypass", 5: "Three scraps from wild creatures and trainers", 6: "Beat both Budget Bypass trainers" },
   story: { pages: "Take Budget Bypass east of Docket Square.", gym: "Win the Ledger Badge at the Midpoint Gym in Midpoint Market." },
   gymOpenLine: "Four pages! The Midpoint Gym, north of the Midpoint Market plaza, is open. The other pages are optional study.",
-  route: { id: "route18", name: "Budget Bypass", tall: [[4, 9, 9, 12], [12, 2, 16, 5], [18, 9, 23, 12]], trees: [[10, 4], [10, 5], [3, 3], [4, 3], [20, 3]],
+  route: { id: "route18", name: "Budget Bypass", biome: "badlands", trail: [[0, 7], [6, 7], [6, 6], [12, 6], [12, 8], [20, 8], [20, 7], [25, 7]],
+    tall: [[2, 9, 7, 12], [8, 2, 12, 4], [18, 9, 23, 12]], trees: [[3, 3], [15, 3], [9, 11], [23, 4]], decor: [["r", 1, 2], ["r", 6, 3], ["r", 14, 11], ["r", 18, 2], ["r", 24, 10]],
     signs: [{ x: 3, y: 6, text: ["BUDGET BYPASS — Midpoint Market to the east.", "Chapter 18: making pay work — labor costs, budgets, controls, and communication. Find four pages to open the Midpoint Gym."] },
-            { x: 17, y: 8, text: ["Labor costs = (workers × hours) × (average cash pay + average benefits). Every cut has a cost of its own."] }],
+            { x: 17, y: 7, text: ["Labor costs = (workers × hours) × (average cash pay + average benefits). Every cut has a cost of its own."] }],
     wild: { rate: 30, table: [["tallyram", 21, 24, 35], ["midpointer", 21, 24, 35], ["capybudget", 22, 25, 25], ["equalynx", 22, 25, 5]] } },
   guide: { spr: "aide", lines: ["GUIDE HANA: Pay is often the biggest operating cost. Chapter 18 is about keeping it under control without losing your best people.", "Take the first Chapter 18 page. It covers labor costs and headcount."],
            again: ["GUIDE HANA: Read page 1 again if the cost formula blurs. Midpoint Market is east."] },
@@ -6279,7 +6439,7 @@ defineRegion({
       win: ["LEADER MERCER: Costs, budgets, controls, and communication: you can run a pay function. The Ledger Badge is yours."],
       after: "Your LEDGER BADGE is earned. The League waits south of Docket Square." } },
   coach: { name: "COACH PEARL", spr: "villager1" },
-  firstVisit: { route18: ["BUDGET BYPASS. Guide Hana waits at the start. Midpoint Market is east."], town18: ["MIDPOINT MARKET. The Labor Cost Lab is west and the Range Review Office is east. A nurse waits in the plaza."],
+  firstVisit: { route18: ["BUDGET BYPASS. The road cuts through red mesas and dry scrub. Guide Hana waits at the start; Midpoint Market is east."], town18: ["MIDPOINT MARKET. The Labor Cost Lab is west and the Range Review Office is east. A nurse waits in the plaza."],
     laborcost18: ["Read each file at a cabinet: which labor-cost strategy is it? One wrong sort resets this room."], ranges18: ["Read each file at a cabinet: red circle, green circle, or inside the range? One wrong sort resets this room."],
     gym18: ["The Midpoint Gym. Answer the gate, then face Leader Mercer. Coach Pearl has a study sheet."] }
 });
@@ -7589,11 +7749,11 @@ test("basic", "scrap drops", () => {
   const r = rng("scrap"); let n = 0; for (let i = 0; i < 10000; i++) n += rollScrap(r, false);
   return rollScrap(r, true) === true && Math.abs(n / 10000 - 0.4) < 0.02 || "drop rate " + n / 10000;
 });
-test("basic", "leader fight: book refused, score < 6 misses", () => {
+test("basic", "leader filler misses and the fight cannot save mid-answer", () => {
   G.team = [mkMon("flexmunk", 7)];
   const B = startBattle({ kind:"leader", foes:[mkMon("deduckt", 6)], ch:12, onEnd(){} });
   const r = answerSA(B, "benefits are good");
-  return useBook(B) === false && r.hit === false && r.taken > 0 && saveGame() === false || "leader rules (or saved mid-battle)";
+  return r.hit === false && r.taken > 0 && saveGame() === false || "leader rules (or saved mid-battle)";
 });
 test("basic", "punch rests at both ends", () => {
   const peak = Math.max(...[...Array(50)].map((_, i) => Math.abs(punch(i / 50, 20, 10))));
@@ -7628,7 +7788,7 @@ const DEMOS = {
     G.team = [mkMon("flexmunk", 7)];
     startBattle({ kind: "leader", name: "LEADER MARIGOLD", foes: [mkMon("deduckt", 6), mkMon("smorgasbear", 8)], ch: 12 });
     while (B && B.advance) B.advance();
-    if (QS.get("answer")) { const ta = $("saText"); ta.value = QS.get("answer") === "model" ? CH12.sa.find(s => s.id === B.saDeck[(B.saI - 1) % B.saDeck.length].id).model : QS.get("answer"); submitSA(ta.value); }
+    if (QS.get("answer")) { const ta = $("saText"); ta.value = QS.get("answer") === "model" ? B.sa.model : QS.get("answer"); submitSA(ta.value); }
   }
 };
 const __errs = []; addEventListener("error", e => __errs.push(e.message + " @" + e.lineno));
@@ -7714,7 +7874,7 @@ function playBot(o) {
       if (B.phase === "msg") return B.advance();
       if (B.phase === "menu") return B.menuPick(0);
       if (B.phase === "question") { const i = pick(B.q); B.hand.select(i); B.hand.select(i); return; }
-      if (B.phase === "sa") { const sa = B.sa; return submitSA(r() < o.acc ? SA_PARAPHRASES[sa.id] : "benefits help the workers a lot"); }
+      if (B.phase === "sa") { const sa = B.sa; return submitSA(r() < o.acc ? (SA_PARAPHRASES[sa.id] || sa.model) : "benefits help the workers a lot"); }
       if (B.phase === "result") return B.cont();
     }
     throw new Error("playBot unsupported UI: " + UI.mode + ", battle=" + (B && B.phase));
@@ -7868,8 +8028,8 @@ test("basic", "new game asks first and keeps old save until a new checkpoint", (
   if (localStorage.getItem(SAVE_KEY) !== old) return "failed save erased previous progress";
   saveGame(); return JSON.parse(localStorage.getItem(SAVE_KEY)).badge === 0 || "new checkpoint not saved";
 });
-/* I5: leader tools retain both the question and the typed answer. */
-test("basic", "leader TEAM and BAG preserve the answer and keep BOOK closed", () => {
+/* I5: leader tools retain both the question and the typed answer; BOOK is assisted study help. */
+test("basic", "leader TEAM, BAG, and BOOK preserve the answer", () => {
   B = null; Object.assign(G, newState(), { team: [mkMon("flexmunk", 5), mkMon("coverdillo", 5)], bag: { coffee: 1 } });
   startBattle({ kind: "leader", foes: [mkMon("deduckt", 6)] }); showSA();
   const sa = B.sa, draft = "My answer is still being written.";
@@ -7878,7 +8038,9 @@ test("basic", "leader TEAM and BAG preserve the answer and keep BOOK closed", ()
   document.querySelector('[data-act="team"]').click(); B.menuPick(1); while (B.phase === "msg") B.advance();
   if (G.active !== 1 || B.sa !== sa || $("saText").value !== draft) return "switch lost question or draft";
   G.team[1].hp = 1; document.querySelector('[data-act="bag"]').click(); B.menuPick(0); while (B.phase === "msg") B.advance();
-  const ok = G.bag.coffee === 0 && G.team[1].hp === 21 && B.sa === sa && $("saText").value === draft && !document.querySelector('[data-act="book"]') && useBook(B) === false;
+  const book = document.querySelector('[data-act="book"]'); if (book) book.click();
+  const opened = !!BOOK && B.notesUsed === true; closeBook();
+  const ok = G.bag.coffee === 0 && G.team[1].hp === 21 && B.sa === sa && $("saText").value === draft && book && opened && useBook(B) === false;
   B = null; setCustom(null); hudClear(); return ok || "bag, draft, or book rule broken";
 });
 /* I7: pointer events may both arrive before the next animation frame. */
@@ -8057,7 +8219,7 @@ function playChapter13(seed='ROUTE13') {
       if(B){
         if(B.phase==='msg')B.advance();else if(B.phase==='menu')B.menuPick(0);
         else if(B.phase==='question'){B.hand.select(B.q.ans);B.hand.select(B.q.ans);}
-        else if(B.phase==='sa')submitSA(SA13_PARAPHRASES[B.sa.id]);else if(B.phase==='result')B.cont();else throw Error('unknown battle '+B.phase);
+        else if(B.phase==='sa')submitSA(SA13_PARAPHRASES[B.sa.id]||B.sa.model);else if(B.phase==='result')B.cont();else throw Error('unknown battle '+B.phase);
         continue;
       }
       if(UI.mode==='walk')return;throw Error('unknown UI '+UI.mode);
@@ -8218,7 +8380,7 @@ test("economy", "leader hit keeps model answer closed with no lock", () => {
   useFakeClock(); FAKE_NOW = 0;
   try {
     econReset({ team: [mkMon("flexmunk", 7)] }); econBattle({ kind: "leader", name: "LEADER", ch: 12, foes: [mkMon("deduckt", 6)] });
-    submitSA(SA_PARAPHRASES[B.sa.id]);
+    submitSA(SA_PARAPHRASES[B.sa.id] || B.sa.model);
     const det = $("box").querySelector("details"), hit = /hit!/.test($("box").textContent); battleKey("a");
     return hit && det && !det.open && B.phase !== "result" || "leader hit was locked or opened the model";
   } finally { econReset(); realClock(); }
@@ -8297,7 +8459,7 @@ function econWin() {
     if (B.phase === "msg") B.advance();
     else if (B.phase === "menu") B.menuPick(B.menuN - 1);
     else if (B.phase === "question") { B.hand.select(B.q.ans); B.hand.select(B.q.ans); }
-    else if (B.phase === "sa") submitSA(SA_PARAPHRASES[B.sa.id]);
+    else if (B.phase === "sa") submitSA(SA_PARAPHRASES[B.sa.id] || B.sa.model);
     else if (B.phase === "result") B.cont();
   }
   return seen.join(" | ");
@@ -8722,7 +8884,8 @@ function econReach(fromMap, fx, fy, toMap, tx, ty) {
 }
 test("economy", "spire creatures exist with art and Chapter 13 type", () =>
   ["seveyerance", "pinkslip", "cardboo"].every(id => SPECIES[id] && SPECIES[id].type === "shield" && SPECIES[id].dex && SPR[id] && SPR[id].w === 48 && lintSprite(SPR[id]).errors.length === 0) &&
-  !!SPR.t_grave && PAL.ghost && PAL.ghost.length === 4 || "spire art or species missing");
+  ["t_spire_floor", "t_haunt", "t_grave", "t_grave_round", "t_grave_broken", "t_stair_up", "t_stair_down"].every(id => SPR[id] && lintSprite(SPR[id]).errors.length === 0) &&
+  SPR.t_haunt.anim && PAL.ghost && PAL.ghost.length === 4 || "spire art or species missing");
 test("economy", "spire entrance, floors, and stairs connect", () => {
   econReset({ team: [mkMon("flexmunk", 12)], badge: 1 });
   const w = MAPS.harbor.warps.find(w => w.to === "spire1"), boss = MAPS.spire3 && MAPS.spire3.npcs.find(n => n.id === "morrow");
@@ -8731,6 +8894,20 @@ test("economy", "spire entrance, floors, and stairs connect", () => {
 test("economy", "spire maps are Chapter 13 with only spooky wild creatures", () =>
   ["spire1", "spire2", "spire3"].every(id => MAPS[id] && MAPS[id].ch === 13) && !MAPS.spire1.wild &&
   ["spire2", "spire3"].every(id => MAPS[id].wild.table.every(r => ["seveyerance", "pinkslip", "cardboo"].includes(r[0]))) || "spire map data wrong");
+test("economy", "spire encounters are limited to visible floating-object zones", () => {
+  const upper = [MAPS.spire2, MAPS.spire3];
+  return upper.every(m => m.grass === "," && m.legend[","] === "haunt" && m.rows.some(r => r.includes(",")) &&
+    m.rows.join("").split("").filter(c => c === ",").length < m.rows.join("").split("").filter(c => c === "_").length) &&
+    SPIRE_WILD.rate < 18 || "encounter zones are still invisible or cover most of the floor";
+});
+test("economy", "spire floors have distinct layouts, stair directions, and varied graves", () => {
+  const dims = SPIRE_MAPS.map(id => MAPS[id].w + "x" + MAPS[id].h);
+  const chars = SPIRE_MAPS.map(id => MAPS[id].rows.join(""));
+  const signs = SPIRE_MAPS.flatMap(id => MAPS[id].signs || []).flatMap(s => s.text).join(" ");
+  return new Set(dims).size === 3 && chars.some(s => s.includes("o")) && chars.some(s => s.includes("x")) &&
+    chars.some(s => s.includes("U")) && chars.some(s => s.includes("N")) && /STAIRS.*UP/i.test(signs) && /STAIRS.*DOWN/i.test(signs) ||
+    `dims ${dims.join(", ")}; signs ${signs}`;
+});
 test("economy", "laid-off employees draw in the ghost palette and battle on Chapter 13", () => {
   useFakeClock();
   try {
@@ -8762,6 +8939,10 @@ test("economy", "objective suggests the spire after the first badge until it is 
   } finally { econReset(); }
 });
 Object.assign(DEMOS, {
+  spirefloor(QS) {
+    bindWorld(); G.team = [mkMon("coverdillo", 12)]; G.starter = "coverdillo"; G.badge = 1;
+    G.map = QS.get("floor") === "3" ? "spire3" : "spire2"; G.x = G.map === "spire3" ? 5 : 5; G.y = G.map === "spire3" ? 8 : 5; G.dir = "up";
+  },
   spire() {
     bindWorld(); G.team = [mkMon("coverdillo", 12)]; G.starter = "coverdillo"; G.badge = 1; G.map = "spire2"; G.x = 4; G.y = 6; G.bag = { coffee: 1, contract: 3, lunch: 0 };
     startBattle({ kind: "wild", ch: 13, foes: [mkMon("seveyerance", 11)] }); while (B && B.advance) B.advance();
@@ -9012,7 +9193,7 @@ test("sahelp", "half-right answers still miss", () => {
   return !bad.length || "half-right hit: " + bad.join(", ");
 });
 
-/* ---- Task 2: NOTES checklist with live ticks and half power (spec §4.2) ---- */
+/* ---- Task 2: mixed leader prompts and progress-only NOTES (spec §4.2) ---- */
 /* A leader battle at the answer box; `sa` fixes the question so two runs can be compared. */
 function saLeader(sa, foes) {
   econReset({ team: [mkMon("flexmunk", 9)] }); bindWorld();
@@ -9021,14 +9202,42 @@ function saLeader(sa, foes) {
   return B;
 }
 function saType(text) { const ta = $("saText"); ta.value = text; ta.dispatchEvent(new Event("input")); }
-test("sahelp", "NOTES shows the key ideas and ticks them live", () => {
+test("sahelp", "every gym has cloze prompts that accept the target term and reject filler", () => {
+  const bad = [];
+  for (const ch of CHAPTER_ORDER) {
+    const pool = GYM_FILLS[ch] || [];
+    if (pool.length < 4) { bad.push(`Ch ${ch}: ${pool.length} prompts`); continue; }
+    for (const fill of pool) {
+      if (gradeGymFill(fill, fill.model).score !== 1) bad.push(fill.id + " model");
+      if (gradeGymFill(fill, "I do not know this answer").score !== 0) bad.push(fill.id + " filler");
+    }
+  }
+  return !bad.length || bad.join(", ");
+});
+test("sahelp", "gym leaders alternate fill-in-the-blank and short-answer prompts", () => {
+  try {
+    saLeader(); const a = B.sa;
+    B.sa = null; showSA(); const b = B.sa;
+    B.sa = null; showSA(); const c = B.sa;
+    return a.kind === "fill" && b.kind !== "fill" && c.kind === "fill" || [a.kind, b.kind, c.kind].join(",");
+  } finally { econReset(); }
+});
+test("sahelp", "fill-in-the-blank prompts use a one-line field with NOTES and handbook help available", () => {
+  try {
+    saLeader(); const input = $("saText"), btn = $("notesBtn"), book = document.querySelector('#box [data-act="book"]');
+    const opened = toggleNotes();
+    return B.sa.kind === "fill" && input && input.tagName === "INPUT" && btn && !btn.disabled && book && opened && B.notesOpen && B.notesUsed || "fill prompt hid study help or used the wrong input";
+  } finally { econReset(); }
+});
+test("sahelp", "NOTES shows progress without exposing rubric phrases", () => {
   try {
     const sa = CH12.sa[0]; saLeader(sa);
     if (!document.querySelector('#box [data-act="notes"]')) return "no NOTES button";
     battleAction("notes"); const list = $("notesList");
     if (!list || list.hidden || list.querySelectorAll("li").length !== sa.rub.length) return "checklist missing";
     const before = list.textContent.includes("✔"); saType(sa.model); const after = $("notesList").textContent.includes("✔");
-    return !before && after && B.notesUsed === true || `ticks before ${before}, after ${after}`;
+    const leaked = sa.rub.some(rb => list.textContent.includes(rb.l));
+    return !before && after && !leaked && /Key idea 1/.test(list.textContent) && B.notesUsed === true || `ticks before ${before}, after ${after}, leaked ${leaked}`;
   } finally { econReset(); }
 });
 test("sahelp", "NOTES halves the hit", () => {
@@ -9058,7 +9267,7 @@ test("sahelp", "N key toggles NOTES but types in the answer box", () => {
 /* Beat the leader's current creature with one strong answer and step through the lines. Returns the lines shown. */
 function saBeatCurrent() {
   B.foes[B.fi].hp = 1; const seen = [];
-  submitSA(SA_PARAPHRASES[B.sa ? B.sa.id : CH12.sa[0].id] || CH12.sa[0].model);
+  submitSA((B.sa && (SA_PARAPHRASES[B.sa.id] || B.sa.model)) || CH12.sa[0].model);
   for (let i = 0; i < 20 && B && B.phase !== "sa"; i++) { passRead(); seen.push($("box").textContent); if (B.phase === "result") B.cont(); else if (B.phase === "msg") B.advance(); }
   return seen.join(" | ");
 }
@@ -9113,7 +9322,7 @@ test("sahelp", "coach opens the study sheet with every leader question and page"
     for (let i = 0; i < 6 && UI.mode === "text"; i++) advanceText();
     if (UI.mode !== "menu" || UI.opts[0] !== "Study sheet") return "no coach menu"; UI.oi = 0; pickMenu();
     const el = $("sheet"), qs = el ? [...el.querySelectorAll(".sq")] : [];
-    const ok = qs.length === CH12.sa.length && CH12.sa.every((sa, i) => qs[i].textContent.includes(`p.${sa.p}`)) && /NOTES work for the whole fight/.test(el.textContent) && !/Notes Lock/.test(el.textContent);
+    const ok = qs.length === CH12.sa.length && CH12.sa.every((sa, i) => qs[i].textContent.includes(`p.${sa.p}`)) && /NOTES and the searchable BOOK work for the whole fight/.test(el.textContent) && !/Notes Lock/.test(el.textContent);
     handleKey("b"); return ok && !$("sheet") && UI.mode === "menu" && UI.opts[0] === "Study sheet" || `sheet ${!!el}, rows ${qs.length}, mode ${UI.mode}`;
   } finally { const s = $("sheet"); if (s) s.remove(); econReset(); }
 });
@@ -9895,6 +10104,37 @@ function rgDoSource(ch, s) {
   return "unknown source kind " + s.kind;
 }
 
+/** Route-biome regression: the main adventure should read as five different places, not one green tileset. */
+test("regions", "the five main routes have distinct biomes and a walkable through-line", () => {
+  const want = [["path", "meadow"], ["coverage", "mountain"], ["route14", "dunes"], ["route17", "snow"], ["route18", "badlands"]], signatures = new Set();
+  for (const [id, biome] of want) {
+    const m = MAPS[id]; if (!m) return id + " missing";
+    if (m.biome !== biome) return `${id}: biome ${m.biome}, want ${biome}`;
+    const sig = [m.legend["."], m.legend[","], m.legend[":"], m.legend[m.rows[0][0]]].join("|");
+    if (signatures.has(sig)) return id + " repeats another route's ground, encounters, trail, and border";
+    signatures.add(sig);
+    const start = m.warps[0], goal = m.warps[1], q = [[start.x, start.y]], seen = new Set([start.x + "," + start.y]);
+    while (q.length) {
+      const [x, y] = q.shift();
+      for (const [dx, dy] of Object.values(DIRS)) {
+        const nx = x + dx, ny = y + dy, k = nx + "," + ny;
+        if (k === goal.x + "," + goal.y) { seen.add(k); q.length = 0; break; }
+        if (seen.has(k) || nx < 0 || ny < 0 || nx >= m.w || ny >= m.h || m.solid.includes(m.rows[ny][nx])) continue;
+        seen.add(k); q.push([nx, ny]);
+      }
+    }
+    if (!seen.has(goal.x + "," + goal.y)) return id + " has no walkable route between its exits";
+  }
+  return signatures.size === want.length || "only " + signatures.size + " route signatures";
+});
+
+test("regions", "wild battles inherit the current route biome", () => {
+  rgReset({ map: "route17", x: 13, y: 7 });
+  startBattle({ kind: "wild", ch: 17, foes: [mkMon("equalynx", 18)] });
+  const scene = B.scene; B = null; hudClear(); boxHTML(""); setCustom(null);
+  return scene === "snow" || "battle scene " + scene;
+});
+
 /* The same seven checks for every region chapter. A chapter's area opens at CHAPTER_INFO[ch].opensAt badges. */
 for (const ch of [14, 17, 18]) {
   const open = () => CHAPTER_INFO[ch].opensAt, R = () => REGIONS[ch];
@@ -10032,6 +10272,16 @@ test("regions", "the book at 390 px fits", () => {
     if (el.scrollWidth > el.clientWidth + 1) return "book scrolls sideways: " + el.scrollWidth + " > " + el.clientWidth;
     return !wide || "element sticks out: " + wide.tagName + " " + (wide.textContent || "").slice(0, 40);
   } finally { app.style.width = prev; fitScreen(); }
+});
+
+Object.assign(DEMOS, {
+  routebattle(QS) {
+    bindWorld(); const map = QS.get("map") || "route14", ch = MAPS[map].ch || 12;
+    G.map = map; G.team = [mkMon("flexmunk", 22)];
+    const foe = ch === 13 ? "coverdillo" : ch === 14 ? "quotapus" : ch === 17 ? "equalynx" : "tallyram";
+    startBattle({ kind: "wild", ch, foes: [mkMon(foe, 18)] });
+    for (let i = 0; i < 10 && B.phase === "msg"; i++) B.advance();
+  }
 });
 
 /* The League and the Elite Four — spec 2026-12-01-chapters-league-design.md §4.4, plan Task 8. */
