@@ -3907,6 +3907,7 @@ function frame() {
   if (typeof snowTick === "function" && snowTick()) return;   // Statute Trail snowballs and ripple
   if (typeof hideoutTick === "function" && hideoutTick()) return;   // skeletons in hidden areas
   if (typeof sandTick === "function" && sandTick()) return;   // Ladder Pass tumbleweeds and quicksand
+  if (typeof hazardTick === "function" && hazardTick()) return;   // rockfall and dust devils
   if (typeof lifeTick === "function") lifeTick();   // critters, particles, idle people
   if (walk) {
     walk.t += walk.run ? 2 : 1;   // running shoes: half the frames per step
@@ -5356,6 +5357,7 @@ function drawMapExtras(g, map, cx, cy) {
   if (typeof hideoutMapExtras === "function") hideoutMapExtras(g, map, T);
   if (typeof furnitureMapExtras === "function") furnitureMapExtras(g, map, T);
   if (typeof additionsMapExtras === "function") additionsMapExtras(g, map, T);
+  if (typeof hazardMapExtras === "function") hazardMapExtras(g, map, T);
   if (typeof gardenMapExtras === "function") gardenMapExtras(g, map, T);
   if (typeof leagueMapExtras === "function") leagueMapExtras(g, map, T);
   if (typeof drawSecrets === "function") drawSecrets(g, map, cx, cy);
@@ -7378,7 +7380,7 @@ function bindSnowPass() {
 const DECOR_ROUTES = { path: "meadow", coverage: "alpine", route14: "dune", route17: "snow", route18: "badland" };
 /** Map chars for the decor tiles, and how dense each is on open ground (chance per tile). */
 const DECOR_CHARS = { o: "boulder", g: "gem", p: "pebbles", f: "bloom", s: "stones" };
-const DECOR_DENSITY = { solid: 0.05, gem: 0.25, walk: 0.10, spurs: 3 };
+const DECOR_DENSITY = { solid: 0.07, gem: 0.25, walk: 0.15, spurs: 4 };   // raised 2026-12-03 (user: more detail)
 
 /** Tiles reachable on foot from the first exit, counting people as walkable (some hide later). */
 function decorReach(m) {
@@ -8027,6 +8029,108 @@ function bindAdditions() {
     if (fresh && G.flags["chest_" + h.id + c.id]) sparkle(x * TILE + 8, y * TILE + 6, "#ffe27a");
     return r;
   };
+}
+
+/* ============ Route hazards for Coverage Causeway and Budget Bypass (user, 2026-12-03) ============
+   - Coverage Causeway (mountain): rockfall. A shadow grows on a tile near you for ROCK_WARN frames, then a rock lands.
+     If it lands on you, you stumble back a tile and are dazed for ROCK_STUN frames.
+   - Budget Bypass (badlands): dust devils wander the route. Touch one and it spins you around and sets you down 2–3 tiles
+     away. Both are memory only and never block a path for good. */
+
+const ROCK_WARN = 45, ROCK_STUN = 20, ROCK_GAP = [80, 160];   // frames
+const ROCK = { map: null, x: 0, y: 0, land: 0, next: 0, rubble: 0, stun: 0 };
+const DEVIL_STEP = 22, DEVIL_SPIN = 30, DEVIL_COOL = 90;
+const DUST = { map: null, devils: [], spin: 0, cool: 0 };
+
+/** Open tiles within r of (x, y) on map m: walkable, not a warp, no person. */
+function hzOpen(m, x, y, r, minD = 0) {
+  const out = [];
+  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    const nx = x + dx, ny = y + dy, d = Math.abs(dx) + Math.abs(dy);
+    if (d < minD || d > r || isSolidTile(m, nx, ny) || npcAt(m, nx, ny) || m.warps.some(w => w.x === nx && w.y === ny)) continue;
+    if (SOLID_HOOKS.some(f => f(Object.keys(MAPS).find(k => MAPS[k] === m), nx, ny))) continue;
+    out.push([nx, ny]);
+  }
+  return out;
+}
+
+/* ---------- rockfall ---------- */
+function rockTick() {
+  const m = curMap();
+  if (ROCK.map !== G.map) { ROCK.map = G.map; ROCK.land = 0; ROCK.next = frameNo + 120; ROCK.stun = 0; }
+  if (ROCK.stun > 0) { ROCK.stun--; input.moves.length = 0; return true; }
+  if (!ROCK.land && frameNo >= ROCK.next) {
+    const r = rng("rock"), opts = hzOpen(m, G.x, G.y, 3, 1); if (!opts.length) { ROCK.next = frameNo + 60; return false; }
+    [ROCK.x, ROCK.y] = opts[Math.floor(r() * opts.length)]; ROCK.land = frameNo + ROCK_WARN;
+  }
+  if (ROCK.land && frameNo >= ROCK.land) {
+    ROCK.land = 0; ROCK.rubble = frameNo + 30; ROCK.next = frameNo + ROCK_GAP[0] + Math.floor(rng("rock")() * (ROCK_GAP[1] - ROCK_GAP[0]));
+    puff(ROCK.x * TILE + 8, ROCK.y * TILE + 14, "rgba(174,187,177,0.9)", 5, false);
+    if (ROCK.x === G.x && ROCK.y === G.y) {
+      const [dx, dy] = DIRS[G.dir], bx = G.x - dx, by = G.y - dy;
+      if (canMove(m, bx, by) && !m.warps.some(w => w.x === bx && w.y === by)) { walk = { fx: G.x, fy: G.y, t: 0, map: G.map, run: false }; G.x = bx; G.y = by; }
+      ROCK.stun = ROCK_STUN; bump = 8; input.moves.length = 0;
+      if (!G.flags.rockHit) { G.flags.rockHit = true; saveGame(); setTimeout0(() => say(["BONK! A falling rock clips you. You stumble back, dazed.", "Watch for shadows on the ground: step off them before the rock lands."])); }
+      return true;
+    }
+  }
+  return false;
+}
+
+/* ---------- dust devils ---------- */
+function spawnDevils() {
+  const m = curMap(), r = rng("devil"), far = hzOpen(m, G.x, G.y, 12, 6);
+  DUST.map = G.map; DUST.devils = []; DUST.spin = 0; DUST.cool = frameNo + 60;
+  for (let i = 0; i < 2 && far.length; i++) { const [x, y] = far.splice(Math.floor(r() * far.length), 1)[0]; DUST.devils.push({ x, y, fx: x, fy: y, moved: frameNo + i * 11 }); }
+}
+function devilTick() {
+  if (DUST.map !== G.map) spawnDevils();
+  const m = curMap();
+  if (DUST.spin > 0) {
+    DUST.spin--; G.dir = ["down", "left", "up", "right"][Math.floor(DUST.spin / 4) % 4]; input.moves.length = 0;
+    if (DUST.spin === 0) {
+      const opts = hzOpen(m, G.x, G.y, 3, 2); if (opts.length) { const [x, y] = opts[Math.floor(rng("devil")() * opts.length)]; walk = { fx: G.x, fy: G.y, t: 0, map: G.map, run: false }; G.x = x; G.y = y; }
+      DUST.cool = frameNo + DEVIL_COOL;
+      if (!G.flags.devilHit) { G.flags.devilHit = true; saveGame(); setTimeout0(() => say(["WHOOSH! A dust devil spins you around and sets you down somewhere else.", "They drift slowly. Give them room."])); }
+    }
+    return true;
+  }
+  for (const d of DUST.devils) {
+    if (frameNo - d.moved >= DEVIL_STEP) {
+      d.fx = d.x; d.fy = d.y; d.moved = frameNo;
+      const opts = hzOpen(m, d.x, d.y, 1, 1).filter(([x, y]) => !DUST.devils.some(o => o !== d && o.x === x && o.y === y));
+      if (opts.length) [d.x, d.y] = opts[Math.floor(rng("devil")() * opts.length)];
+    }
+    if (frameNo >= DUST.cool && d.x === G.x && d.y === G.y && !walk) { DUST.spin = DEVIL_SPIN; return true; }
+  }
+  return false;
+}
+
+/** Engine hook: one frame of route hazards. Returns true when the frame is used up. */
+function hazardTick() {
+  if (UI.mode !== "walk" || (typeof B !== "undefined" && B)) return false;
+  if (G.map === "coverage") return rockTick();
+  if (G.map === "route18") return devilTick();
+  return false;
+}
+
+function hazardMapExtras(g, map, T) {
+  if (map === "coverage") {
+    if (ROCK.land) {
+      const left = ROCK.land - frameNo, k = Math.max(0, Math.min(1, 1 - left / ROCK_WARN)), [px, py] = T(ROCK.x, ROCK.y);
+      g.fillStyle = `rgba(20,24,36,${0.15 + k * 0.3})`; g.beginPath(); g.ellipse(px + 8, py + 11, 2 + k * 5, 1 + k * 2, 0, 0, Math.PI * 2); g.fill();
+      if (left < 12) { const fy = py + 8 - left * 6; g.fillStyle = "#657b7b"; g.fillRect(px + 4, fy - 3, 8, 6); g.fillStyle = "#293943"; g.fillRect(px + 4, fy + 2, 8, 1); g.fillStyle = "#aebbb1"; g.fillRect(px + 5, fy - 3, 3, 2); }
+    }
+    if (frameNo < ROCK.rubble) { const [px, py] = T(ROCK.x, ROCK.y); g.fillStyle = "#657b7b"; g.fillRect(px + 3, py + 11, 3, 2); g.fillRect(px + 9, py + 12, 4, 2); g.fillRect(px + 6, py + 9, 2, 2); }
+  }
+  if (map === "route18") for (const d of DUST.devils) {
+    const t = Math.min(1, (frameNo - d.moved) / DEVIL_STEP), [px, py] = T(d.fx + (d.x - d.fx) * t, d.fy + (d.y - d.fy) * t);
+    for (let i = 0; i < 6; i++) {
+      const w = 2 + i * 1.3, sway = Math.sin((frameNo + i * 7) / 5) * (1 + i * 0.4), y = py + 14 - i * 3;
+      g.fillStyle = `rgba(200,137,88,${0.5 - i * 0.05})`; g.fillRect(Math.round(px + 8 - w + sway), Math.round(y), Math.round(w * 2), 2);
+    }
+    g.fillStyle = "rgba(20,24,36,0.18)"; g.beginPath(); g.ellipse(px + 8, py + 15, 5, 1.5, 0, 0, Math.PI * 2); g.fill();
+  }
 }
 
 /* ============ the Garden of Champions — spec docs/superpowers/specs/2026-12-02-garden-design.md (revised 2026-12-02) ============
@@ -12559,6 +12663,47 @@ test("additions", "Ladder Pass can be crossed on foot from Harbor of Plans to Su
   return r === true && !G.flags.tumbleHit || `${r} hit ${G.flags.tumbleHit}`;
 });
 DEMOS.tumble = () => { const q = new URLSearchParams(location.search); econReset({ badge: 3, team: [mkMon("flexmunk", 20)], map: "route14", x: Number(q.get("x")) || 8, y: 6, dir: "up" }); bindWorld(); fade = 0; frameNo = 5000 + (Number(q.get("f")) || 0); };
+
+/* Coverage Causeway rockfall and Budget Bypass dust devils (user, 2026-12-03) */
+function hzReset(map, x, y, dir) { econReset({ badge: 5, team: [mkMon("flexmunk", 24)], map, x, y, dir: dir || "up" }); bindWorld(); fade = 0; walk = null; ROCK.map = null; DUST.map = null; }
+const hzText = () => { for (let i = 0; i < 6 && UI.mode === "text"; i++) advanceText(); };
+test("hazards", "a rock's shadow warns for ROCK_WARN frames, and a hit knocks the player back and dazes them", () => {
+  hzReset("coverage", 8, 20, "up"); frame();
+  ROCK.x = G.x; ROCK.y = G.y; ROCK.land = frameNo + ROCK_WARN; ROCK.next = 1e9;
+  for (let i = 0; i < ROCK_WARN - 1; i++) { frame(); if (G.y !== 20) return "moved before landing"; }
+  frame(); for (let i = 0; i < 2; i++) frame();
+  const knocked = G.y === 21, dazed = ROCK.stun > 0; hzText();
+  input.moves.push("up"); frame(); const stillDazed = G.y === 21;
+  return knocked && dazed && stillDazed && G.flags.rockHit || `knocked ${knocked} dazed ${dazed} still ${stillDazed}`;
+});
+test("hazards", "rocks only target open tiles near the player, never a warp", () => {
+  hzReset("coverage", 8, 20); frame();
+  for (let k = 0; k < 30; k++) {
+    ROCK.land = 0; ROCK.next = frameNo; frame();
+    const m = MAPS.coverage, d = Math.abs(ROCK.x - G.x) + Math.abs(ROCK.y - G.y);
+    if (!ROCK.land || d < 1 || d > 3 || isSolidTile(m, ROCK.x, ROCK.y) || m.warps.some(w => w.x === ROCK.x && w.y === ROCK.y)) return `bad target ${ROCK.x},${ROCK.y}`;
+  }
+  return true;
+});
+test("hazards", "a dust devil spins the player and sets them down 2-3 tiles away on open ground", () => {
+  hzReset("route18", 12, 7, "right"); frame();
+  const d = DUST.devils[0]; if (!d) return "no devils"; d.x = G.x; d.y = G.y; d.moved = frameNo; DUST.cool = 0;
+  const x0 = G.x, y0 = G.y; for (let i = 0; i < DEVIL_SPIN + 3; i++) frame(); hzText();
+  const dist = Math.abs(G.x - x0) + Math.abs(G.y - y0), m = MAPS.route18;
+  return dist >= 2 && dist <= 3 && canMove(m, G.x, G.y) && G.flags.devilHit || `moved ${dist} to ${G.x},${G.y}`;
+});
+test("hazards", "dust devils wander on open ground only", () => {
+  hzReset("route18", 2, 7); DUST.cool = 1e9; frame();
+  for (let i = 0; i < 600; i++) { frame(); for (const d of DUST.devils) if (isSolidTile(MAPS.route18, d.x, d.y)) return "devil in a wall at " + d.x + "," + d.y; }
+  return DUST.devils.length === 2 || "devils " + DUST.devils.length;
+});
+DEMOS.hazard = () => { const q = new URLSearchParams(location.search), map = q.get("map") || "coverage"; hzReset(map, Number(q.get("x")) || 8, Number(q.get("y")) || 20); frame();
+  if (map === "coverage") { ROCK.x = G.x + 1; ROCK.y = G.y; ROCK.land = frameNo + 200; ROCK.next = 1e9; } else { DUST.cool = 1e9; DUST.devils.forEach((d, i) => { d.x = G.x + 2 - i * 4; d.y = G.y + (i ? 1 : -1); d.fx = d.x; d.fy = d.y; d.moved = 1e9; }); } };
+test("hazards", "drawing never fails, even with a rock scheduled far ahead", () => {
+  hzReset("coverage", 8, 20); frame(); ROCK.x = 9; ROCK.y = 20; ROCK.land = frameNo + 500; ROCK.next = 1e9;
+  try { render(); } catch (e) { return "render threw: " + e.message; }
+  return true;
+});
 
 /* Turn-based battles and type cards — spec docs/superpowers/specs/2026-12-02-turns-types-design.md */
 
