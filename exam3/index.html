@@ -3951,6 +3951,7 @@ function render() {
   if (typeof drawShadow === "function") { for (const n of m.npcs) if (npcVisible(n)) drawShadow(g, n.x * TILE - cx, n.y * TILE - cy); drawShadow(g, px - cx, py - cy); }
   for (const n of m.npcs) if (npcVisible(n)) drawActor(g, n.spr, n.dir, false, n.x * TILE - cx, n.y * TILE - cy - 2, n.pal);
   drawActor(g, "player", G.dir, walk && walk.t < STEP_FRAMES / 2, px - cx, py - cy - 2);
+  if (typeof drawGrassOver === "function") drawGrassOver(g, m, px - cx, py - cy);
   if (typeof drawPickSwing === "function") drawPickSwing(g, px - cx, py - cy - 2, cx, cy);
   if (typeof drawAmbience === "function") drawAmbience(g, G.map, cx, cy, px - cx, py - cy);
   if (fade > 0) { g.globalAlpha = Math.min(1, fade / 6); g.fillStyle = PAL.world[3]; g.fillRect(0, 0, VIEW_W, VIEW_H); g.globalAlpha = 1; }
@@ -4365,7 +4366,7 @@ function startBattle(o) {
   saveGame(); // checkpoint the encounter tile before B disables saving
   G.active = Math.max(0, firstAlive());
   const ch = o.kind === "elite" || o.kind === "draft" ? foeChapter(o.foes[0]) : o.ch || 12;
-  B = { kind: o.kind, foes: o.foes.map(f => ({ ...f })), fi: 0, ch, scene: (MAPS[G.map] && MAPS[G.map].biome) || "meadow", onEnd: o.onEnd || null, noMiss: true, name: o.name || "",
+  B = { kind: o.kind, foes: o.foes.map(f => ({ ...f })), fi: 0, ch, scene: typeof darkMap === "function" && darkMap(G.map) ? (G.map.startsWith("spire") ? "haunt" : "cave") : (MAPS[G.map] && MAPS[G.map].biome) || "meadow", onEnd: o.onEnd || null, noMiss: true, name: o.name || "",
         phase: "msg", q: null, sa: null, hand: null, fx: { wipe: 26, flash: 0, knock: 0, hurt: 0 },
         saDeck: o.kind === "leader" ? shuffle(SA_POOLS[ch](), rng("sa")) : null, saI: 0,
         fillDeck: o.kind === "leader" ? shuffle(GYM_FILLS[ch] || [], rng("fill")) : null, fillI: 0, leaderPromptN: 0,
@@ -4719,6 +4720,13 @@ function drawBattleBackdrop(g, scene) {
     g.fillStyle = W[0]; g.fillRect(0, 0, VIEW_W, VIEW_H);
     g.fillStyle = "#e9e1c4"; for (let y = 0; y < VIEW_H; y += 4) g.fillRect(0, y, VIEW_W, 1);
     return W;
+  }
+  if (scene === "cave" || scene === "haunt") {   // underground: dark rock, a lit floor, and stalactites
+    const C = PAL[scene === "cave" ? "tp_stone" : "tp_haunt"];
+    g.fillStyle = C[3]; g.fillRect(0, 0, VIEW_W, VIEW_H); g.fillStyle = C[2]; g.fillRect(0, 70, VIEW_W, 74);
+    g.fillStyle = C[1]; g.beginPath(); g.ellipse(80, 108, 92, 30, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = C[2]; for (let x = 4; x < VIEW_W; x += 19) { const h = 10 + (x * 7) % 17; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 8, 0); g.lineTo(x + 4, h); g.fill(); }
+    return C;
   }
   const P = PAL[scene === "mountain" ? "tp_alpine" : scene === "dunes" ? "tp_dunes" : scene === "snow" ? "tp_snow" : "tp_badlands"] || W;
   g.fillStyle = P[0]; g.fillRect(0, 0, VIEW_W, VIEW_H);
@@ -5335,6 +5343,7 @@ function drawMapExtras(g, map, cx, cy) {
   if (typeof leagueMapExtras === "function") leagueMapExtras(g, map, T);
   if (typeof drawSecrets === "function") drawSecrets(g, map, cx, cy);
   drawDiscovery(g,map,cx,cy);
+  if (typeof drawFootprints === "function") drawFootprints(g, cx, cy);   // under the actors
   if (SPOT && SPOT.t > 0 && G.map === map) { SPOT.t--; const [px, py] = T(SPOT.npc.x, SPOT.npc.y); g.fillStyle = "#fffdf4"; g.fillRect(px + 4, py - 12, 8, 10); g.fillStyle = PAL.world[3]; g.fillRect(px + 7, py - 10, 2, 4); g.fillRect(px + 7, py - 5, 2, 2); }
 }
 function titleScreen(g) {
@@ -7631,6 +7640,27 @@ function drawActionBubble(g, cx, cy) {
   g.fillStyle = PAL.world[3]; g.fillRect(px - 1, py - 1, 10, 9); g.fillRect(px + 3, py + 8, 2, 1);
   g.fillStyle = "#fffdf4"; g.fillRect(px, py, 8, 7);
   tinyText(g, "A", px + 3, py + 1, PAL.world[3]);
+}
+
+/** Tall grass, shrubs, and brush hide the player's feet: redraw the lower part of the tile over them. */
+const LEG_COVER = ["tall", "alpine_shrub", "dune_grass", "snow_brush", "badland_scrub"];
+function drawGrassOver(g, m, sx, sy) {
+  if (walk) return;
+  const id = m.legend[tileChar(m, G.x, G.y)]; if (!LEG_COVER.includes(id)) return;
+  g.save(); g.beginPath(); g.rect(sx, sy + 10, TILE, 6); g.clip(); drawTile(g, id, sx, sy); g.restore();
+}
+/** Footprints in the snow: the last few tiles walked on Statute Trail (memory only). */
+const PRINTS = { list: [], last: "" };
+function drawFootprints(g, cx, cy) {
+  const k = G.map + G.x + "," + G.y;
+  if (k !== PRINTS.last) { if (PRINTS.last.startsWith("route17")) PRINTS.list.push({ x: PRINTS.lx, y: PRINTS.ly, dir: G.dir }); PRINTS.last = k; PRINTS.lx = G.x; PRINTS.ly = G.y; if (PRINTS.list.length > 10) PRINTS.list.shift(); }
+  if (G.map !== "route17") { PRINTS.list.length = 0; return; }
+  const m = curMap();
+  PRINTS.list.forEach((p, i) => {
+    if ((p.x === G.x && p.y === G.y) || m.legend[tileChar(m, p.x, p.y)] !== "snow_ground") return;
+    g.fillStyle = `rgba(120,155,171,${0.2 + i * 0.05})`; const px = p.x * TILE - cx, py = p.y * TILE - cy, v = p.dir === "up" || p.dir === "down";
+    if (v) { g.fillRect(px + 5, py + 4, 2, 3); g.fillRect(px + 9, py + 9, 2, 3); } else { g.fillRect(px + 4, py + 6, 3, 2); g.fillRect(px + 9, py + 10, 3, 2); }
+  });
 }
 
 /** Everything drawn after the actors (render hook): lantern light, weather, the A bubble. */
@@ -11981,11 +12011,11 @@ test("playtest", "walk into each hidden area, dodge the skeletons, open every ch
   return true;
 });
 
-test("playtest", "standing in a skeleton's hall starts a Boneus battle in that route's chapter and backdrop", () => {
+test("playtest", "standing in a skeleton's hall starts a Boneus battle in that route's chapter and a cave backdrop", () => {
   for (const h of HIDEOUTS.filter(h => h.skeletons.length)) {
     const s = h.skeletons[0]; ptReset({ map: h.id, x: s.x1, y: s.y, dir: "left" }); HIDE.grace = 0;
     for (let i = 0; i < 2 * (s.x1 - s.x0 + 1) * SKEL_STEP + 5 && !B; i++) { frame(); ptClearText(); }
-    const ok = B && B.foes[0].sp === "boneus" && B.ch === (MAPS[h.route].ch || 12) && B.scene === MAPS[h.route].biome;
+    const ok = B && B.foes[0].sp === "boneus" && B.ch === (MAPS[h.route].ch || 12) && B.scene === "cave";
     const info = B ? `${B.foes[0].sp} ch ${B.ch} scene ${B.scene}` : "none";
     B = null; hudClear(); boxHTML(""); setCustom(null);
     if (!ok) return h.id + ": " + info;
@@ -12055,6 +12085,20 @@ test("ambience", "the snow pile warns for SNOW_WARN frames before each snowball"
   return left(f - 1) <= SNOW_WARN && left(f - SNOW_WARN) <= SNOW_WARN && left(f - SNOW_WARN - 1) > SNOW_WARN || "warning window off";
 });
 DEMOS.lantern = () => { const q = new URLSearchParams(location.search); econReset({ badge: 5, team: [mkMon("flexmunk", 20)], map: q.get("map") || "mine", x: Number(q.get("x")) || 4, y: Number(q.get("y")) || 8, dir: q.get("dir") || "up" }); bindWorld(); fade = 0; };
+test("ambience", "underground battles use a cave backdrop; route battles keep their biome", () => {
+  const scene = map => { econReset({ badge: 5, team: [mkMon("flexmunk", 20)], map, x: 4, y: 7 }); startBattle({ kind: "wild", ch: 17, foes: [mkMon("equalynx", 18)] }); const s = B.scene; B = null; hudClear(); boxHTML(""); setCustom(null); return s; };
+  const got = [scene("frost17"), scene("ossuary18"), scene("spire2"), scene("route17"), scene("grove12")];
+  return got.join() === "cave,cave,haunt,snow,meadow" || got.join();
+});
+test("ambience", "walking on Statute Trail snow leaves footprints that clear on leaving", () => {
+  econReset({ badge: 4, map: "route17", x: 6, y: 21, dir: "right" }); bindWorld(); fade = 0; walk = null; PRINTS.list.length = 0; PRINTS.last = "";
+  render(); for (let k = 0; k < 3; k++) { input.moves.push("right"); for (let i = 0; i < 10; i++) frame(); render(); }
+  const n = PRINTS.list.length; G.map = "town17"; render();
+  return n >= 2 && PRINTS.list.length === 0 || `prints ${n} then ${PRINTS.list.length}`;
+});
+DEMOS.cavebattle = () => { econReset({ badge: 5, team: [mkMon("flexmunk", 24)], map: "ossuary18", x: 6, y: 9 }); startBattle({ kind: "wild", ch: 18, foes: [mkMon("boneus", 25)] }); };
+DEMOS.prints = () => { econReset({ badge: 4, team: [mkMon("flexmunk", 20)], map: "route17", x: 4, y: 22, dir: "right" }); bindWorld(); fade = 0; walk = null;
+  for (const d of ["right", "right", "right", "up", "right", "right", "right", "right", "right", "right"]) { input.moves.push(d); for (let i = 0; i < 10; i++) frame(); render(); } };
 
 /* Turn-based battles and type cards — spec docs/superpowers/specs/2026-12-02-turns-types-design.md */
 
