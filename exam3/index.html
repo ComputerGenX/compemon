@@ -58,7 +58,7 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 .card.wrong{filter:grayscale(1) brightness(.88);opacity:.6;text-decoration:line-through}
 .card.right{background:linear-gradient(#fbffee,#dcefc6);border-color:var(--c2);box-shadow:0 0 0 3px var(--c1),0 8px 0 rgba(29,36,56,.35)}
 .hand.foil .card::after{content:"";position:absolute;inset:0;border-radius:7px;pointer-events:none;background:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.75) 46%,rgba(159,192,138,.45) 54%,transparent 66%);background-size:320% 100%;background-position:calc(var(--sx,50) * 1%) 0;mix-blend-mode:soft-light}
-.bbar{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
+.bbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:8px}
 .bbar button,.go{font:inherit;font-size:12px;background:var(--c3);color:var(--c0);border:0;border-radius:5px;padding:6px 10px;cursor:pointer}
 .bbar button.hire{background:var(--c2)}
 .res{margin-top:8px;padding:8px 10px;border-radius:6px;border:2px solid var(--c3);font-size:14px}
@@ -7240,9 +7240,9 @@ function bindFossils() {
 
 /** Snowball chutes: x column, top row (start), land row (last row hit), knock = where a hit player lands. */
 const SNOW_CHUTES = [
-  { x: 20, top: 16, land: 19, knock: { x: 20, y: 21 }, period: 96, off: 0 },
-  { x: 3, top: 10, land: 13, knock: { x: 3, y: 15 }, period: 100, off: 25 },
-  { x: 20, top: 4, land: 7, knock: { x: 20, y: 9 }, period: 90, off: 40 }
+  { x: 20, top: 16, land: 19, knock: { x: 20, y: 21 }, period: 200, off: 0 },
+  { x: 3, top: 10, land: 13, knock: { x: 3, y: 15 }, period: 210, off: 25 },
+  { x: 20, top: 4, land: 7, knock: { x: 20, y: 9 }, period: 190, off: 40 }
 ];
 const SNOW_BALL_SPEED = 5;   // frames per tile
 const SNOW_WARN = 24;        // frames the snow pile shakes before a snowball breaks off
@@ -7251,8 +7251,11 @@ const RIPPLE_ZONES = [{ x0: 3, y0: 21, x1: 10, y1: 22 }, { x0: 11, y0: 9, x1: 19
 const RIPPLE = { x: 5, y: 21, zone: 0, next: 0, gone: 0 };   // memory only; a reload puts it back in a field
 const RIPPLE_STEP = 30, RIPPLE_COOL = 600;
 
-/** The snowball row of chute c at frame f, or null between rolls. */
+/** After a chute hits you, it rests for one full cycle so your next climb is free (easy mode: study first). */
+const SNOW_REST = new Map();
+/** The snowball row of chute c at frame f, or null between rolls (and while the chute rests). */
 function snowBallY(c, f) {
+  if ((SNOW_REST.get(c) || 0) > f) return null;
   const t = ((f + c.off) % c.period + c.period) % c.period, len = (c.land - c.top + 1) * SNOW_BALL_SPEED;
   return t < len ? c.top + t / SNOW_BALL_SPEED : null;
 }
@@ -7270,6 +7273,7 @@ function snowTick() {
   const c = snowBallAt(G.x, G.y, frameNo);
   if (c) {
     walk = { fx: G.x, fy: G.y, t: 0, map: G.map, run: false }; G.x = c.knock.x; G.y = c.knock.y; G.dir = "up"; bump = 6;
+    SNOW_REST.set(c, frameNo + c.period);   // the next climb up this chute is free
     input.moves.length = 0;
     if (!G.flags.snowHit) { G.flags.snowHit = true; saveGame(); setTimeout0(() => say(["WHUMP! A snowball knocked you back down the slope.", "Watch the chute. Climb right after a snowball rolls past. Running shoes help."])); }
     return true;
@@ -12417,11 +12421,13 @@ function ptClimbSafe(c, s, y0) {
   return true;
 }
 /** Walk to (tx, ty) on the current map one real step at a time, waiting when a hazard would meet the player. */
+let PT_NAIVE = false;   // true: walk straight on, never wait for hazards (difficulty checks)
 function ptWalk(tx, ty, log) {
   for (let guard = 0; guard < 4000; guard++) {
     ptClearText();
     if (B) {   // grass encounters are normal; a skeleton battle means the dodge failed
-      if (B.foes[0].sp === "boneus") return "a skeleton caught the player at " + G.map + " " + G.x + "," + G.y;
+      if (B.foes[0].sp === "boneus" && !PT_NAIVE) return "a skeleton caught the player at " + G.map + " " + G.x + "," + G.y;
+      if (B.foes[0].sp === "boneus" && log) log.boneus = (log.boneus || 0) + 1;
       B = null; hudClear(); boxHTML(""); setCustom(null); UI.mode = "walk"; if (log) log.wild = (log.wild || 0) + 1; continue;
     }
     if (G.x === tx && G.y === ty) return true;
@@ -12429,9 +12435,9 @@ function ptWalk(tx, ty, log) {
     const [dx, dy] = DIRS[p[0]], nx = G.x + dx, ny = G.y + dy, run = !!G.flags.shoes;
     const inChute = (c, x, y) => c.x === x && y >= c.top && y <= c.land;
     const chute = G.map === "route17" && SNOW_CHUTES.find(c => inChute(c, nx, ny) && !inChute(c, G.x, G.y));
-    if (chute && !ptClimbSafe(chute, frameNo + 1, ny)) { frame(); if (log) log.waits++; continue; }
+    if (!PT_NAIVE && chute && !ptClimbSafe(chute, frameNo + 1, ny)) { frame(); if (log) log.waits++; continue; }
     const climbing = G.map === "route17" && SNOW_CHUTES.some(c => c.x === G.x && G.y >= c.top && G.y <= c.land);   // committed: keep climbing
-    if (!climbing && (ptDanger(nx, ny, 2 * STEP_FRAMES + 2) || ptDanger(G.x, G.y, STEP_FRAMES))) {
+    if (!PT_NAIVE && !climbing && (ptDanger(nx, ny, 2 * STEP_FRAMES + 2) || ptDanger(G.x, G.y, STEP_FRAMES))) {
       if (ptDanger(G.x, G.y, STEP_FRAMES)) { const back = Object.entries(DIRS).find(([, [ax, ay]]) => canMove(curMap(), G.x + ax, G.y + ay) && !ptDanger(G.x + ax, G.y + ay, 2 * STEP_FRAMES) && !curMap().warps.some(w => w.x === G.x + ax && w.y === G.y + ay)); if (back) { input.moves.push(back[0]); frame(); for (let i = 0; i < 20 && walk; i++) frame(); continue; } }
       frame(); if (log) log.waits++; continue;
     }
@@ -12703,6 +12709,85 @@ test("hazards", "drawing never fails, even with a rock scheduled far ahead", () 
   hzReset("coverage", 8, 20); frame(); ROCK.x = 9; ROCK.y = 20; ROCK.land = frameNo + 500; ROCK.next = 1e9;
   try { render(); } catch (e) { return "render threw: " + e.message; }
   return true;
+});
+
+/* Smoke: every map, day and night, real frames and render (bug hunt, 2026-12-03) */
+test("smoke", "every map runs 150 frames and renders by day and night without an error", () => {
+  const bad = [];
+  for (const hour of [12, 23]) for (const id of Object.keys(MAPS)) {
+    const m = MAPS[id], w = m.warps[0]; if (!w) continue;
+    const start = Object.values(DIRS).map(([dx, dy]) => [w.x + dx, w.y + dy]).find(([x, y]) => canMove(m, x, y) && !m.warps.some(v => v.x === x && v.y === y));
+    if (!start) { bad.push(id + ": no start tile"); continue; }
+    econReset({ badge: 5, team: [mkMon("flexmunk", 26)], map: id, x: start[0], y: start[1], dir: "down", flags: { pick: true, pickOn: true, shoes: true } });
+    bindWorld(); fade = 0; walk = null; LIFE.hour = hour; LIFE.map = null; ROCK.map = null; DUST.map = null; HIDE.grace = 0;
+    try {
+      for (let i = 0; i < 150; i++) {
+        if (i % 7 === 0) input.moves.push(["up", "left", "down", "right"][(i / 7) % 4]);
+        if (i % 25 === 0) handleKey("a");
+        frame(); if (i % 10 === 0) render();
+        for (let k = 0; k < 8 && UI.mode === "text"; k++) advanceText();
+        if (UI.mode === "menu") pickMenu(true);
+        if (B) { B = null; hudClear(); boxHTML(""); setCustom(null); UI.mode = "walk"; }
+        if (UI.mode === "custom") { setCustom(null); UI.mode = "walk"; }
+        if (!MAPS[G.map]) { bad.push(id + ": walked to missing map " + G.map); break; }
+      }
+    } catch (e) { bad.push(`${id} @${hour}h: ${e.message}`); }
+  }
+  LIFE.hour = 12;
+  return !bad.length || bad.slice(0, 8).join(" | ");
+});
+
+/* Difficulty: hazards must cost little time for a careless player (user, 2026-12-03: "fun but easy to get through") */
+/** Cross route id from its entry to its exit; returns { frames, setbacks, battles }. hazards=false turns every hazard off. */
+function dfCross(id, hazards, seed) {
+  const saved = { snowTick, sandTick, hazardTick, hideoutTick };
+  if (!hazards) { snowTick = () => false; sandTick = () => false; hazardTick = () => false; hideoutTick = () => false; }
+  try {
+    const m = MAPS[id], e = m.warps[0], back = MAPS[e.to].warps.find(w => w.to === id);
+    SNOW_REST.clear(); ptReset({ badge: 5, map: id, x: back.tx, y: back.ty, dir: "right" }); LIFE.map = null; ROCK.map = null; DUST.map = null; SAND.safe = 0; SAND.hold = 0;
+    for (const k of Object.keys(G.flags)) if (/^(trainer|rival)/.test(k)) delete G.flags[k];
+    for (const n of m.npcs) if (n.trainer) G.flags[n.trainer.flag] = true;
+    frameNo = 10000 + seed * 997; PT_NAIVE = true;
+    let setbacks = 0, last = [G.x, G.y], battles = 0; const f0 = frameNo, log = { waits: 0 };
+    const goal = m.warps[1], target = id.startsWith("route") || id === "coverage" ? goal : MAPS[id].warps[0];
+    const origFrame = frame; let guard = 0;
+    frame = () => { origFrame(); const d = Math.abs(G.x - last[0]) + Math.abs(G.y - last[1]); if (G.map === id && d >= 2) setbacks++; last = [G.x, G.y]; if (B) battles++; };
+    let r; try { r = ptWalk(target.x, target.y, log); } finally { frame = origFrame; }
+    return { ok: r === true, r, frames: frameNo - f0, setbacks, battles };
+  } finally { PT_NAIVE = false; Object.assign(window, saved); snowTick = saved.snowTick; sandTick = saved.sandTick; hazardTick = saved.hazardTick; hideoutTick = saved.hideoutTick; }
+}
+test("difficulty", "a careless player crosses every hazard route in at most 15% more time and with at most 2 setbacks", () => {
+  const out = [];
+  for (const id of ["coverage", "route14", "route17", "route18"]) {
+    const base = dfCross(id, false, 1), runs = [1, 2, 3, 4, 5].map(s => dfCross(id, true, s));
+    if (!base.ok || runs.some(r => !r.ok)) return id + " failed: " + base.r + " / " + runs.map(r => r.r).join(",");
+    const avg = k => runs.reduce((a, r) => a + r[k], 0) / runs.length;
+    if (avg("frames") / base.frames > 1.15 || Math.max(...runs.map(r => r.setbacks)) > 2) return `${id} too hard: x${(avg("frames") / base.frames).toFixed(2)}, setbacks max ${Math.max(...runs.map(r => r.setbacks))}`;
+    out.push(`${id}: base ${base.frames}f, hazards avg ${Math.round(avg("frames"))}f (x${(avg("frames") / base.frames).toFixed(2)}), setbacks avg ${avg("setbacks").toFixed(1)} max ${Math.max(...runs.map(r => r.setbacks))}`);
+  }
+  return true;
+});
+
+/** Careless walk from a hidden area's doorway to its first chest: skeleton battles met on the way. */
+function dfCave(h, seed) {
+  const m = MAPS[h.id], c = h.chests[0], d0 = [m.warps[0].x, m.warps[0].y - 1], spot = Object.values(DIRS).map(([dx, dy]) => [c.x - dx, c.y - dy]).find(([x, y]) => canMove(m, x, y) && ptPath(h.id, d0[0], d0[1], x, y));
+  ptReset({ map: h.id, x: m.warps[0].x, y: m.warps[0].y - 1, dir: "up" }); frameNo = 20000 + seed * 911; HIDE.grace = 0; PT_NAIVE = true;
+  const log = { waits: 0 };
+  try { const r = ptWalk(spot[0], spot[1], log); return { ok: r === true, r, battles: log.boneus || 0 }; } finally { PT_NAIVE = false; }
+}
+test("difficulty", "a careless walk to each cave chest meets at most one skeleton battle", () => {
+  const out = [];
+  for (const h of HIDEOUTS.filter(h => h.skeletons.length)) { const runs = [1, 2, 3, 4, 5].map(s => dfCave(h, s)); if (runs.some(r => !r.ok)) return h.id + ": " + runs.map(r => r.r).join(","); if (Math.max(...runs.map(r => r.battles)) > 1) return h.id + " too hard: " + runs.map(r => r.battles); out.push(`${h.id}: battles avg ${(runs.reduce((a, r) => a + r.battles, 0) / 5).toFixed(1)} max ${Math.max(...runs.map(r => r.battles))}`); }
+  return true;
+});
+DEMOS.markerbattle = () => { econReset({ team: [mkMon("flexmunk", 12)], bag: { coffee: 2, lunch: 1, contract: 3, marker: 2 } }); startBattle({ kind: "wild", ch: 12, foes: [mkMon("deduckt", 6)] }); while (B && B.advance) B.advance(); for (let k = 0; k < 10 && B.q.opts.length !== 4; k++) { B.q = null; showQuestion(); } };
+test("difficulty", "the battle button bar never overflows the text box, even with HIRE and HIGHLIGHT", () => {
+  econReset({ team: [mkMon("flexmunk", 12)], bag: { coffee: 2, lunch: 1, contract: 3, marker: 2 } }); startBattle({ kind: "wild", ch: 12, foes: [mkMon("deduckt", 6)] }); while (B && B.advance) B.advance();
+  for (let k = 0; k < 10 && B.q.opts.length !== 4; k++) { B.q = null; showQuestion(); }
+  const app = $("app"), w0 = app.style.width; app.style.width = "300px";
+  const bar = document.querySelector("#box .bbar"), box = $("box").getBoundingClientRect(), out = [...bar.children].filter(b => { const r = b.getBoundingClientRect(); return r.left < box.left - 1 || r.right > box.right + 1; }).map(b => b.textContent);
+  app.style.width = w0; B = null; hudClear(); boxHTML(""); setCustom(null);
+  return !out.length || "outside the box: " + out.join(", ");
 });
 
 /* Turn-based battles and type cards — spec docs/superpowers/specs/2026-12-02-turns-types-design.md */
