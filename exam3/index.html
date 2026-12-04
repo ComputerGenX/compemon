@@ -2300,6 +2300,7 @@ SPR.t_badland_pebbles = { w: 16, h: 16, pal: "tp_badlands", rows: ["000000000000
 SPR.t_badland_bloom = { w: 16, h: 16, pal: "tp_bloom_badland", rows: ["0000000000022000", "0022000000200200", "0200200000200200", "0200200000022000", "0022000000023000", "0003000000003000", "0003000220000000", "0000002002000000", "0000002002000000", "0000002220002200", "0022000030020020", "0200200030020020", "0200200000002200", "0222000000000300", "0003000000001300", "0003000000002100"] };
 SPR.t_badland_gem = { w: 16, h: 16, pal: "tp_gem_badland", rows: ["0000000000000000", "0000000000000000", "0012000000000000", "0021000000012000", "0000003300021000", "0000032230033000", "0000032230322300", "0000322230322300", "0000322230322300", "0003222230322300", "0003222233222233", "0033333333333333", "0120000000000000", "0210000000000000", "0000000000001200", "0000000000002100", "0000000000000000", "0000000000000000", "0012000000000000", "0021000000012000", "0000003300021000", "0000032230033000", "0000032230322300", "0000322230322300", "0000322230322300", "0003222230322300", "0003222233222233", "0033333333333333", "0120000000000000", "0210000000000000", "0000000000001200", "0000000000002100"], anim: true };
 SPR.t_badland_stones = { w: 16, h: 16, pal: "tp_badlands", rows: ["0000000000000000", "0000000000000000", "0033330000000000", "0300003000012000", "0300003000021000", "0033330000000000", "0000000000000000", "0000000000000000", "0000001203333000", "0000002130000300", "0000000030000300", "0000000003333000", "0120000000000000", "0210000000000000", "0000000000001200", "0000000000002100"] };
+SPR.t_quicksand = { w: 16, h: 16, pal: "tp_dunes", rows: ["1111111111111111", "1111111111111111", "1111222222221111", "1122211111122211", "1221112222111221", "1211221111221121", "2112211331122112", "2112113333112112", "2112113333112112", "2112211331122112", "1211221111221121", "1221112222111221", "1122211111122211", "1111222222221111", "1111111111111111", "1111111111111111", "1111111111111111", "1111111111111111", "1112222222211111", "1222111111222111", "2211122221112211", "2112211112211211", "1122113311221122", "1121133331121122", "1121133331121122", "1122113311221122", "2112211112211211", "2211122221112211", "1222111111222111", "1112222222211111", "1111111111111111", "1111111111111111"], anim: true };
 SPR.walk_skeleton = { w: 16, h: 16, pal: "tp_bones", rows: ["......3333......", ".....300003.....", "....30000003....", "....30330330....", "....30000003....", ".....303303.....", "......3333......", "....33000033....", "...3.300003.3...", "...3.333333.3...", "...3.300003.3...", "....33000033....", "......3003......", "......3..3......", ".....33..33.....", ".....3....3.....", "......3333......", ".....300003.....", "....30000003....", "....30330330....", "....30000003....", ".....303303.....", "......3333......", "....33000033....", "...3.300003.3...", "...3.333333.3...", "...3.300003.3...", "....33000033....", "......3003......", ".....3....3.....", "....33....33....", "................"] };
 SPR.chest = { w: 16, h: 16, pal: "tp_wood", rows: ["................", "................", "................", "..333333333333..", ".32222222222223.", ".32111111111123.", ".33333333333333.", ".31111133111113.", ".31111300311113.", ".31111133111113.", ".32222222222223.", ".33333333333333.", "................", "................", "................", "................"] };
 SPR.chest_open = { w: 16, h: 16, pal: "tp_wood", rows: ["................", "..333333333333..", ".30000000000003.", ".33333333333333.", ".32222222222223.", ".32000000000023.", ".33333333333333.", ".31111111111113.", ".31111111111113.", ".31111111111113.", ".32222222222223.", ".33333333333333.", "................", "................", "................", "................"] };
@@ -3905,6 +3906,7 @@ function frame() {
   if (UI.mode !== "walk") { input.moves.length = 0; return; }
   if (typeof snowTick === "function" && snowTick()) return;   // Statute Trail snowballs and ripple
   if (typeof hideoutTick === "function" && hideoutTick()) return;   // skeletons in hidden areas
+  if (typeof sandTick === "function" && sandTick()) return;   // Ladder Pass tumbleweeds and quicksand
   if (typeof lifeTick === "function") lifeTick();   // critters, particles, idle people
   if (walk) {
     walk.t += walk.run ? 2 : 1;   // running shoes: half the frames per step
@@ -5269,6 +5271,7 @@ function bindWorld() {
   if (typeof bindSnowPass === "function") bindSnowPass();
   if (typeof bindHideouts === "function") bindHideouts();
   if (typeof bindInteriors === "function") bindInteriors();
+  if (typeof bindAdditions === "function") bindAdditions();
   if (typeof bindGarden === "function") bindGarden();
   bindDiscovery();
 }
@@ -5352,6 +5355,7 @@ function drawMapExtras(g, map, cx, cy) {
   if (typeof snowMapExtras === "function") snowMapExtras(g, map, T);
   if (typeof hideoutMapExtras === "function") hideoutMapExtras(g, map, T);
   if (typeof furnitureMapExtras === "function") furnitureMapExtras(g, map, T);
+  if (typeof additionsMapExtras === "function") additionsMapExtras(g, map, T);
   if (typeof gardenMapExtras === "function") gardenMapExtras(g, map, T);
   if (typeof leagueMapExtras === "function") leagueMapExtras(g, map, T);
   if (typeof drawSecrets === "function") drawSecrets(g, map, cx, cy);
@@ -7644,6 +7648,7 @@ function facedAction() {
   const h = typeof hideoutAt === "function" && hideoutAt(G.map);
   if (h && h.chests.some(c => c.x === x && c.y === y && !G.flags["chest_" + h.id + c.id])) return { x, y, kind: "open" };
   if (typeof fossilRock === "function") { const r = fossilRock(G.map, x, y); if (r && !rockBroken(r) && G.flags.pick) return { x, y, kind: "dig" }; }
+  if (typeof gemAt === "function" && gemAt(G.map, x, y) && G.flags.pick) return { x, y, kind: "dig" };
   if (G.map === "route17" && typeof rippleShown === "function" && rippleShown() && RIPPLE.x === x && RIPPLE.y === y) return { x, y, kind: "dig" };
   return null;
 }
@@ -7911,12 +7916,118 @@ function drawDaylight(g) {
 
 /** One frame of world life (engine hook; never uses up the frame). */
 function lifeTick() {
-  if (LIFE.map !== G.map) spawnCritters(G.map);
+  if (LIFE.map !== G.map) { spawnCritters(G.map); if (typeof applyGems === "function") applyGems(G.map); }
   if (UI.mode !== "walk" || (typeof B !== "undefined" && B)) return;
   tickCritters(); tickParts(); tickPeople(); stepFeedback();
 }
 /** Drawn after the actors, before lantern light (called from drawAmbience). */
 function drawLife(g, cx, cy) { LIFE.cx = cx; LIFE.cy = cy; drawCritters(g, cx, cy); drawParts(g, cx, cy); drawDaylight(g); }
+
+/* ============ Additions (user, 2026-12-03: "make some additions") ============
+   - Gems break: with the AUDIT PICK equipped, A at a gem shatters it for cash or a study item (once per gem, saved).
+   - Ladder Pass hazards: tumbleweeds blow west along two rows and push you back; quicksand patches hold you a moment.
+   - Chests and gems burst into sparkles when opened or broken. */
+
+/* ---------- gems ---------- */
+/** Loot table for a gem: [weight, kind, amount]. */
+const GEM_LOOT = [[60, "money", 60], [25, "money", 120], [10, "marker", 1], [5, "tutor", 1]];
+const gemKey = (map, x, y) => `gem_${map}_${x}_${y}`;
+/** True when map id draws "g" as a gem (indoor maps use "g" for gym floor). */
+const hasGems = id => !!(MAPS[id] && /_gem$/.test(MAPS[id].legend.g || ""));
+/** True when (x, y) on map id is an unbroken gem. */
+const gemAt = (id, x, y) => hasGems(id) && MAPS[id].rows[y] && MAPS[id].rows[y][x] === "g";
+/** The floor char a broken gem leaves behind on map id. */
+function gemFloor(id) { return MAPS[id].legend["_"] && !MAPS[id].legend["."] ? "_" : MAPS[id].legend["."] ? "." : "_"; }
+/** Turn every gem already broken in this save back into floor (call when a map is shown). */
+function applyGems(id) {
+  const m = MAPS[id]; if (!hasGems(id)) return;
+  m.rows = m.rows.map((row, y) => [...row].map((c, x) => c === "g" && G.flags[gemKey(id, x, y)] ? gemFloor(id) : c).join(""));
+}
+/** A at a gem: break it with the pick, or say what it needs. */
+function mineGem(x, y) {
+  if (!G.flags.pick) return say(["A glittering crystal, stuck fast in the ground.", "A pick could pry it loose."]);
+  if (!G.flags.pickOn) return say(["A glittering crystal. Equip the AUDIT PICK in your BAG, then press A."]);
+  swingPick(); G.flags[gemKey(G.map, x, y)] = true; applyGems(G.map);
+  const r = rng("gem")(), tot = GEM_LOOT.reduce((a, l) => a + l[0], 0); let k = r * tot, loot = GEM_LOOT[0];
+  for (const l of GEM_LOOT) { if ((k -= l[0]) < 0) { loot = l; break; } }
+  let line;
+  if (loot[1] === "money") { earn(loot[2]); line = `It's worth $${loot[2]}!`; }
+  else if (addItem(loot[1], loot[2])) line = loot[1] === "tutor" ? "A Gym Tutor's business card was wedged inside! (+1 Gym Tutor call)" : "A highlighter was frozen in the crystal! (+1 highlighter)";
+  else { earn(80); line = "Your bag is full, so you sell the shards for $80."; }
+  saveGame(); sparkle(x * TILE + 8, y * TILE + 8, "#bfefff");
+  say(["CLINK! The crystal shatters.", line]);
+}
+
+/* ---------- Ladder Pass: tumbleweeds and quicksand ---------- */
+/** Tumbleweed lanes: row y, rolling west from x1 to x0; a hit pushes the player west. */
+const TUMBLE_LANES = [{ y: 5, x0: 1, x1: 24, period: 210, off: 0 }, { y: 9, x0: 1, x1: 24, period: 240, off: 110 }];
+const TUMBLE_SPEED = 4, QUICKSAND_HOLD = 22;   // frames per tile; frames you are stuck in quicksand
+const SAND = { hold: 0, safe: 0, last: "" };   // memory only
+function tumbleX(l, f) { const t = ((f + l.off) % l.period + l.period) % l.period, len = (l.x1 - l.x0 + 1) * TUMBLE_SPEED; return t < len ? l.x1 - t / TUMBLE_SPEED : null; }
+function tumbleAt(x, y, f) { return TUMBLE_LANES.find(l => { const tx = tumbleX(l, f); return l.y === y && tx !== null && Math.round(tx) === x; }) || null; }
+/** Quicksand patches on Ladder Pass, placed on open sand at load. */
+function placeQuicksand() {
+  const m = MAPS.route14; if (!m) return;
+  m.legend = { ...m.legend, q: "quicksand" };
+  const keep = decorKeepClear("route14", m), rows = m.rows.map(r => r.split(""));
+  for (const [x0, y0] of [[6, 3], [13, 11], [20, 3]]) for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+    const x = x0 + dx, y = y0 + dy; if (rows[y] && rows[y][x] === "." && !keep.has(x + "," + y)) rows[y][x] = "q";
+  }
+  m.rows = rows.map(r => r.join(""));
+}
+placeQuicksand();
+/** One frame on Ladder Pass. Returns true when the frame is used up (stuck in sand, or pushed). */
+function sandTick() {
+  if (G.map !== "route14" || UI.mode !== "walk" || (typeof B !== "undefined" && B)) return false;
+  if (SAND.hold > 0) { SAND.hold--; input.moves.length = 0; return true; }
+  const k = G.x + "," + G.y;
+  if (!walk && k !== SAND.last) {
+    SAND.last = k;
+    if (tileChar(curMap(), G.x, G.y) === "q") {
+      SAND.hold = QUICKSAND_HOLD;
+      if (!G.flags.sandHit) { G.flags.sandHit = true; saveGame(); setTimeout0(() => say(["Your boots sink into quicksand!", "It lets go after a moment. Walk around the swirls if you're in a hurry."])); }
+      return true;
+    }
+  }
+  if (frameNo < SAND.safe) return false;
+  const l = tumbleAt(G.x, G.y, frameNo); if (!l) return false;
+  const m = curMap(), to = [2, 1].map(d => G.x - d).find(x => canMove(m, x, G.y) && !m.warps.some(w => w.x === x && w.y === G.y));
+  SAND.safe = frameNo + 40; bump = 6;
+  if (to !== undefined) { walk = { fx: G.x, fy: G.y, t: 0, map: G.map, run: false }; G.x = to; SAND.last = ""; }
+  input.moves.length = 0; puff(G.x * TILE + 8, G.y * TILE + 14, "rgba(210,190,150,0.8)", 4, false);
+  if (!G.flags.tumbleHit) { G.flags.tumbleHit = true; saveGame(); setTimeout0(() => say(["FWUMP! A tumbleweed bowls you over.", "They roll west along the trail. Step aside and let them pass."])); }
+  return true;
+}
+
+/* ---------- sparkles ---------- */
+function sparkle(x, y, col) {
+  for (let i = 0; i < (REDUCED ? 4 : 12); i++) { const a = i / 12 * Math.PI * 2; LIFE.parts.push({ x, y, vx: Math.cos(a) * 1.2, vy: Math.sin(a) * 1.2 - 0.6, life: 24, col }); }
+}
+
+/* ---------- drawing ---------- */
+function additionsMapExtras(g, map, T) {
+  if (map !== "route14") return;
+  for (const l of TUMBLE_LANES) {
+    const tx = tumbleX(l, frameNo); if (tx === null) continue;
+    const [px, py] = T(tx, l.y), spin = Math.floor(frameNo / 3) % 4, cx = Math.round(px + 8), cy = Math.round(py + 9);
+    g.fillStyle = "rgba(20,24,36,0.2)"; g.beginPath(); g.ellipse(cx, cy + 5, 5, 1.5, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "rgba(122,78,40,0.45)"; g.beginPath(); g.arc(cx, cy, 5.5, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "#5a3820"; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, 5.5, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = "#3e2614"; g.beginPath(); g.arc(cx, cy, 3, spin, spin + 4); g.moveTo(cx - 5, cy - (spin % 2)); g.lineTo(cx + 5, cy + (spin % 2)); g.moveTo(cx, cy - 5); g.lineTo(cx, cy + 5); g.stroke();
+  }
+}
+
+/** Hook gems and chest sparkles into A (called at the end of bindWorld). */
+function bindAdditions() {
+  const base = HOOKS.interact;
+  HOOKS.interact = (map, x, y) => {
+    if (gemAt(map, x, y)) { mineGem(x, y); return true; }
+    const h = typeof hideoutAt === "function" && hideoutAt(map), c = h && h.chests.find(c => c.x === x && c.y === y);
+    const fresh = c && !G.flags["chest_" + h.id + c.id], r = base ? base(map, x, y) : false;
+    if (fresh && G.flags["chest_" + h.id + c.id]) sparkle(x * TILE + 8, y * TILE + 6, "#ffe27a");
+    return r;
+  };
+}
 
 /* ============ the Garden of Champions — spec docs/superpowers/specs/2026-12-02-garden-design.md (revised 2026-12-02) ============
    A gate in the League lobby opens once the fourth Elite member is beaten (G.league.reached). The Garden is grass, flowers,
@@ -12192,6 +12303,7 @@ function ptDanger(x, y, n) {
   for (let f = frameNo; f <= frameNo + n; f++) {
     if (h && h.skeletons.some((s, i) => { const p = skelPos(s, f); return skelAwake(h, i) && p.x === x && p.y === y; })) return true;
     if (G.map === "route17" && snowBallAt(x, y, f)) return true;
+    if (G.map === "route14" && typeof tumbleAt === "function" && tumbleAt(x, y, f)) return true;
   }
   return false;
 }
@@ -12410,6 +12522,43 @@ test("life", "stepping into grass kicks up leaf bits", () => {
   return LIFE.parts.length >= 2 || "no leaf bits";
 });
 DEMOS.life = () => { const q = new URLSearchParams(location.search); lfReset(q.get("map") || "path", Number(q.get("x")) || 6, Number(q.get("y")) || 20, q.has("h") ? Number(q.get("h")) : 12); };
+
+/* Additions: breakable gems, Ladder Pass tumbleweeds and quicksand, sparkles (user, 2026-12-03) */
+function adFindGem() { for (const id of Object.keys(DECOR_ROUTES).concat(HIDEOUTS.map(h => h.id))) { const m = MAPS[id]; for (let y = 1; y < m.h - 1; y++) for (let x = 1; x < m.w - 1; x++) if (m.rows[y][x] === "g") { const s = Object.entries(DIRS).find(([, [dx, dy]]) => canMove(m, x - dx, y - dy)); if (s) return { id, x, y, sx: x - s[1][0], sy: y - s[1][1], dir: s[0] }; } } return null; }
+test("additions", "the pick breaks a gem once for a reward, and the gem stays broken after a reload", () => {
+  const gm = adFindGem(); if (!gm) return "no reachable gem";
+  econReset({ badge: 5, map: gm.id, x: gm.sx, y: gm.sy, dir: gm.dir, money: 0, flags: { pick: true, pickOn: true }, bag: { coffee: 0, lunch: 0, contract: 0 } }); bindWorld(); walk = null;
+  interact(); const t = []; for (let i = 0; i < 6 && UI.mode === "text"; i++) { t.push($("box").textContent); advanceText(); }
+  const got = G.money > 0 || bagCount("marker") || bagCount("tutor");
+  if (!got || !/shatters/.test(t.join(" ")) || MAPS[gm.id].rows[gm.y][gm.x] === "g") return "break: " + t.join(" | ");
+  saveGame(); const rowsNow = MAPS[gm.id].rows[gm.y];
+  MAPS[gm.id].rows[gm.y] = rowsNow.slice(0, gm.x) + "g" + rowsNow.slice(gm.x + 1); loadGame(); LIFE.map = null; frame();
+  return MAPS[gm.id].rows[gm.y][gm.x] !== "g" && canMove(MAPS[gm.id], gm.x, gm.y) || "gem came back";
+});
+test("additions", "without the pick, a gem only gives a hint", () => {
+  const gm = adFindGem(); econReset({ badge: 5, map: gm.id, x: gm.sx, y: gm.sy, dir: gm.dir }); bindWorld();
+  interact(); const t = []; for (let i = 0; i < 4 && UI.mode === "text"; i++) { t.push($("box").textContent); advanceText(); } return /pick/i.test(t.join(" ")) && !G.flags[gemKey(gm.id, gm.x, gm.y)] || t;
+});
+test("additions", "a tumbleweed pushes the player west; quicksand holds them for a moment", () => {
+  const l = TUMBLE_LANES[0]; econReset({ badge: 3, map: "route14", x: 12, y: l.y, dir: "right" }); bindWorld(); walk = null; SAND.safe = 0; SAND.hold = 0;
+  frameNo = 5000; while (tumbleAt(12, l.y, frameNo + 1) === null) frameNo++;
+  frame(); const pushed = G.x < 12;
+  for (let i = 0; i < 20; i++) frame(); for (let i = 0; i < 6 && UI.mode === "text"; i++) advanceText();
+  const m = MAPS.route14; let q = null; for (let y = 0; y < m.h && !q; y++) for (let x = 0; x < m.w; x++) if (m.rows[y][x] === "q") { q = [x, y]; break; }
+  if (!q) return "no quicksand";
+  G.x = q[0]; G.y = q[1]; walk = null; SAND.last = ""; frameNo = 3; SAND.safe = 1e9; frame();
+  const held = SAND.hold > 0; input.moves.push("up"); frame(); const stuck = G.x === q[0] && G.y === q[1];
+  for (let i = 0; i < 6 && UI.mode === "text"; i++) advanceText();
+  return pushed && held && stuck || `pushed ${pushed} held ${held} stuck ${stuck}`;
+});
+test("additions", "Ladder Pass can be crossed on foot from Harbor of Plans to Summit Row past the tumbleweeds", () => {
+  ptReset({ badge: 2, map: "harbor", x: 18, y: 10, dir: "right" }); frameNo = 6000;
+  const e = MAPS.route14.warps[0], back = MAPS[e.to].warps.find(w => w.to === "route14");
+  G.map = "route14"; G.x = back.tx; G.y = back.ty; LIFE.map = null; for (const f of ["trainer14a", "trainer14b", "rival14"]) G.flags[f] = true;
+  const exit = MAPS.route14.warps[1], log = { waits: 0 }, r = ptWalk(exit.x, exit.y, log);
+  return r === true && !G.flags.tumbleHit || `${r} hit ${G.flags.tumbleHit}`;
+});
+DEMOS.tumble = () => { const q = new URLSearchParams(location.search); econReset({ badge: 3, team: [mkMon("flexmunk", 20)], map: "route14", x: Number(q.get("x")) || 8, y: 6, dir: "up" }); bindWorld(); fade = 0; frameNo = 5000 + (Number(q.get("f")) || 0); };
 
 /* Turn-based battles and type cards — spec docs/superpowers/specs/2026-12-02-turns-types-design.md */
 
