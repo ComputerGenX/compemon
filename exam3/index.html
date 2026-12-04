@@ -3948,9 +3948,11 @@ function render() {
     drawTile(g, m.legend[c] || "floor", tx * TILE - cx, ty * TILE - cy);
   }
   if (typeof drawMapExtras === "function") drawMapExtras(g, G.map, cx, cy);
+  if (typeof drawShadow === "function") { for (const n of m.npcs) if (npcVisible(n)) drawShadow(g, n.x * TILE - cx, n.y * TILE - cy); drawShadow(g, px - cx, py - cy); }
   for (const n of m.npcs) if (npcVisible(n)) drawActor(g, n.spr, n.dir, false, n.x * TILE - cx, n.y * TILE - cy - 2, n.pal);
   drawActor(g, "player", G.dir, walk && walk.t < STEP_FRAMES / 2, px - cx, py - cy - 2);
   if (typeof drawPickSwing === "function") drawPickSwing(g, px - cx, py - cy - 2, cx, cy);
+  if (typeof drawAmbience === "function") drawAmbience(g, G.map, cx, cy, px - cx, py - cy);
   if (fade > 0) { g.globalAlpha = Math.min(1, fade / 6); g.fillStyle = PAL.world[3]; g.fillRect(0, 0, VIEW_W, VIEW_H); g.globalAlpha = 1; }
   if (typeof drawOverlay === "function") drawOverlay(g);
 }
@@ -5323,7 +5325,6 @@ function drawMapExtras(g, map, cx, cy) {
     DRAWER_ORDER.forEach((id, i) => { const d = ROOMS.records.drawers.find(d => d.id === id); if (st.matched.includes(d.key) || st.first === id) { const [px, py] = T(i + 1, 1); drawSprite(g, "t_cabinet_open", px, py); } });
     for (let k = 0; k < 4; k++) { const [px, py] = T(3 + k, 0); g.fillStyle = PAL.world[3]; g.fillRect(px + 4, py + 4, 8, 8); g.fillStyle = k < st.matched.length ? "#ffe27a" : "#55606a"; g.fillRect(px + 5, py + 5, 6, 6); }
   }
-  if (typeof SPIRE_MAPS !== "undefined" && SPIRE_MAPS.includes(map)) { g.fillStyle = "rgba(29,36,56,0.28)"; g.fillRect(0, 0, VIEW_W, VIEW_H); }   // dim, haunted floors
   if (map === "gym13" && G.flags.gate13) { const [px,py]=T(4,6); drawSprite(g,"t_gate_open",px,py); }
   if (map === "gym") for (const gt of ROOMS.gym.gates) if ((G.puzzles.gym || {})[gt.id]) { const [px, py] = T(gt.x, gt.y); drawSprite(g, "t_gate_open", px, py); }
   if (typeof regionMapExtras === "function") regionMapExtras(g, map, T);
@@ -5987,7 +5988,6 @@ function bindSecrets() {
 }
 /** Drawn with the map: the tunnel's dim light, and a brief glint on unfound spots every four seconds. */
 function drawSecrets(g, map, cx, cy) {
-  if (map === "tunnel") { g.fillStyle = "rgba(29,36,56,0.30)"; g.fillRect(0, 0, VIEW_W, VIEW_H); }
   if (frameNo % 240 >= 8) return;
   g.fillStyle = "#fffdf4";
   for (const h of HIDDEN) if (h.map === map && !G.flags["hid_" + h.id]) {
@@ -7157,7 +7157,6 @@ function drawPickSwing(g, sx, sy, cx, cy) {
 function fossilMapExtras(g, map, T) {
   for (const r of FOSSIL_ROCKS) if (r.map === map && rockBroken(r)) { const [px, py] = T(r.x, r.y); drawTile(g, map === "mine" ? "gfloor" : "path", px, py); }
   for (const b of BOULDER_START[map] ? boulders(map) : []) { const [px, py] = T(b.x, b.y); drawSprite(g, "t_rock", px, py, { pal: "tp_wood" }); g.fillStyle = "#5a4630"; g.fillRect(px + 4, py + 14, 8, 1); }   // pushable: brown, with drag marks
-  if (map === "mine") { g.fillStyle = "rgba(29,36,56,0.22)"; g.fillRect(0, 0, VIEW_W, VIEW_H); }
 }
 
 /* ---------- maps ---------- */
@@ -7218,6 +7217,7 @@ const SNOW_CHUTES = [
   { x: 20, top: 4, land: 7, knock: { x: 20, y: 9 }, period: 90, off: 40 }
 ];
 const SNOW_BALL_SPEED = 5;   // frames per tile
+const SNOW_WARN = 24;        // frames the snow pile shakes before a snowball breaks off
 /** Fields where the under-snow creature roams (inclusive rectangles). */
 const RIPPLE_ZONES = [{ x0: 3, y0: 21, x1: 10, y1: 22 }, { x0: 11, y0: 9, x1: 19, y1: 9 }];
 const RIPPLE = { x: 5, y: 21, zone: 0, next: 0, gone: 0 };   // memory only; a reload puts it back in a field
@@ -7277,11 +7277,11 @@ function digRipple() {
 
 /* ---------- drawing ---------- */
 function snowMapExtras(g, map, T) {
-  if (map === "frost17") { g.fillStyle = "rgba(29,44,70,0.25)"; g.fillRect(0, 0, VIEW_W, VIEW_H); return; }
   if (map !== "route17") return;
   const S = PAL.tp_snow;
   for (const c of SNOW_CHUTES) {   // a snow pile at the top of each chute, then the rolling ball
-    const [px, py] = T(c.x, c.top - 1); g.fillStyle = S[1]; g.fillRect(px + 2, py + 9, 12, 6); g.fillStyle = S[0]; g.fillRect(px + 4, py + 8, 8, 3);
+    const left = (c.period - (((frameNo + c.off) % c.period) + c.period) % c.period), warn = left <= SNOW_WARN, sx = warn && !REDUCED ? (frameNo % 4 < 2 ? -1 : 1) : 0;
+    const [px0, py] = T(c.x, c.top - 1), px = px0 + sx; g.fillStyle = S[1]; g.fillRect(px + 2, py + 9, 12, 6); g.fillStyle = S[0]; g.fillRect(px + 4, py + 8, 8, 3);
     const by = snowBallY(c, frameNo); if (by === null) continue;
     const [bx, byy] = T(c.x, by), r = 5, spin = Math.floor(frameNo / 3) % 2;
     g.fillStyle = S[3]; g.beginPath(); g.arc(bx + 8, byy + 9, r + 1, 0, 7); g.fill();
@@ -7549,11 +7549,10 @@ function hideoutMapExtras(g, map, T) {
     if (r && frameNo % 300 < 10) { const [px, py] = T(r.entry.x, r.entry.y); g.fillStyle = "#fffdf4"; g.fillRect(px + 3, py + 5, 2, 1); g.fillRect(px + 11, py + 8, 2, 1); g.fillRect(px + 7, py + 3, 1, 1); }
     return;
   }
-  if (h.biome !== "meadow") { g.fillStyle = "rgba(29,36,56,0.25)"; g.fillRect(0, 0, VIEW_W, VIEW_H); }
   for (const c of h.chests) { const [px, py] = T(c.x, c.y); drawSprite(g, G.flags["chest_" + h.id + c.id] ? "chest_open" : "chest", px, py); }
   h.skeletons.forEach((s, i) => {
     if (!skelAwake(h, i)) return; const p = skelPos(s, frameNo), [px, py] = T(p.x, p.y);
-    drawSprite(g, "walk_skeleton", px, py - 2, { frame: Math.floor(frameNo / 9) % 2, flip: p.dir === "left" });
+    drawShadow(g, px, py); drawSprite(g, "walk_skeleton", px, py - 2, { frame: Math.floor(frameNo / 9) % 2, flip: p.dir === "left" });
   });
 }
 
@@ -7571,6 +7570,74 @@ function bindHideouts() {
     HIDE.grace = frameNo + HIDE_GRACE;
     if (!G.flags["seenHide_" + id]) { G.flags["seenHide_" + id] = true; setTimeout0(() => say(h.first)); }   // own flag: the Ch 13 hook marks seen_<id> first
   };
+}
+
+/* ============ Ambience and quality of life (user, 2026-12-03: "visual and quality of life fixes and lighting") ============
+   - Lantern light: dark places (caves, the Spire, hidden crypts) are lit in stepped rings around the player, not a flat tint.
+   - Soft shadows under the player and people.
+   - Falling snow on Statute Trail.
+   - An "A" bubble over the thing you face when A would do something (person, sign, chest, cracked rock, snow ripple).
+   Snowball warnings live in snowMapExtras (src/snowpass.js). */
+
+/** Maps lit only by the player's lantern. */
+function darkMap(id) {
+  return ["mine", "tunnel", "frost17"].includes(id) || (typeof SPIRE_MAPS !== "undefined" && SPIRE_MAPS.includes(id)) ||
+    (typeof HIDEOUTS !== "undefined" && HIDEOUTS.some(h => h.id === id && h.biome !== "meadow"));
+}
+/** Light bands: [radius in px, darkness added outside it]. Inside the first ring is full light. */
+const LANTERN = [[40, 0.18], [58, 0.17], [78, 0.2]];
+const DARK_TINT = "29,36,56";
+
+/** Darken the screen outside rings around (lx, ly), the player's center on screen. */
+function drawLantern(g, lx, ly) {
+  const flick = REDUCED ? 0 : (Math.floor(frameNo / 10) % 3) - 1;
+  for (const [r, a] of LANTERN) {
+    g.fillStyle = `rgba(${DARK_TINT},${a})`; g.beginPath();
+    g.rect(0, 0, VIEW_W, VIEW_H); g.arc(Math.round(lx), Math.round(ly), r + flick, 0, Math.PI * 2, true);
+    g.fill("evenodd");
+  }
+}
+/** A soft oval shadow under an actor drawn at screen (x, y). */
+function drawShadow(g, x, y) {
+  g.fillStyle = "rgba(20,24,36,0.22)"; g.beginPath(); g.ellipse(x + 8, y + 15, 5.5, 2, 0, 0, Math.PI * 2); g.fill();
+}
+/** Light falling snow over Statute Trail (fixed pattern from frameNo, so it costs no state). */
+function drawSnowfall(g) {
+  if (REDUCED) return;
+  g.fillStyle = "rgba(255,255,255,0.85)";
+  for (let i = 0; i < 26; i++) {
+    const sp = 0.35 + (i % 5) * 0.08, x = ((i * 37 + Math.sin((frameNo + i * 20) / 40) * 6 + frameNo * 0.15) % (VIEW_W + 4) + VIEW_W + 4) % (VIEW_W + 4) - 2;
+    const y = ((i * 53 + frameNo * sp) % (VIEW_H + 4)) - 2, s = i % 4 === 0 ? 2 : 1;
+    g.fillRect(Math.round(x), Math.round(y), s, s);
+  }
+}
+
+/** What A would do at the faced tile, or null: used for the "A" bubble. Secrets (hidden items) are never shown. */
+function facedAction() {
+  if (UI.mode !== "walk" || walk || (typeof B !== "undefined" && B)) return null;
+  const m = curMap(), [dx, dy] = DIRS[G.dir], x = G.x + dx, y = G.y + dy;
+  if (npcAt(m, x, y)) return { x, y, kind: "talk" };
+  if (m.signs.some(s => s.x === x && s.y === y)) return { x, y, kind: "read" };
+  const h = typeof hideoutAt === "function" && hideoutAt(G.map);
+  if (h && h.chests.some(c => c.x === x && c.y === y && !G.flags["chest_" + h.id + c.id])) return { x, y, kind: "open" };
+  if (typeof fossilRock === "function") { const r = fossilRock(G.map, x, y); if (r && !rockBroken(r) && G.flags.pick) return { x, y, kind: "dig" }; }
+  if (G.map === "route17" && typeof rippleShown === "function" && rippleShown() && RIPPLE.x === x && RIPPLE.y === y) return { x, y, kind: "dig" };
+  return null;
+}
+/** A small "A" speech bubble over the faced target. */
+function drawActionBubble(g, cx, cy) {
+  const a = facedAction(); if (!a) return;
+  const bob = REDUCED ? 0 : (Math.floor(frameNo / 16) % 2), px = a.x * TILE - cx + 4, py = a.y * TILE - cy - 11 - bob;
+  g.fillStyle = PAL.world[3]; g.fillRect(px - 1, py - 1, 10, 9); g.fillRect(px + 3, py + 8, 2, 1);
+  g.fillStyle = "#fffdf4"; g.fillRect(px, py, 8, 7);
+  tinyText(g, "A", px + 3, py + 1, PAL.world[3]);
+}
+
+/** Everything drawn after the actors (render hook): lantern light, weather, the A bubble. */
+function drawAmbience(g, map, cx, cy, plx, ply) {
+  if (map === "route17") drawSnowfall(g);
+  if (darkMap(map)) drawLantern(g, plx + 8, ply + 8);
+  drawActionBubble(g, cx, cy);
 }
 
 /* ============ the Garden of Champions — spec docs/superpowers/specs/2026-12-02-garden-design.md (revised 2026-12-02) ============
@@ -11961,6 +12028,33 @@ DEMOS.tutor = () => {
   startBattle({ kind: "leader", name: "LEADER BASTION", ch: 13, foes: [mkMon("vestpup", 9)] }); while (B && B.advance) B.advance();
   if (B.phase !== "sa") showQuestion(); B.sa = B.saDeck[0]; showSA(); battleAction("tutor");
 };
+
+/* Ambience and quality of life (user, 2026-12-03) */
+test("ambience", "only caves, the Spire, and hidden crypts are lantern-lit", () => {
+  const dark = ["mine", "tunnel", "frost17", "spire1", "crypt13", "vault14", "crypt17", "ossuary18"], lit = ["path", "route17", "town17", "grove12", "dunes", "office"];
+  return dark.every(darkMap) && !lit.some(darkMap) || "dark " + dark.filter(d => !darkMap(d)) + " lit " + lit.filter(darkMap);
+});
+test("ambience", "the lantern leaves the player's tile bright and darkens the screen edge in steps", () => {
+  const c = document.createElement("canvas"); c.width = VIEW_W; c.height = VIEW_H; const g = c.getContext("2d");
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, VIEW_W, VIEW_H); drawLantern(g, 80, 72);
+  const at = (x, y) => g.getImageData(x, y, 1, 1).data[0], mid = at(80, 72), ring = at(80 + 50, 72), edge = at(2, 2);
+  return mid === 255 && ring < mid && edge < ring || `mid ${mid} ring ${ring} edge ${edge}`;
+});
+test("ambience", "the A bubble shows for a sign, a person, and a closed chest, but never gives away a hidden item", () => {
+  econReset({ badge: 5, map: "route17", x: 4, y: 20, dir: "up" }); bindWorld(); walk = null;
+  if ((facedAction() || {}).kind !== "read") return "sign: " + JSON.stringify(facedAction());
+  G.x = 2; G.y = 20; G.dir = "down"; if ((facedAction() || {}).kind !== "talk") return "guide: " + JSON.stringify(facedAction());
+  const h = HIDEOUTS[0], c = h.chests[1]; G.map = h.id; G.x = c.x; G.y = c.y + 1; G.dir = "up"; if ((facedAction() || {}).kind !== "open") return "chest";
+  G.flags["chest_" + h.id + c.id] = true; if (facedAction()) return "opened chest still shows A";
+  const hid = HIDDEN.find(x => x.map === "path"); G.map = "path"; G.x = hid.x + 1; G.y = hid.y; G.dir = "left";
+  return facedAction() === null || "hidden item revealed";
+});
+test("ambience", "the snow pile warns for SNOW_WARN frames before each snowball", () => {
+  const c = SNOW_CHUTES[0]; let f = 4000; while (snowBallY(c, f) === null) f++;   // f = a roll's first frame
+  const left = fr => c.period - (((fr + c.off) % c.period) + c.period) % c.period;
+  return left(f - 1) <= SNOW_WARN && left(f - SNOW_WARN) <= SNOW_WARN && left(f - SNOW_WARN - 1) > SNOW_WARN || "warning window off";
+});
+DEMOS.lantern = () => { const q = new URLSearchParams(location.search); econReset({ badge: 5, team: [mkMon("flexmunk", 20)], map: q.get("map") || "mine", x: Number(q.get("x")) || 4, y: Number(q.get("y")) || 8, dir: q.get("dir") || "up" }); bindWorld(); fade = 0; };
 
 /* Turn-based battles and type cards — spec docs/superpowers/specs/2026-12-02-turns-types-design.md */
 
