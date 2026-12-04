@@ -3904,7 +3904,8 @@ function frame() {
   if (fade > 0) fade--;
   if (UI.mode !== "walk") { input.moves.length = 0; return; }
   if (typeof snowTick === "function" && snowTick()) return;   // Statute Trail snowballs and ripple
-  if (typeof hideoutTick === "function" && hideoutTick()) return;   // skeletons in hidden areas   // Statute Trail snowballs and ripple
+  if (typeof hideoutTick === "function" && hideoutTick()) return;   // skeletons in hidden areas
+  if (typeof lifeTick === "function") lifeTick();   // critters, particles, idle people
   if (walk) {
     walk.t += walk.run ? 2 : 1;   // running shoes: half the frames per step
     if (walk.t >= STEP_FRAMES) {
@@ -3959,7 +3960,7 @@ function render() {
   }
   if (typeof drawMapExtras === "function") drawMapExtras(g, G.map, cx, cy);
   if (typeof drawShadow === "function") { for (const n of m.npcs) if (npcVisible(n)) drawShadow(g, n.x * TILE - cx, n.y * TILE - cy); drawShadow(g, px - cx, py - cy); }
-  for (const n of m.npcs) if (npcVisible(n)) drawActor(g, n.spr, n.dir, false, n.x * TILE - cx, n.y * TILE - cy - 2, n.pal);
+  for (const n of m.npcs) if (npcVisible(n)) drawActor(g, n.spr, n.look || n.dir, false, n.x * TILE - cx, n.y * TILE - cy - 2, n.pal);
   drawActor(g, "player", G.dir, walk && walk.t < STEP_FRAMES / 2, px - cx, py - cy - 2);
   if (typeof drawGrassOver === "function") drawGrassOver(g, m, px - cx, py - cy);
   if (typeof drawPickSwing === "function") drawPickSwing(g, px - cx, py - cy - 2, cx, cy);
@@ -7678,6 +7679,7 @@ function drawFootprints(g, cx, cy) {
 
 /** Everything drawn after the actors (render hook): lantern light, weather, the A bubble. */
 function drawAmbience(g, map, cx, cy, plx, ply) {
+  if (typeof drawLife === "function") drawLife(g, cx, cy);
   if (map === "route17") drawSnowfall(g);
   if (darkMap(map)) drawLantern(g, plx + 8, ply + 8);
   drawActionBubble(g, cx, cy);
@@ -7773,6 +7775,148 @@ function bindInteriors() {
   const base = HOOKS.interact;
   HOOKS.interact = (map, x, y) => { const f = furnitureAt(map, x, y); if (f) { say(FURN_TALK[f.kind]()); return true; } return base ? base(map, x, y) : false; };
 }
+
+/* ============ A living world (user, 2026-12-03; research notes in docs/HANDOFF.md) ============
+   Everything here is memory-only and drawn on top of the map; none of it blocks movement or changes saves.
+   - NPC idle looks: people glance around on staggered timers and turn toward you when you come close (display only: n.look).
+   - Critters: birds peck and fly off when you get close; lizards dart in the dunes and badlands; butterflies flutter in
+     meadows; fireflies come out at night; fish ripple in water.
+   - Step feedback: dust puffs on paths and sand, leaf bits when you push through grass and brush.
+   - Wind: drifting petals, sand, or dust by biome.
+   - Time of day (real clock, LIFE.hour can be injected): warm dawn and dusk, blue night outdoors. */
+
+const LIFE = { map: null, critters: [], parts: [], wind: [], hour: null, lastTile: "" };
+/** The hour used for lighting: LIFE.hour when a test sets it, else the device clock. */
+function lifeHour() { return LIFE.hour ?? new Date().getHours(); }
+/** "night" | "dusk" | "dawn" | "day" for an hour 0-23. */
+function dayPhase(h) { return h >= 21 || h < 5 ? "night" : h >= 18 ? "dusk" : h < 7 ? "dawn" : "day"; }
+/** True for maps under the open sky. */
+function outdoorMap(id) { const m = MAPS[id]; return !!m && m.legend !== IN_LEGEND && !(typeof darkMap === "function" && darkMap(id)) && !/^(spire|elite|champ|gym|league)/.test(id); }
+function lifeBiome(id) { return (MAPS[id] && MAPS[id].biome) || "meadow"; }
+const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+
+/* ---------- critters ---------- */
+/** Fill the current map with critters on open ground (birds, lizards, butterflies, fireflies, fish). */
+function spawnCritters(id) {
+  LIFE.map = id; LIFE.critters = []; LIFE.parts = []; LIFE.wind = [];
+  if (!outdoorMap(id)) return;
+  const m = MAPS[id], r = rngFor("life", id + frameNo), b = lifeBiome(id), open = [], water = [];
+  for (let y = 1; y < m.h - 1; y++) for (let x = 1; x < m.w - 1; x++) {
+    const c = m.rows[y][x], t = m.legend[c] || "";
+    if (t === "water") water.push([x, y]); else if (!m.solid.includes(c) && !m.warps.some(w => w.x === x && w.y === y)) open.push([x, y]);
+  }
+  const pick = () => open[Math.floor(r() * open.length)], night = dayPhase(lifeHour()) === "night";
+  const kinds = b === "dunes" || b === "badlands" ? ["lizard", "lizard", "lizard"] : b === "snow" ? ["bird", "bird"] : ["bird", "bird", "bird"];
+  if (b === "meadow" && !night) kinds.push("butterfly", "butterfly", "butterfly");
+  if (night && (b === "meadow" || b === "mountain")) kinds.push("firefly", "firefly", "firefly", "firefly", "firefly");
+  for (const k of kinds) { const p = open.length && pick(); if (p) LIFE.critters.push({ k, x: p[0] * TILE + 8, y: p[1] * TILE + 10, ax: p[0] * TILE + 8, ay: p[1] * TILE + 8, ph: r() * 6.28, t: 0, flee: 0, gone: 0 }); }
+  for (let i = 0; i < Math.min(3, water.length); i++) { const p = water[Math.floor(r() * water.length)]; LIFE.critters.push({ k: "fish", x: p[0] * TILE + 8, y: p[1] * TILE + 8, ph: r() * 200, t: 0 }); }
+}
+/** One frame of critter life. */
+function tickCritters() {
+  const px = G.x * TILE + 8, py = G.y * TILE + 8;
+  for (const c of LIFE.critters) {
+    c.t++;
+    if (c.gone) { if (--c.gone === 0) { c.x = c.ax; c.y = c.ay + 2; c.flee = 0; } continue; }
+    const near = Math.abs(c.x - px) < 28 && Math.abs(c.y - py) < 28;
+    if (c.k === "bird") {
+      if (c.flee) { c.x += c.vx; c.y -= 2.2; if (--c.flee === 0) c.gone = 600; }
+      else if (near) { c.flee = 40; c.vx = c.x < px ? -1.6 : 1.6; }
+    } else if (c.k === "lizard") {
+      if (c.flee) { c.x += c.vx; if (--c.flee === 0) { c.ax = c.x; c.ay = c.y; } }
+      else if (near || (c.t + hash(c.ph)) % 400 === 0) { c.flee = near ? 14 : 6; c.vx = (c.x < px ? -1 : 1) * (near ? 2.5 : 1.5); }
+    } else if (c.k === "butterfly") {
+      c.x = c.ax + Math.sin((c.t + c.ph * 50) / 45) * 18; c.y = c.ay + Math.sin((c.t + c.ph * 50) / 23) * 7 - 4;
+    } else if (c.k === "firefly") {
+      c.x = c.ax + Math.sin((c.t + c.ph * 70) / 90) * 22; c.y = c.ay + Math.cos((c.t + c.ph * 40) / 70) * 14 - 6;
+    }
+  }
+}
+function drawCritters(g, cx, cy) {
+  const night = dayPhase(lifeHour()) === "night";
+  for (const c of LIFE.critters) {
+    if (c.gone) continue; const x = Math.round(c.x - cx), y = Math.round(c.y - cy);
+    if (c.k === "bird") {
+      const flap = c.flee ? (Math.floor(c.t / 4) % 2) : 0, peck = !c.flee && Math.floor((c.t + c.ph * 90) / 50) % 4 === 0 ? 1 : 0;
+      g.fillStyle = "#3b3141"; g.fillRect(x - 2, y - 1 + peck, 4, 2); g.fillRect(x + 1, y - 2 + peck, 2, 1);
+      if (c.flee) { g.fillRect(x - 4, y - 2 - flap, 2, 1); g.fillRect(x + 2, y - 2 - flap, 2, 1); } else { g.fillStyle = "#e8b13c"; g.fillRect(x + 3, y - 1 + peck, 1, 1); }
+    } else if (c.k === "lizard") {
+      g.fillStyle = "#4f7a3a"; g.fillRect(x - 3, y, 6, 1); g.fillRect(x + 2, y - 1, 2, 1); g.fillRect(x - 2, y + 1, 1, 1); g.fillRect(x + 1, y + 1, 1, 1);
+    } else if (c.k === "butterfly") {
+      const o = Math.floor(c.t / 6) % 2; g.fillStyle = ["#e86a8a", "#f2d04a", "#9b7fd6"][Math.floor(c.ph) % 3];
+      g.fillRect(x - 2, y - o, 2, 2); g.fillRect(x + 1, y - o, 2, 2); g.fillStyle = "#2a2432"; g.fillRect(x, y, 1, 2);
+    } else if (c.k === "firefly" && night) {
+      const on = Math.sin((c.t + c.ph * 60) / 18) > 0.2; if (!on) continue;
+      g.fillStyle = "rgba(255,240,140,0.35)"; g.fillRect(x - 2, y - 2, 5, 5); g.fillStyle = "#fff6a8"; g.fillRect(x - 1, y - 1, 2, 2);
+    } else if (c.k === "fish") {
+      const t = (c.t + c.ph) % 220; if (t > 40) continue; const r = 1 + t / 8;
+      g.strokeStyle = `rgba(255,255,255,${0.7 - t / 60})`; g.lineWidth = 1; g.beginPath(); g.ellipse(x, y, r * 1.6, r * 0.7, 0, 0, Math.PI * 2); g.stroke();
+    }
+  }
+}
+
+/* ---------- step feedback and wind ---------- */
+const GRASSY = ["tall", "alpine_shrub", "dune_grass", "snow_brush", "badland_scrub", "flower", "meadow_bloom", "alpine_bloom", "dune_bloom", "snow_bloom", "badland_bloom"];
+const DUSTY = ["path", "alpine_trail", "dune_trail", "dune_ground", "badland_path", "badland_ground", "snow_path"];
+function puff(x, y, col, n, up) {
+  if (REDUCED) n = Math.min(n, 2);
+  for (let i = 0; i < n; i++) LIFE.parts.push({ x: x + (Math.random() - 0.5) * 8, y, vx: (Math.random() - 0.5) * 0.8, vy: up ? -0.6 - Math.random() * 0.6 : -0.2 - Math.random() * 0.3, life: 18 + Math.floor(Math.random() * 10), col });
+}
+/** Spawn step particles when the player enters a new tile. */
+function stepFeedback() {
+  const k = G.map + G.x + "," + G.y; if (k === LIFE.lastTile) return; LIFE.lastTile = k;
+  const m = curMap(); if (!m || !outdoorMap(G.map)) return;
+  const t = m.legend[tileChar(m, G.x, G.y)] || "", x = G.x * TILE + 8, y = G.y * TILE + 14;
+  if (GRASSY.includes(t)) puff(x, y - 4, lifeBiome(G.map) === "snow" ? "#ffffff" : "#5f8f4a", 3, true);
+  else if (DUSTY.includes(t) && walk && walk.run) puff(x, y, "rgba(210,190,150,0.8)", 3, false);
+}
+function tickParts() {
+  LIFE.parts = LIFE.parts.filter(p => (p.x += p.vx, p.y += p.vy, p.vy += 0.04, --p.life > 0));
+  if (!outdoorMap(G.map) || REDUCED) return;
+  const b = lifeBiome(G.map); if (b === "snow") return;   // snowfall already drifts there
+  if (LIFE.wind.length < 6 && frameNo % 37 === 0) LIFE.wind.push({ x: -4, y: Math.random() * VIEW_H, vx: 0.6 + Math.random() * 0.5, ph: Math.random() * 6, b });
+  LIFE.wind = LIFE.wind.filter(w => (w.x += w.vx, w.y += Math.sin((frameNo + w.ph * 40) / 20) * 0.3, w.x < VIEW_W + 4));
+}
+function drawParts(g, cx, cy) {
+  for (const p of LIFE.parts) { g.globalAlpha = Math.min(1, p.life / 10); g.fillStyle = p.col; g.fillRect(Math.round(p.x - cx), Math.round(p.y - cy), 1, 1); }
+  g.globalAlpha = 1;
+  for (const w of LIFE.wind) { g.fillStyle = w.b === "dunes" ? "rgba(231,189,104,0.8)" : w.b === "badlands" ? "rgba(200,137,88,0.7)" : w.b === "mountain" ? "rgba(174,187,177,0.9)" : "rgba(242,166,198,0.9)"; g.fillRect(Math.round(w.x), Math.round(w.y), 2, 1); }
+}
+
+/* ---------- people idle and notice you ---------- */
+/** Display-only facing: glance around on a staggered timer, face the player when close. Never changes n.dir. */
+function tickPeople() {
+  const m = curMap(); if (!m) return;
+  for (const n of m.npcs) {
+    if (n.trainer && !G.flags[n.trainer.flag]) { n.look = null; continue; }   // trainers keep their watch
+    const d = Math.abs(n.x - G.x) + Math.abs(n.y - G.y);
+    if (d <= 2 && d > 0) { n.look = Math.abs(n.x - G.x) >= Math.abs(n.y - G.y) ? (G.x < n.x ? "left" : "right") : (G.y < n.y ? "up" : "down"); continue; }
+    const period = 150 + hash(n.id) % 200;
+    if ((frameNo + hash(n.id)) % period === 0) n.look = Math.random() < 0.4 ? null : ["up", "down", "left", "right"][Math.floor(Math.random() * 4)];
+  }
+}
+
+/* ---------- time of day ---------- */
+function drawDaylight(g) {
+  if (!outdoorMap(G.map)) return;
+  const ph = dayPhase(lifeHour());
+  if (ph === "night") {   // blue night with a soft pool of light around the player
+    g.fillStyle = "rgba(22,30,96,0.16)"; g.fillRect(0, 0, VIEW_W, VIEW_H);
+    const sx = G.x * TILE + 8 - LIFE.cx, sy = G.y * TILE + 8 - LIFE.cy;
+    for (const [r, a] of [[46, 0.08], [70, 0.08], [96, 0.08]]) { g.fillStyle = `rgba(22,30,96,${a})`; g.beginPath(); g.rect(0, 0, VIEW_W, VIEW_H); g.arc(sx, sy, r, 0, Math.PI * 2, true); g.fill("evenodd"); }
+  }
+  else if (ph === "dusk") { g.fillStyle = "rgba(255,140,70,0.10)"; g.fillRect(0, 0, VIEW_W, VIEW_H); }
+  else if (ph === "dawn") { g.fillStyle = "rgba(255,200,150,0.08)"; g.fillRect(0, 0, VIEW_W, VIEW_H); }
+}
+
+/** One frame of world life (engine hook; never uses up the frame). */
+function lifeTick() {
+  if (LIFE.map !== G.map) spawnCritters(G.map);
+  if (UI.mode !== "walk" || (typeof B !== "undefined" && B)) return;
+  tickCritters(); tickParts(); tickPeople(); stepFeedback();
+}
+/** Drawn after the actors, before lantern light (called from drawAmbience). */
+function drawLife(g, cx, cy) { LIFE.cx = cx; LIFE.cy = cy; drawCritters(g, cx, cy); drawParts(g, cx, cy); drawDaylight(g); }
 
 /* ============ the Garden of Champions — spec docs/superpowers/specs/2026-12-02-garden-design.md (revised 2026-12-02) ============
    A gate in the League lobby opens once the fourth Elite member is beaten (G.league.reached). The Garden is grass, flowers,
@@ -9054,7 +9198,7 @@ test('expansion','friend cards animate with finite transforms and support keyboa
 /* Reset the shared game and UI state a test may have left behind. */
 function econReset(extra) {
   B = null; QUIZ = null; BOOK = null; closeBookEl(); setCustom(null); hudClear(); boxHTML(""); TITLE_ON = false; pending = null; walk = null;
-  UI.mode = "walk"; UI.lock = null; INSTANT = true; Object.assign(G, newState(), extra || {});
+  UI.mode = "walk"; UI.lock = null; INSTANT = true; if (typeof LIFE !== "undefined") { LIFE.hour = 12; LIFE.map = null; } /* tests run at noon */ Object.assign(G, newState(), extra || {});
   for (const k in _streams) delete _streams[k];
 }
 /* Start a battle and step past its intro lines. */
@@ -12230,6 +12374,42 @@ test("interiors", "trash memos and the water cooler teach a real question; the f
   return (facedAction() || {}).kind === "use" || "no A bubble at the fridge";
 });
 DEMOS.room = () => { const q = new URLSearchParams(location.search); econReset({ team: [mkMon("flexmunk", 10)], map: q.get("map") || "home", x: Number(q.get("x")) || 3, y: Number(q.get("y")) || 5, dir: "up" }); bindWorld(); fade = 0; };
+
+/* A living world (user, 2026-12-03) */
+function lfReset(map, x, y, hour) { econReset({ badge: 5, team: [mkMon("flexmunk", 20)], map, x, y, dir: "up" }); bindWorld(); fade = 0; walk = null; LIFE.hour = hour ?? 12; LIFE.map = null; }
+test("life", "day phases follow the clock and only outdoor maps get the tone", () => {
+  const ph = [0, 5, 6, 12, 18, 21].map(dayPhase).join();
+  if (ph !== "night,dawn,dawn,day,dusk,night") return ph;
+  return outdoorMap("path") && outdoorMap("route14") && outdoorMap("falls") && !outdoorMap("home") && !outdoorMap("mine") && !outdoorMap("gym13") && !outdoorMap("crypt13") || "outdoor map list wrong";
+});
+test("life", "birds fly off when the player comes close, then come back later", () => {
+  lfReset("path", 6, 20); frame();
+  const b = LIFE.critters.find(c => c.k === "bird"); if (!b) return "no bird on Probation Path";
+  G.x = Math.floor(b.x / TILE); G.y = Math.floor(b.y / TILE) + 1; for (let i = 0; i < 5; i++) frame();
+  if (!b.flee) return "bird did not flee";
+  for (let i = 0; i < 700 && b.flee + b.gone; i++) frame();
+  return !b.gone && !b.flee || "bird never returned";
+});
+test("life", "night brings fireflies to meadows; deserts get lizards, not birds; water gets ripples", () => {
+  lfReset("path", 6, 20, 23); frame(); if (!LIFE.critters.some(c => c.k === "firefly")) return "no fireflies at night";
+  lfReset("route14", 3, 7, 12); frame(); const k = LIFE.critters.map(c => c.k);
+  if (!k.includes("lizard") || k.includes("bird")) return "dunes: " + k;
+  lfReset("falls", 10, 10, 12); frame();
+  return LIFE.critters.some(c => c.k === "fish") || "no ripples at Cafeteria Falls: " + LIFE.critters.map(c => c.k);
+});
+test("life", "people glance around and face a nearby player without changing their real facing", () => {
+  lfReset("office", 4, 4, 12); const v = MAPS.office.npcs.find(n => n.id === "vesta"), dir = v.dir;
+  G.x = v.x - 1; G.y = v.y + 1; frame();
+  return v.look && v.dir === dir || `look ${v.look} dir ${v.dir} (was ${dir})`;
+});
+test("life", "stepping into grass kicks up leaf bits", () => {
+  const m = MAPS.path; let spot = null;
+  for (let y = 1; y < m.h - 1 && !spot; y++) for (let x = 1; x < m.w - 1; x++) if (m.rows[y][x] === "," && canMove(m, x - 1, y) && m.rows[y][x - 1] !== ",") { spot = [x, y]; break; }
+  lfReset("path", spot[0] - 1, spot[1], 12); frame(); LIFE.parts = []; LIFE.lastTile = "";
+  stepFeedback(); G.x = spot[0]; stepFeedback();
+  return LIFE.parts.length >= 2 || "no leaf bits";
+});
+DEMOS.life = () => { const q = new URLSearchParams(location.search); lfReset(q.get("map") || "path", Number(q.get("x")) || 6, Number(q.get("y")) || 20, q.has("h") ? Number(q.get("h")) : 12); };
 
 /* Turn-based battles and type cards — spec docs/superpowers/specs/2026-12-02-turns-types-design.md */
 
