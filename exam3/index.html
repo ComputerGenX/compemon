@@ -133,6 +133,29 @@ img.mon{image-rendering:pixelated;background:var(--c0);border:2px solid var(--c3
 #sheet .bkbody{padding:10px 14px 16px;font-size:14px;line-height:1.45}#sheet .sq{border-top:1px solid #c9c0a4;padding-top:6px;margin-top:6px}#sheet ul{margin:2px 0 4px;padding-left:20px;font-size:13px}
 #inv .ib.on{background:var(--c1)}#inv #invMsg{min-height:1.4em;font-weight:bold}#inv .src{font-size:12px;opacity:.7}
 
+/* Compensation Dive: the typed rare-answer game on every TV */
+#krillion{position:fixed;inset:0;z-index:40;overflow:auto;padding:10px;background:radial-gradient(circle at 50% 0,#457fa0 0,#173a58 40%,#081827 100%);color:#eef9ff}
+#krillion .kr-card{width:min(560px,100%);min-height:calc(100dvh - 20px);margin:0 auto;background:#0d2940;border:3px solid #8fe4ee;border-radius:14px;box-shadow:0 10px 0 #06111d,0 0 30px rgba(143,228,238,.28);overflow:hidden}
+#krillion .kr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:2px solid #8fe4ee;background:#0a2033;letter-spacing:1px}
+#krillion .kr-head b{display:block;font-size:17px;color:#fff7b0}#krillion .kr-head small{display:block;font-size:9px;color:#8fe4ee;margin-top:2px}
+#krillion button{font:inherit;font-weight:bold;border:2px solid #8fe4ee;border-radius:7px;background:#d9f7fa;color:#0a2033;padding:9px 12px;cursor:pointer;min-height:42px}
+#krillion button.kr-primary{background:#fff089;border-color:#fff089}#krillion .kr-x{min-width:42px;padding:4px 10px;font-size:22px;line-height:1;background:#173a58;color:#fff}
+#krillion .kr-ocean{height:120px;position:relative;overflow:hidden;background:linear-gradient(#4ab0c4 0,#1d6b8b 34%,#0b3453 68%,#061828 100%);border-bottom:2px solid #8fe4ee}
+#krillion .kr-ocean i{position:absolute;top:0;left:50%;border-left:2px dashed rgba(255,255,255,.45)}
+#krillion .kr-surface,#krillion .kr-depth{position:absolute;z-index:2;font-size:10px;background:#061828b8;border-radius:4px;padding:2px 5px}#krillion .kr-surface{top:5px;left:7px}#krillion .kr-depth{right:7px;bottom:5px;color:#fff089}
+#krillion .kr-krill{position:absolute;z-index:3;left:calc(50% - 13px);font-size:26px;line-height:1;transform:translateY(-50%);filter:drop-shadow(0 2px 0 #06111d);transition:top .45s ease}
+#krillion .kr-body{padding:14px 16px 18px;font-size:14px;line-height:1.45}#krillion .kr-body h2{font-size:20px;line-height:1.25;margin:8px 0 10px;color:#fff}#krillion .kr-body p{margin:8px 0}
+#krillion .kr-kicker{font-size:11px;letter-spacing:1px;color:#8fe4ee;font-weight:bold}#krillion .kr-best{padding:7px 9px;background:#173a58;border-left:4px solid #8fe4ee}
+#krillion .kr-rules{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}#krillion .kr-rules span{padding:7px 5px;background:#173a58;border:1px solid #39799a;border-radius:6px;text-align:center;font-size:11px}
+#krillion .kr-progress{display:flex;justify-content:space-between;align-items:center;color:#8fe4ee;font-size:11px;letter-spacing:.5px}#krillion .kr-progress span{background:#173a58;border-radius:4px;padding:3px 6px}
+#krillion .kr-timer{height:8px;margin:8px 0 2px;border:1px solid #8fe4ee;background:#061828;border-radius:5px;overflow:hidden}#krillion .kr-timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#fff089,#74ddad);transition:width .12s linear}
+#krillion .kr-time{text-align:right;font-size:10px;color:#bfe8f4}#krillion .kr-question{min-height:76px;display:flex;align-items:center}#krillion .kr-hint{font-size:12px;color:#bfe8f4}
+#krillion form label{display:block;font-size:11px;font-weight:bold;color:#8fe4ee;margin:12px 0 4px}#krillion input{display:block;width:100%;min-height:48px;border:3px solid #8fe4ee;border-radius:7px;padding:9px 10px;background:#f7fcff;color:#0a2033;font:inherit;font-size:16px}
+#krillion .kr-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}#krillion .kr-actions button{flex:1}
+#krillion .kr-call{border-radius:6px;padding:8px 10px;font-weight:bold;letter-spacing:.5px}#krillion .kr-call.ok{background:#1f644f;color:#eaffd7}#krillion .kr-call.no{background:#713c50;color:#fff0e8}
+#krillion .kr-source{font-size:11px;color:#bfe8f4;border-top:1px solid #39799a;padding-top:8px}#krillion .kr-report{list-style:none;margin:10px 0;padding:0;border-top:1px solid #39799a}#krillion .kr-report li{display:grid;grid-template-columns:70px 1fr 38px;gap:6px;padding:5px 2px;border-bottom:1px solid #254e69;font-size:11px;align-items:center}#krillion .kr-report li span{color:#8fe4ee}#krillion .kr-report li b{overflow-wrap:anywhere}#krillion .kr-report li em{text-align:right;color:#fff089;font-style:normal}
+@media(max-width:400px){#krillion{padding:5px}#krillion .kr-card{min-height:calc(100dvh - 10px);border-radius:9px}#krillion .kr-ocean{height:96px}#krillion .kr-body{padding:11px 12px 14px}#krillion .kr-body h2{font-size:18px}#krillion .kr-rules{grid-template-columns:1fr}#krillion .kr-rules span{padding:5px}#krillion .kr-question{min-height:66px}#krillion .kr-actions{margin-top:10px}#krillion button{padding:8px;min-height:40px}}
+
 .online-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;align-items:center}
 .online-actions button,#onlineReady,#onlineNext,#onlineLeave,#onlineBack{font:inherit;padding:8px 12px;border:2px solid var(--c3);border-radius:5px;background:var(--c1);color:var(--c3);cursor:pointer}
 .online-teams{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;font-size:13px}
@@ -3705,7 +3728,7 @@ function newSeed() { const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; f
 function newState() {
   return { v: 3, seed: newSeed(), map: "home", x: 3, y: 4, dir: "down", team: [], bag: {}, pages: { 12: Array(6).fill(false), 13: Array(6).fill(false), 14: Array(6).fill(false), 17: Array(6).fill(false), 18: Array(6).fill(false) },
            scraps: 0, scrapsByChapter: {13:0,14:0,17:0,18:0}, flags: {}, puzzles: {}, stats: {}, badge: 0, active: 0, starter: null, decks: {},
-           money: ECON.startMoney, journal: {seen:[],hired:[]}, bench: [], tower: { best: 0, runs: 0, draft: 0 }, travel: { visited: [], return: "hollow", vipWins: 0 },
+           money: ECON.startMoney, journal: {seen:[],hired:[]}, bench: [], tower: { best: 0, runs: 0, draft: 0 }, travel: { visited: [], return: "hollow", vipWins: 0 }, krillion: { best: 0, plays: 0 },
            league: { reached: false, wins: 0, best: 0, last: null, hof: [] } };
 }
 const G = newState();
@@ -8314,10 +8337,206 @@ SOLID_HOOKS.push((id, x, y) => !!furnitureAt(id, x, y));
 function furnitureMapExtras(g, map, T) {
   for (const f of FURNITURE[map] || []) { const [px, py] = T(f.x, f.y); drawSprite(g, "f_" + f.kind, px, py); }
 }
-/** A at furniture says its lines (called at the end of bindWorld). */
+/** A at furniture says its lines; every present or future TV opens Compensation Dive. */
 function bindInteriors() {
   const base = HOOKS.interact;
-  HOOKS.interact = (map, x, y) => { const f = furnitureAt(map, x, y); if (f) { say(FURN_TALK[f.kind]()); return true; } return base ? base(map, x, y) : false; };
+  HOOKS.interact = (map, x, y) => { const f = furnitureAt(map, x, y); if (f) { if (f.kind === "tv" && typeof openCompensationDive === "function") openCompensationDive(); else say(FURN_TALK[f.kind]()); return true; } return base ? base(map, x, y) : false; };
+}
+
+/* ============ Compensation Dive: a Krillion-style TV study game ============
+   Seven typed-answer prompts cover Exam 3. Specific/less-obvious valid answers earn more depth.
+   The answer bank is deliberately local and deterministic: no network, account, or AI grader is required. */
+
+const KRILLION_SECONDS = 25;
+const KRILLION_PROMPTS = [
+  { ch: 13, p: 1, q: "Name a legally required benefit or social-insurance program from Chapter 13.",
+    answers: [
+      { label: "Social Security", aliases: ["social security", "ssa"], points: 35, why: "Social Security provides retirement, disability, and survivor protection." },
+      { label: "Medicare", aliases: ["medicare"], points: 55, why: "Medicare provides health coverage for eligible people." },
+      { label: "Workers' compensation", aliases: ["workers compensation", "workers comp", "workmans comp", "workmans compensation"], points: 80, why: "Workers' compensation covers eligible work-related injury or illness." },
+      { label: "Unemployment insurance", aliases: ["unemployment insurance", "unemployment compensation", "ui"], points: 100, why: "Unemployment insurance temporarily replaces income for eligible unemployed workers." }
+    ] },
+  { ch: 12, p: 3, q: "Name one force that caused employee benefits to grow.",
+    answers: [
+      { label: "Government involvement", aliases: ["government involvement", "government mandates", "government"], points: 25, why: "Government programs and requirements expanded benefit protection." },
+      { label: "Employer initiatives", aliases: ["employer initiatives", "employer initiative", "employers"], points: 45, why: "Employers added benefits for safety, productivity, satisfaction, and retirement security." },
+      { label: "Cost and tax advantages", aliases: ["cost and tax advantages", "tax advantages", "tax advantage", "group purchasing"], points: 70, why: "Tax treatment and group purchasing can make benefits economical." },
+      { label: "Wage controls and unions", aliases: ["wage controls and unions", "wage controls", "unions", "wartime wage controls"], points: 100, why: "Wartime wage limits encouraged benefits, while unions negotiated pensions and time off." }
+    ] },
+  { ch: 13, p: 3, q: "Name a retirement plan or retirement-saving arrangement from the course.",
+    answers: [
+      { label: "Defined contribution plan", aliases: ["defined contribution", "defined contribution plan", "dc plan", "dc"], points: 25, why: "A defined contribution plan defines contributions to an individual account; the employee primarily bears investment risk." },
+      { label: "401(k)", aliases: ["401k", "401 k", "401(k)", "traditional 401k", "roth 401k"], points: 40, why: "A 401(k) lets employees defer pay and may include an employer match." },
+      { label: "Defined benefit plan", aliases: ["defined benefit", "defined benefit plan", "db plan", "pension", "db"], points: 65, why: "A defined benefit plan promises a formula-based retirement benefit; the employer primarily bears investment risk." },
+      { label: "Deferred profit sharing", aliases: ["deferred profit sharing", "deferred profit-sharing", "profit sharing plan"], points: 85, why: "Deferred profit sharing builds retirement savings from employer contributions instead of paying current cash." },
+      { label: "ESOP", aliases: ["esop", "employee stock ownership plan", "employee stock ownership"], points: 100, why: "An ESOP trust holds employer stock, which creates a diversification concern." }
+    ] },
+  { ch: 14, p: 1, q: "Name one special employee group whose compensation may need a different design.",
+    answers: [
+      { label: "Executives", aliases: ["executives", "executive", "ceos", "ceo"], points: 20, why: "Executive packages combine base pay, short- and long-term incentives, benefits, and perquisites." },
+      { label: "Sales forces", aliases: ["sales forces", "sales force", "salespeople", "sales people", "sales reps"], points: 35, why: "Sales pay balances salary, commission, bonus, service, margins, and attainable quotas." },
+      { label: "Supervisors", aliases: ["supervisors", "supervisor", "front line supervisors"], points: 45, why: "Supervisor pay must address role conflict, added responsibility, overtime loss, and internal equity." },
+      { label: "Corporate directors", aliases: ["corporate directors", "corporate director", "board directors", "directors"], points: 70, why: "Directors are paid for time, expertise, monitoring, independence, and legal risk." },
+      { label: "Scientists and engineers", aliases: ["scientists and engineers", "scientists", "engineers", "technical employees"], points: 85, why: "Maturity curves and dual career ladders reward technical contribution without forcing a move into management." },
+      { label: "Contingent workers", aliases: ["contingent workers", "contingent worker", "contractors", "freelancers", "temporary workers", "temps"], points: 100, why: "Contingent arrangements flex staffing, but pay comparisons must include benefits, security, hours, and fairness." }
+    ] },
+  { ch: 17, p: 5, q: "Name a pay-law protection or discrimination theory from Chapter 17.",
+    answers: [
+      { label: "FLSA", aliases: ["flsa", "fair labor standards act"], points: 20, why: "The FLSA covers minimum wage, overtime, and child-labor standards." },
+      { label: "Equal Pay Act", aliases: ["equal pay act", "epa"], points: 35, why: "The Equal Pay Act addresses sex-based pay differences for substantially equal work." },
+      { label: "Title VII", aliases: ["title vii", "title 7", "title seven"], points: 55, why: "Title VII protects against discrimination based on race, color, religion, sex, and national origin." },
+      { label: "Disparate treatment", aliases: ["disparate treatment", "intentional discrimination"], points: 75, why: "Disparate treatment is intentional discrimination because of a protected characteristic." },
+      { label: "Disparate impact", aliases: ["disparate impact", "adverse impact"], points: 100, why: "Disparate impact is a neutral practice that disproportionately harms a protected group." }
+    ] },
+  { ch: 18, p: 4, q: "Name a pay-range control or diagnostic term from Chapter 18.",
+    answers: [
+      { label: "Range midpoint", aliases: ["range midpoint", "midpoint", "salary midpoint"], points: 20, why: "The midpoint is the policy reference used in the denominator of a compa-ratio." },
+      { label: "Range maximum", aliases: ["range maximum", "salary maximum", "maximum"], points: 35, why: "A range maximum caps the value the organization places on the job's output." },
+      { label: "Broad bands", aliases: ["broad bands", "broadbanding", "broad band", "broadband"], points: 55, why: "Broad bands add flexibility, so budgets and market reference rates become important controls." },
+      { label: "Green-circle rate", aliases: ["green circle rate", "green circle", "green-circle rate"], points: 75, why: "A green-circle rate is below the range minimum and should be raised toward it." },
+      { label: "Red-circle rate", aliases: ["red circle rate", "red circle", "red-circle rate"], points: 85, why: "A red-circle rate is above the range maximum and is commonly frozen until the range catches up." },
+      { label: "Compa-ratio", aliases: ["compa ratio", "compa-ratio", "comparatio"], points: 100, why: "Compa-ratio compares actual pay with the range midpoint." }
+    ] },
+  { ch: 18, p: 3, q: "Name a factor used to plan the pay-level rise in a top-down raise budget.",
+    answers: [
+      { label: "Cost of living", aliases: ["cost of living", "inflation", "cpi", "consumer price index"], points: 20, why: "Cost-of-living information is considered, although CPI measures price changes rather than one person's living cost." },
+      { label: "Current year's rise", aliases: ["current years rise", "current year rise", "current raise", "current pay increase"], points: 35, why: "The current year's pay-level rise provides a starting reference for the plan." },
+      { label: "Market pressures", aliases: ["market pressures", "market pressure", "labor market", "market pay"], points: 55, why: "External market pressure affects how much the organization must budget to remain competitive." },
+      { label: "Ability to pay", aliases: ["ability to pay", "affordability", "budget capacity"], points: 75, why: "The organization's ability to pay constrains the planned increase." },
+      { label: "Turnover effect", aliases: ["turnover effect", "turnover", "churn", "slippage"], points: 100, why: "Turnover lowers the needed budget when leavers are replaced by lower-paid hires." }
+    ] }
+];
+
+let KRILLION = null;
+
+function krillionNormalize(value) {
+  return String(value || "").toLowerCase().normalize("NFKD").replace(/[’']/g, "").replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+}
+
+function scoreKrillion(prompt, value) {
+  const answer = krillionNormalize(value);
+  if (!answer) return null;
+  return prompt.answers.find(a => [a.label, ...a.aliases].some(alias => krillionNormalize(alias) === answer)) || null;
+}
+
+function krillionDepth() { return (KRILLION ? KRILLION.score : 0) * 10; }
+function krillionRank(points) { return points >= 90 ? "ABYSSAL ANSWER" : points >= 70 ? "DEEP CUT" : points >= 40 ? "SOLID DIVE" : "SHALLOW WATER"; }
+function krillionScreen() { return document.getElementById("krillion"); }
+
+function krillionShell(body) {
+  const el = krillionScreen(); if (!el) return;
+  const depth = krillionDepth(), pct = Math.min(86, 8 + depth / 7000 * 78);
+  el.innerHTML = `<section class="kr-card" role="document">
+    <header class="kr-head"><div><b>COMPENSATION DIVE</b><small>RARE-ANSWER EXAM REVIEW</small></div><button class="kr-x" aria-label="Close Compensation Dive">×</button></header>
+    <div class="kr-ocean" aria-label="Current depth ${depth.toLocaleString()} meters">
+      <span class="kr-surface">SURFACE · 0 M</span><span class="kr-krill" style="top:${pct}%">🦐</span>
+      <span class="kr-depth">${depth.toLocaleString()} M</span><i style="height:${pct}%"></i>
+    </div><main class="kr-body">${body}</main></section>`;
+  el.querySelector(".kr-x").onclick = closeCompensationDive;
+}
+
+function drawKrillionIntro() {
+  if (!KRILLION) return;
+  const best = (G.krillion?.best || 0) * 10;
+  krillionShell(`<p class="kr-kicker">THE TV FLICKERS TO LIFE…</p><h2>How deep does your compensation knowledge go?</h2>
+    <p>Answer <b>7 open-response prompts</b>. Any listed course concept can be right, but a more specific or less-obvious answer dives farther.</p>
+    <div class="kr-rules"><span>⏱ 25 seconds each</span><span>↧ up to 7,000 m</span><span>⌨ type, don't pick</span></div>
+    <p class="kr-best">Personal best: <b>${best.toLocaleString()} m</b></p>
+    <div class="kr-actions"><button id="krStart" class="kr-primary">START THE DIVE</button><button id="krLater">BACK TO THE ROOM</button></div>`);
+  $("krStart").onclick = startKrillionRun; $("krLater").onclick = closeCompensationDive;
+}
+
+function startKrillionRun() {
+  if (!KRILLION) return;
+  const plays = G.krillion?.plays || 0;
+  KRILLION.order = shuffle(KRILLION_PROMPTS, rngFor(G.seed || "CPM3", "krillion-" + plays));
+  KRILLION.at = 0; KRILLION.score = 0; KRILLION.log = []; KRILLION.phase = "question";
+  beginKrillionQuestion();
+}
+
+function beginKrillionQuestion() {
+  if (!KRILLION) return;
+  KRILLION.phase = "question"; KRILLION.deadline = READ_CLOCK() + KRILLION_SECONDS * 1000; KRILLION.lastSecond = null;
+  const prompt = KRILLION.order[KRILLION.at];
+  krillionShell(`<div class="kr-progress"><b>DIVE ${KRILLION.at + 1} / 7</b><span>CH ${prompt.ch}</span></div>
+    <div class="kr-timer"><i id="krTimeBar"></i></div><div id="krTime" class="kr-time" aria-live="polite">${KRILLION_SECONDS} seconds</div>
+    <h2 class="kr-question">${escH(prompt.q)}</h2>
+    <p class="kr-hint">Try the least obvious correct course term you can remember.</p>
+    <form id="krForm"><label for="krAnswer">Your answer</label><input id="krAnswer" maxlength="80" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" required>
+      <div class="kr-actions"><button class="kr-primary" type="submit">LOCK ANSWER</button><button id="krSkip" type="button">SKIP</button></div></form>`);
+  $("krForm").onsubmit = e => { e.preventDefault(); submitKrillion($("krAnswer").value, false); };
+  $("krSkip").onclick = () => submitKrillion("", true);
+  $("krAnswer").focus(); krillionTick();
+}
+
+function krillionTick() {
+  if (!KRILLION || KRILLION.phase !== "question") return;
+  const ms = Math.max(0, KRILLION.deadline - READ_CLOCK()), sec = Math.ceil(ms / 1000);
+  const bar = $("krTimeBar"), label = $("krTime");
+  if (bar) bar.style.width = (ms / (KRILLION_SECONDS * 1000) * 100) + "%";
+  if (label && sec !== KRILLION.lastSecond) { label.textContent = sec + (sec === 1 ? " second" : " seconds"); KRILLION.lastSecond = sec; }
+  if (ms <= 0) submitKrillion("", true, true);
+}
+
+function submitKrillion(value, skipped, timedOut) {
+  if (!KRILLION || KRILLION.phase !== "question") return;
+  const prompt = KRILLION.order[KRILLION.at], match = scoreKrillion(prompt, value);
+  KRILLION.phase = "result";
+  if (match) KRILLION.score += match.points;
+  KRILLION.log.push({ ch: prompt.ch, p: prompt.p, points: match?.points || 0, label: match?.label || null });
+  const result = match
+    ? `<p class="kr-call ok">VALID · +${match.points} DEPTH PTS</p><h2>${krillionRank(match.points)}</h2><p><b>${escH(match.label)}</b> takes you ${(match.points * 10).toLocaleString()} m deeper.</p><p>${escH(match.why)}</p>`
+    : `<p class="kr-call no">${timedOut ? "TIME'S UP" : skipped ? "DIVE SKIPPED" : "NOT IN THIS OFFLINE ANSWER BANK"} · +0</p><h2>Study sonar found these:</h2><p>${prompt.answers.slice(-3).map(a => `<b>${escH(a.label)}</b>`).join(" · ")}</p><p>${escH(prompt.answers[prompt.answers.length - 1].why)}</p>`;
+  krillionShell(`<div class="kr-progress"><b>RESULT ${KRILLION.at + 1} / 7</b><span>CH ${prompt.ch} · PAGE ${prompt.p}</span></div>${result}
+    <p class="kr-source">Review: Chapter ${prompt.ch}, handbook page ${prompt.p}</p>
+    <div class="kr-actions"><button id="krNext" class="kr-primary">${KRILLION.at === 6 ? "SEE DIVE REPORT" : "NEXT PROMPT"}</button></div>`);
+  $("krNext").onclick = nextKrillionQuestion;
+}
+
+function nextKrillionQuestion() {
+  if (!KRILLION || KRILLION.phase !== "result") return;
+  KRILLION.at++;
+  if (KRILLION.at < KRILLION.order.length) beginKrillionQuestion(); else finishKrillionRun();
+}
+
+function finishKrillionRun() {
+  if (!KRILLION) return;
+  KRILLION.phase = "finish";
+  const oldBest = G.krillion?.best || 0, isBest = KRILLION.score > oldBest;
+  G.krillion = { best: Math.max(oldBest, KRILLION.score), plays: (G.krillion?.plays || 0) + 1 };
+  saveGame();
+  const right = KRILLION.log.filter(r => r.points > 0).length, depth = krillionDepth();
+  krillionShell(`<p class="kr-kicker">DIVE COMPLETE</p><h2>${depth.toLocaleString()} METERS</h2>
+    <p>You found valid concepts on <b>${right} of 7</b> prompts and banked <b>${KRILLION.score} depth points</b>.</p>
+    ${isBest ? `<p class="kr-call ok">NEW PERSONAL BEST</p>` : `<p class="kr-best">Personal best: <b>${(G.krillion.best * 10).toLocaleString()} m</b></p>`}
+    <ol class="kr-report">${KRILLION.log.map(r => `<li><span>Ch ${r.ch} p.${r.p}</span><b>${r.label ? escH(r.label) : "Review needed"}</b><em>+${r.points}</em></li>`).join("")}</ol>
+    <div class="kr-actions"><button id="krAgain" class="kr-primary">DIVE AGAIN</button><button id="krDone">BACK TO THE ROOM</button></div>`);
+  $("krAgain").onclick = startKrillionRun; $("krDone").onclick = closeCompensationDive;
+}
+
+function openCompensationDive() {
+  const existing = krillionScreen(); if (existing) existing.remove();
+  const prev = UI.mode === "custom" ? UI.custom : null;
+  KRILLION = { phase: "intro", prev, order: [], at: 0, score: 0, log: [], deadline: 0, lastSecond: null };
+  const el = document.createElement("div"); el.id = "krillion"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Compensation Dive study game");
+  document.body.appendChild(el); $("app").classList.add("combat");
+  setCustom({ key: krillionKey, tick: krillionTick }); drawKrillionIntro();
+}
+
+function closeCompensationDive() {
+  const prev = KRILLION?.prev || null, el = krillionScreen(); if (el) el.remove();
+  KRILLION = null; setCustom(prev); $("app").classList.toggle("combat", !!(typeof B !== "undefined" && B));
+}
+
+function krillionKey(key) {
+  if (!KRILLION) return;
+  if (key === "b") return closeCompensationDive();
+  if (key !== "a") return;
+  if (KRILLION.phase === "intro") startKrillionRun();
+  else if (KRILLION.phase === "question") $("krAnswer")?.focus();
+  else if (KRILLION.phase === "result") nextKrillionQuestion();
+  else if (KRILLION.phase === "finish") closeCompensationDive();
 }
 
 /* ============ A living world (user, 2026-12-03; research notes in docs/HANDOFF.md) ============
@@ -8841,6 +9060,7 @@ function normalizeSave(raw) {
   state.league = normalizeLeague(raw.league);
   state.tower = {best:num(raw.tower?.best,0,ECON.tower.questions,0),runs:num(raw.tower?.runs,0,999999,0),draft:num(raw.tower?.draft,0,ECON.draft.trainers,0)};
   state.travel = typeof normalizeTravel === "function" ? normalizeTravel(raw.travel, state) : state.travel;
+  state.krillion = {best:num(raw.krillion?.best,0,700,0),plays:num(raw.krillion?.plays,0,999999,0)};
   state.flags = Object.fromEntries(Object.entries(raw.flags || {}).filter(([k,v]) => /^[a-zA-Z][\w]{0,50}$/.test(k) && typeof v === "boolean"));
   // Only plain JSON survives; exclude prototype keys before retaining puzzle/deck data.
   const clean = x => JSON.parse(JSON.stringify(x || {}), (k,v) => ["__proto__","constructor","prototype"].includes(k) ? undefined : v);
@@ -13146,6 +13366,97 @@ test("interiors", "trash memos and the water cooler teach a real question; the f
   return (facedAction() || {}).kind === "use" || "no A bubble at the fridge";
 });
 DEMOS.room = () => { const q = new URLSearchParams(location.search); econReset({ team: [mkMon("flexmunk", 10)], map: q.get("map") || "home", x: Number(q.get("x")) || 3, y: Number(q.get("y")) || 5, dir: "up" }); bindWorld(); fade = 0; };
+
+/* Compensation Dive: TV access, answer matching, timer, persistence, and demos. */
+
+function krReset(extra) {
+  if (typeof closeCompensationDive === "function") closeCompensationDive();
+  econReset(Object.assign({ map: "home", x: 3, y: 2, dir: "up", krillion: { best: 0, plays: 0 } }, extra || {}));
+  bindWorld(); useFakeClock(); FAKE_NOW = 0;
+}
+
+test("krillion", "the seven TV prompts cover every Exam 3 chapter with bounded, collision-free depth answers", () => {
+  if (KRILLION_PROMPTS.length !== 7) return "prompt count " + KRILLION_PROMPTS.length;
+  const chapters = new Set(KRILLION_PROMPTS.map(p => p.ch));
+  if (![12, 13, 14, 17, 18].every(ch => chapters.has(ch))) return "chapters " + [...chapters];
+  for (const p of KRILLION_PROMPTS) {
+    if (!p.q || p.p < 1 || p.p > 6 || p.answers.length < 4 || Math.max(...p.answers.map(a => a.points)) !== 100) return "bad prompt " + p.q;
+    const owners = new Map();
+    for (const a of p.answers) for (const value of [a.label, ...a.aliases]) {
+      const key = krillionNormalize(value); if (owners.has(key) && owners.get(key) !== a.label) return "answer collision " + key;
+      owners.set(key, a.label);
+    }
+    if (p.answers.some(a => a.points < 1 || a.points > 100 || !a.why)) return "bad answers " + p.q;
+  }
+  return true;
+});
+
+test("krillion", "common aliases score correctly and more specific answers dive farther", () => {
+  const required = KRILLION_PROMPTS.find(p => p.ch === 13 && /legally required/.test(p.q));
+  const ranges = KRILLION_PROMPTS.find(p => /pay-range/.test(p.q));
+  const legal = KRILLION_PROMPTS.find(p => p.ch === 17);
+  return scoreKrillion(required, "workers' comp")?.points === 80 && scoreKrillion(required, "UI")?.points === 100 &&
+    scoreKrillion(ranges, "compa ratio")?.points === 100 && scoreKrillion(legal, "Title 7")?.label === "Title VII" &&
+    scoreKrillion(legal, "disparate impact").points > scoreKrillion(legal, "FLSA").points && scoreKrillion(legal, "not a term") === null || "alias or depth scoring failed";
+});
+
+test("krillion", "the first house TV and every other placed TV launch the same reusable study game", () => {
+  try {
+    krReset(); interact();
+    if (!krillionScreen() || KRILLION?.phase !== "intro" || !/7 open-response prompts/.test(krillionScreen().textContent)) return "home TV did not launch";
+    closeCompensationDive();
+    const tvs = Object.entries(FURNITURE).flatMap(([map, list]) => list.filter(f => f.kind === "tv").map(f => ({ map, ...f })));
+    if (tvs.length < 3) return "expected all three TVs, found " + tvs.length;
+    for (const tv of tvs) {
+      if (!HOOKS.interact(tv.map, tv.x, tv.y) || !krillionScreen()) return tv.map + " TV did not launch";
+      closeCompensationDive();
+    }
+    return true;
+  } finally { closeCompensationDive(); econReset(); realClock(); }
+});
+
+test("krillion", "a complete seven-answer dive reaches 7,000 m and persists its personal best", () => {
+  try {
+    krReset({ seed: "DIVE01" }); openCompensationDive(); startKrillionRun();
+    for (let i = 0; i < 7; i++) {
+      const prompt = KRILLION.order[KRILLION.at], deepest = prompt.answers.find(a => a.points === 100);
+      submitKrillion(deepest.aliases[0], false); nextKrillionQuestion();
+    }
+    if (KRILLION?.phase !== "finish" || krillionDepth() !== 7000 || G.krillion.best !== 700 || G.krillion.plays !== 1) return JSON.stringify({ phase: KRILLION?.phase, depth: krillionDepth(), state: G.krillion });
+    const state = normalizeSave(JSON.parse(localStorage.getItem(SAVE_KEY)));
+    return state.krillion.best === 700 && state.krillion.plays === 1 && /7,000 METERS/.test(krillionScreen().textContent) || "save/report failed " + JSON.stringify(state.krillion);
+  } finally { closeCompensationDive(); econReset(); realClock(); }
+});
+
+test("krillion", "the 25-second clock expires cleanly and teaches valid examples", () => {
+  try {
+    krReset(); openCompensationDive(); startKrillionRun();
+    const prompt = KRILLION.order[0]; FAKE_NOW = KRILLION_SECONDS * 1000; krillionTick();
+    const text = krillionScreen().textContent;
+    return KRILLION.phase === "result" && KRILLION.score === 0 && KRILLION.log.length === 1 && /TIME'S UP/.test(text) &&
+      text.includes(prompt.answers[prompt.answers.length - 1].label) && new RegExp(`Chapter ${prompt.ch}, handbook page ${prompt.p}`).test(text) || text;
+  } finally { closeCompensationDive(); econReset(); realClock(); }
+});
+
+test("krillion", "old saves receive safe TV stats and malformed totals are clamped", () => {
+  const fresh = normalizeSave(Object.assign({}, newState(), { krillion: undefined }));
+  const high = normalizeSave(Object.assign({}, newState(), { krillion: { best: 9999, plays: -2 } }));
+  return fresh.krillion.best === 0 && fresh.krillion.plays === 0 && high.krillion.best === 700 && high.krillion.plays === 0 || JSON.stringify({ fresh: fresh.krillion, high: high.krillion });
+});
+
+Object.assign(DEMOS, {
+  krillion() {
+    const q = new URLSearchParams(location.search), step = q.get("step") || "intro";
+    krReset({ seed: "DEMO-DIVE", krillion: { best: 438, plays: 2 } }); openCompensationDive();
+    if (step === "intro") return;
+    startKrillionRun();
+    if (step === "question") return;
+    if (step === "result") { const p = KRILLION.order[0]; return submitKrillion(p.answers[p.answers.length - 1].aliases[0], false); }
+    while (KRILLION && KRILLION.phase !== "finish") {
+      const p = KRILLION.order[KRILLION.at], a = p.answers[p.answers.length - 1]; submitKrillion(a.aliases[0], false); nextKrillionQuestion();
+    }
+  }
+});
 
 /* A living world (user, 2026-12-03) */
 function lfReset(map, x, y, hour) { econReset({ badge: 5, team: [mkMon("flexmunk", 20)], map, x, y, dir: "up" }); bindWorld(); fade = 0; walk = null; LIFE.hour = hour ?? 12; LIFE.map = null; }
