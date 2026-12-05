@@ -4512,7 +4512,7 @@ function nextTurn() {
   if (me.hp <= 0) return meFainted();
   if (B.kind === "leader") return showSA();
   if (B.kind === "elite" && B.fi === B.foes.length - 1) {
-    if (!B.aceSA) {   // the ace opens with one short answer from a random opened chapter, NOTES locked
+    if (!B.aceSA) {   // the ace opens with one short answer from a random opened chapter; NOTES work at half power
       const open = openedChapters(), r = rng("elitesa"), ch = open[Math.floor(r() * open.length)], pool = SA_POOLS[ch]();
       B.ch = ch; B.aceSA = "pending"; B.saDeck = [pool[Math.floor(r() * pool.length)]]; B.saI = 0;
       return showSA();
@@ -4843,17 +4843,17 @@ PAL.flash = ["#ffffff", "#ffffff", "#f2ecd6", "#f2ecd6"];
 /* ============ NOTES: assisted feedback in gym leader fights — spec §4.2 ============
    NOTES gives live progress without printing answer phrases that can be pasted into the response. On a cloze prompt it points
    to the relevant handbook page. NOTES and the searchable BOOK remain available for the whole gym fight at half power;
-   an Elite ace's opening short answer and the Champion exam are locked. */
+   NOTES also work on an Elite ace's short answer (user, 2026-12-05). Only the Champion exam is locked. */
 
-/** True when NOTES cannot be used in battle `b`: the Champion exam, or an Elite ace. Gym leaders never lock NOTES. */
-function notesLocked(b) { return !!b && (b.kind === "exam" || (b.kind === "elite" && b.fi === b.foes.length - 1)); }
+/** True when NOTES cannot be used in battle `b`: only the Champion exam. Gym leaders and the Elite Four never lock NOTES. */
+function notesLocked(b) { return !!b && b.kind === "exam"; }
 /** The NOTES button for the leader bar. */
 function notesButton(b) {
   return `<button data-act="notes" id="notesBtn" class="${b.notesOpen ? "on" : ""}">${notesLocked(b) ? "🔒 NOTES" : b.notesOpen ? "NOTES ▲" : "NOTES"}</button>`;
 }
 /** Open or close NOTES for the current question. Returns false if NOTES cannot be used now. */
 function toggleNotes() {
-  const b = B; if (!b || b.kind !== "leader" || b.phase !== "sa" || notesLocked(b)) return false;
+  const b = B; if (!b || (b.kind !== "leader" && b.kind !== "elite") || b.phase !== "sa" || notesLocked(b)) return false;
   b.notesOpen = !b.notesOpen; if (b.notesOpen) b.notesUsed = true;
   drawNotes($("saText") ? $("saText").value : ""); return true;
 }
@@ -6736,7 +6736,7 @@ const LEAGUE_ENTRY = { map: "town17", x: 10, y: 17 };
 /* ============ The League: lobby, a repeatable Elite Four, and the Champion's room ============
    Spec 2026-12-01-chapters-league-design.md §4.4 (plan Task 8). The League sits south of Docket Square and opens at
    four badges. Each member's questions follow the creature on the field (Perk → 12, Shield → 13, Niche → 14, Law → 17,
-   Ledger → 18), drawn from difficulty 2–3 League decks; each ace asks one short answer first with NOTES locked.
+   Ledger → 18), drawn from difficulty 2–3 League decks; each ace asks one short answer first; NOTES work at half power (user, 2026-12-05).
    Every member pays every time (ECON.league). A loss returns you to the lobby with your money kept. */
 
 /** Where a League loss or a reload inside the League puts you. */
@@ -6752,7 +6752,7 @@ const ELITE = [
     pre: ["BARNABY: Plans vest, herds follow, midpoints hold. Let's see if your answers do."],
     win: ["BARNABY: You held your midpoint. Go on through."] },
   { room: "elite3", x: 4, y: 3, spr: "elite3", name: "ELITE SOLANGE", team: [["floorbadger", 25], ["capybudget", 26], ["buzzroll", 26], ["bonustyr", 28]],
-    pre: ["SOLANGE: Floors, budgets, and bonuses. My ace will want a full answer, with your notes sealed."],
+    pre: ["SOLANGE: Floors, budgets, and bonuses. My ace will want a full answer. Notes help, but they halve your hit."],
     win: ["SOLANGE: A full answer under pressure. One more door."] },
   { room: "elite4", x: 4, y: 3, spr: "elite4", name: "ELITE THADDEUS", team: [["deduckt", 26], ["equalynx", 26], ["tallyram", 27], ["payragon", 28]],
     pre: ["THADDEUS: I am the last test before the Champion. Every chapter, no easy questions."],
@@ -12207,7 +12207,7 @@ test("league", "Elite Four questions follow the creature on the field", () => {
   return !easy.length || "easy or off-chapter questions: " + easy.slice(0, 3);
 });
 
-test("league", "each ace asks one short answer with NOTES locked", () => {
+test("league", "each ace asks one short answer and NOTES open on it", () => {
   if (typeof leagueOpen === "undefined") return "leagueOpen is not defined";
   lgReset({ team: [mkMon("flexmunk", 25), mkMon("coverdillo", 25), mkMon("ibexec", 25)] });
   startBattle({ kind: "elite", name: "TEST ELITE", member: 0, foes: [mkMon("flexmunk", 24), mkMon("equalynx", 25)] });
@@ -12216,10 +12216,11 @@ test("league", "each ace asks one short answer with NOTES locked", () => {
     if (b.phase === "sa" && !b._seen) {
       b._seen = true; sas++;
       if (b.fi !== b.foes.length - 1) after = "short answer before the ace";
-      if (!notesLocked(b)) after = "NOTES not locked at the ace";
-      battleKey("notes"); battleAction("notes");
-      if (b.notesOpen) after = "NOTES opened at the ace";
-      if (!/🔒/.test(($("notesBtn") || {}).textContent || "")) after = "the NOTES button shows no lock";
+      if (notesLocked(b)) after = "NOTES locked at the ace";
+      battleAction("notes");
+      if (!b.notesOpen) after = "NOTES did not open at the ace";
+      if (/🔒/.test(($("notesBtn") || {}).textContent || "")) after = "the NOTES button shows a lock";
+      if (($("notesList") || {}).hidden !== false) after = "the NOTES list stayed hidden";
       checked = true;
     }
     if (checked && b.phase === "question" && !after) after = "ok";
@@ -12298,7 +12299,7 @@ test("league", "Elite teams span the opened chapters at League levels", () => {
 Object.assign(DEMOS, {
   /** The lobby, ready for a run. */
   league() { bindWorld(); G.badge = 4; G.team = [mkMon("flexmunk", 28)]; G.map = "league"; G.x = 6; G.y = 5; G.dir = "up"; },
-  /** An Elite ace's opening short answer, NOTES locked. */
+  /** An Elite ace's opening short answer; NOTES work at half power. */
   elitesa() {
     bindWorld(); G.badge = 4; G.team = [mkMon("flexmunk", 28)]; G.map = "elite3"; G.x = 4; G.y = 4;
     startBattle({ kind: "elite", member: 2, name: "ELITE SOLANGE", foes: [mkMon("cliffvest", 28)], respawn: LEAGUE_LOBBY, pay: 800, contracts: 1 });
