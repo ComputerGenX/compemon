@@ -108,7 +108,7 @@ img.mon{image-rendering:pixelated;background:var(--c0);border:2px solid var(--c3
 #book .pgbtn{font:inherit;text-align:left;background:#fff;border:2px solid var(--c3);border-radius:6px;padding:8px 10px;cursor:pointer}
 #book .pgbtn.locked{opacity:.6;border-style:dashed;cursor:default}
 #book .go{margin:4px 4px 4px 0}
-.types{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px;font-size:12px}.types .tl{opacity:.75}.tcard{font:inherit;font-size:13px;border:2px solid var(--c3);border-radius:6px;background:#fffdf4;color:var(--c3);padding:6px 12px;min-height:38px;cursor:pointer}.tcard.sel{background:var(--c3);color:var(--c0)}.note.defn{font-weight:bold}.eff{font-weight:bold;white-space:nowrap}.eff.hi{color:#a8322d}.eff.lo{color:#3f6f8f}
+.types{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px;font-size:12px}.types .tl{opacity:.75}.tcard{font:inherit;font-size:13px;border:2px solid var(--c3);border-radius:6px;background:#fffdf4;color:var(--c3);padding:6px 12px;min-height:38px;cursor:pointer}.tcard.sel{background:var(--c3);color:var(--c0)}.note.defn{font-weight:bold}.eff{font-weight:bold;white-space:nowrap}.eff.hi{color:#a8322d}.eff.lo{color:#3f6f8f}.lvledge{display:inline-block;border:1px solid currentColor;border-radius:4px;padding:2px 5px;font-size:11px;font-weight:bold;background:#f5efe0}.lvledge.boost{color:#2f7353}.lvledge.guard{color:#3f6f8f}.levelrow{margin:0 0 5px}.tt-fallout{color:#70408f}.xpv{font-size:9px;opacity:.82}
 #examReport{position:fixed;inset:0;background:rgba(29,36,56,.72);display:flex;justify-content:center;align-items:flex-start;padding:12px;z-index:20;overflow:auto}
 #examReport .bk{background:#fbf6e6;color:var(--c3);border:4px double var(--c3);border-radius:8px;max-width:540px;width:100%;box-sizing:border-box;box-shadow:0 10px 0 rgba(0,0,0,.25)}
 #examReport .bkhead{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:2px solid var(--c3);font-weight:bold}
@@ -2204,6 +2204,8 @@ PAL.elite4 = ["#ffffff", "#c78f6e", "#5a6f8a", "#1b222c"];
 SPR.elite4 = { w: 16, h: 16, pal: "elite4", rows: [".....333333.....", "....32222223....", "...3220022223...", "3333333333333333", "..333333333333..", "..331111111133..", "..311311113113..", "..311311113113..", "...3111111113...", "....33111133....", "...3222222223...", "..312222222213..", "..313222222313..", "...3222222223...", "....33333333....", "....333..333....", ".....333333.....", "....32222223....", "...3220022223...", "3333333333333333", "..333333333333..", "..331111111133..", "..311311113113..", "..311311113113..", "...3111111113...", "....33111133....", "...3222222223...", "..312222222213..", "..313222222313..", "...3222222223...", "...3333..3333...", "...333....333...", ".....333333.....", "....32222223....", "...3220022223...", "3333333333333333", "..333333333333..", "..333333333333..", "..333333333333..", "..333333333333..", "...3333333333...", "....33111133....", "...3222222223...", "..312222222213..", "..313222222313..", "...3222222223...", "....33333333....", "....333..333....", ".....333333.....", "....32222223....", "...3220022223...", "3333333333333333", "..333333333333..", "..333333333333..", "..333333333333..", "..333333333333..", "...3333333333...", "....33111133....", "...3222222223...", "..312222222213..", "..313222222313..", "...3222222223...", "...3333..3333...", "...333....333...", ".....333333.....", "....32222223....", "...3220022223...", "3333333333333333", "..333333333333..", "..311133333333..", "..313113333333..", "..313111333333..", "...3111113333...", "....33111133....", "....32222223....", "....32212223....", "....32212223....", "....32222223....", "....33333333....", "....333..333....", ".....333333.....", "....32222223....", "...3220022223...", "3333333333333333", "..333333333333..", "..311133333333..", "..313113333333..", "..313111333333..", "...3111113333...", "....33111133....", "....32222223....", "....32212223....", "....32212223....", "....32222223....", "...3333..3333...", "...333....333..."] };
 PAL.champion = ["#fff9e6", "#f1c7a0", "#b8323f", "#2a1118"];
 SPR.champion = { w: 16, h: 16, pal: "champion", rows: ["......3333......", "....33222233....", "...3222222223...", "..322222222223..", "..322222222223..", "..321111111123..", "..321311113123..", "..321311113123..", "..321111111123..", "..323311113323..", "...3222222223...", "..312222222213..", "..313222222313..", "...3222222223...", "....33333333....", "....333..333....", "......3333......", "....33222233....", "...3222222223...", "..322222222223..", "..322222222223..", "..321111111123..", "..321311113123..", "..321311113123..", "..321111111123..", "..323311113323..", "...3222222223...", "..312222222213..", "..313222222313..", "...3222222223...", "...3333..3333...", "...333....333...", "......3333......", "....33222233....", "...3222222223...", "..322222222223..", "..322222222223..", "..322222222223..", "..322222222223..", "..322222222223..", "..322222222223..", "..322211112223..", "...3222222223...", "..312222222213..", "..313222222313..", "...3222222223...", "....33333333....", "....333..333....", "......3333......", "....33222233....", "...3222222223...", "..322222222223..", "..322222222223..", "..322222222223..", "..322222222223..", "..322222222223..", "..322222222223..", "..322211112223..", "...3222222223...", "..312222222213..", "..313222222313..", "...3222222223...", "...3333..3333...", "...333....333...", "......3333......", "....33222233....", "...3222222223...", "..322222222223..", "..322222222223..", "..311122222223..", "..313112222223..", "..313111222223..", "...31111122223..", "....331112223...", "....32222223....", "....32212223....", "....32212223....", "....32222223....", "....33333333....", "....333..333....", "......3333......", "....33222233....", "...3222222223...", "..322222222223..", "..322222222223..", "..311122222223..", "..313112222223..", "..313111222223..", "...31111122223..", "....331112223...", "....32222223....", "....32212223....", "....32212223....", "....32222223....", "...3333..3333...", "...333....333..."] };
+PAL.drsman = ["#f7efff", "#d6a080", "#6f3c8f", "#21152c"];
+SPR.drsman = { w: 16, h: 16, pal: "drsman", rows: ["...3...33...3...", "..333.3333.333..", "..333333333333..", "..333333333333..", "..333333333333..", "..331111111133..", "..311311113113..", "..311311113113..", "...3111111113...", "....33111133....", "...3222222223...", "..312222222213..", "..313222222313..", "...3222222223...", "....33333333....", "....333..333....", "...3...33...3...", "..333.3333.333..", "..333333333333..", "..333333333333..", "..333333333333..", "..331111111133..", "..311311113113..", "..311311113113..", "...3111111113...", "....33111133....", "...3222222223...", "..312222222213..", "..313222222313..", "...3222222223...", "...3333..3333...", "...333....333...", "...3...33...3...", "..333.3333.333..", "..333333333333..", "..333333333333..", "..333333333333..", "..333333333333..", "..333333333333..", "..333333333333..", "...3333333333...", "....33111133....", "...3222222223...", "..312222222213..", "..313222222313..", "...3222222223...", "....33333333....", "....333..333....", "...3...33...3...", "..333.3333.333..", "..333333333333..", "..333333333333..", "..333333333333..", "..333333333333..", "..333333333333..", "..333333333333..", "...3333333333...", "....33111133....", "...3222222223...", "..312222222213..", "..313222222313..", "...3222222223...", "...3333..3333...", "...333....333...", "...3...33...3...", "..333.3333.333..", "..333333333333..", "..333333333333..", "..333333333333..", "..311133333333..", "..313113333333..", "..313111333333..", "...3111113333...", "....33111133....", "....32222223....", "....32212223....", "....32212223....", "....32222223....", "....33333333....", "....333..333....", "...3...33...3...", "..333.3333.333..", "..333333333333..", "..333333333333..", "..333333333333..", "..311133333333..", "..313113333333..", "..313111333333..", "...3111113333...", "....33111133....", "....32222223....", "....32212223....", "....32212223....", "....32222223....", "...3333..3333...", "...333....333..."] };
 SPR.t_grass = { w: 16, h: 16, pal: "tp_world", rows: ["1111111111111111", "1111111111111111", "1111111111212111", "1121211111121111", "1112111111111111", "1111111111111111", "1111111111111111", "1111111111111111", "1111111111111111", "1111112121111111", "1111111211111111", "1111111111111212", "1111111111111121", "1112121111111111", "1111211111111111", "1111111111111111"] };
 SPR.t_tall = { w: 16, h: 16, pal: "tp_world", rows: ["1111111111111111", "1111111111111111", "1121211111212111", "1223221112232211", "2232322122323221", "2323232223232322", "3333333333333333", "1111111111111111", "1111111111111111", "1111112121111121", "1111122322111223", "1111223232212232", "1111232323222323", "1111333333333333", "1111111111111111", "1111111111111111"] };
 SPR.t_flower = { w: 16, h: 16, pal: "tp_world", rows: ["1111111111111111", "1111111111111111", "1111111111212111", "1121011111121111", "1110301111111111", "1111011111111111", "1111111111111111", "1111111111111111", "1111111111111111", "1111112121101111", "1111111211030111", "1111111111101212", "1111111111111121", "1112121111111111", "1111211111111111", "1111111111111111"] };
@@ -2321,11 +2323,14 @@ const TYPES = {
   shield: { name: "Shield", ch: 13, icon: "⛨" },
   niche:  { name: "Niche",  ch: 14, icon: "▲" },
   law:    { name: "Law",    ch: 17, icon: "⚖" },
-  ledger: { name: "Ledger", ch: 18, icon: "▤" }
+  ledger: { name: "Ledger", ch: 18, icon: "▤" },
+  fallout:{ name: "Financial Fallout", ch: 18, icon: "▼" }
 };
 /** The League aces: seen first in the League, hired only in the Garden of Champions (never wild, Draft Day, or poach). */
 const LEAGUE_ACES = ["chipdrake", "beneflare", "bonustyr", "payragon", "parashade"];
-const CHAPTER_TYPE = Object.fromEntries(Object.entries(TYPES).map(([k, t]) => [t.ch, k]));
+/* The first type registered for a chapter remains its chapter badge; Financial Fallout is a thematic Ch 18 subtype. */
+const CHAPTER_TYPE = {};
+for (const [k, t] of Object.entries(TYPES)) if (!Object.hasOwn(CHAPTER_TYPE, t.ch)) CHAPTER_TYPE[t.ch] = k;
 const SPECIES = {
   flexmunk:    { name: "Flexmunk",    type: "perk", type2: "ledger",   dex: "Stuffs its cheeks with acorns it picked from a menu. Never eats the same lunch twice." },
   coverdillo:  { name: "Coverdillo",  type: "shield", type2: "law", dex: "Rolls into a ball when risk shows up. Every band is one more layer of coverage." },
@@ -2336,13 +2341,13 @@ const SPECIES = {
   vestpup:     { name: "Vestpup",     type: "shield", type2: "niche", dex: "Loyal from day one, but its rewards vest slowly. Grows into Golden Retiree." },
   smorgasbear: { name: "Smorgasbear", type: "perk", type2: "shield",   dex: "Carries a whole buffet on one tray. Takes a little of everything, within budget." },
   /* Severance Spire only (spec §5.13) */
-  seveyerance: { name: "Seveyerance", type: "shield", dex: "A floating eye that still wears its old ID badge on a lanyard. It watches the exit it was walked out of." },
-  pinkslip:    { name: "Pinkslip",    type: "shield", type2: "law", dex: "A folded paper slip that drifts down empty halls. It only ever delivers one message." },
+  seveyerance: { name: "Seveyerance", type: "fallout", type2: "shield", dex: "A floating eye that still wears its old ID badge on a lanyard. It watches the exit it was walked out of." },
+  pinkslip:    { name: "Pinkslip",    type: "fallout", type2: "law", dex: "A folded paper slip that drifts down empty halls. It only ever delivers one message." },
   /* Hollow Tunnel only (spec §5.14) */
   salarite:    { name: "Salarite",    type: "perk", type2: "ledger",   dex: "A rock covered in salt crystals that grow a little each payday. Old miners say it's worth its salt." },
   cliffvest:   { name: "Cliffvest",   type: "shield", type2: "law", dex: "A stone ledge that holds everything until its full term is up, then lets it all drop at once." },
   accrualark:  { name: "Accrualark", type: "shield", type2: "ledger", dex: "Builds its nest from shredded pay slips. Adds one twig every payday and calls the egg its retirement plan." },
-  cardboo:     { name: "Cardboo",     type: "shield", dex: "Lives in the cardboard box from its last desk, with a mug and a wilted plant. Won't unpack." },
+  cardboo:     { name: "Cardboo",     type: "fallout", type2: "shield", dex: "Lives in the cardboard box from its last desk, with a mug and a wilted plant. Won't unpack." },
   quotapus:    { name: "Quotapus",    type: "niche", type2: "ledger",  dex: "Each arm chases its own quota. The arm holding the margin chart keeps the others from discounting to close a deal." },
   optowl:      { name: "Optowl",      type: "niche", type2: "law",  dex: "Clutches a stock-option certificate and stares years ahead. It only cashes in when results last." },
   herdvisor:   { name: "Herdvisor",   type: "niche",  dex: "Herds the flock for the farmer and the farmer's plans for the flock. Its clipboard checks it still out-earns the top sheep." },
@@ -2364,7 +2369,7 @@ const SPECIES = {
   /* Statute Trail only: dug out of moving snow with the Audit Pick */
   whistlermine: { name: "Whistlermine", type: "law", type2: "shield", dex: "An ermine that tunnels under the snow, listening for unpaid overtime. When it finds a violation it pops up and blows its whistle." },
   kudofly:    { name: "Kudofly",    type: "perk",   dex: "A Garden butterfly whose wings are covered in tiny thank-you notes. It lands on whoever just did good work." },
-  parashade:  { name: "Parashade",  type: "niche",  type2: "shield", dex: "The Champion's ace. An executive exit package that never quite left, it drifts down under a golden parachute." },
+  parashade:  { name: "Parashade",  type: "fallout", type2: "niche", dex: "The Champion's ace. An executive exit package that never quite left, it drifts down under a golden parachute." },
   tallyram:    { name: "Tallyram",    type: "ledger", dex: "Keeps the year's budget as tally marks on its fleece. When the marks reach its tail, the raises stop." },
   midpointer:  { name: "Midpointer",  type: "ledger", dex: "Freezes and points at the midpoint of every pay range. The dial on its collar reads the compa-ratio." },
   capybudget:  { name: "Capybudget",  type: "ledger", type2: "perk", dex: "Sits calmly on the budget jar and hands out raises one coin at a time, never more than the jar holds." },
@@ -2380,10 +2385,11 @@ function monName(m) { return SPECIES[m.sp] ? SPECIES[m.sp].name : m.sp; }
    Built like the user's Cardlets chart (fixed ×0.5 / ×1 / ×2; a dual type multiplies both entries). */
 const TYPE_CHART = {
   perk:   { niche: 2, ledger: 0.5 },              // perks win over special groups; budgets cut perks
-  shield: { ledger: 2, law: 0.5 },                // insurance shields the budget from shocks; law rules plans
+  shield: { ledger: 2, law: 0.5, fallout: 2 },    // insurance cushions a shock; law still rules plans
   niche:  { law: 2, ledger: 2, perk: 0.5 },       // exempt groups slip past rules; exec and sales pay break budgets; they want cash
-  law:    { perk: 2, shield: 2, niche: 0.5 },     // tax law, ERISA, and the ACA rule perks and plans; exemptions escape it
-  ledger: { perk: 2, shield: 0.5, law: 0.5 }      // budgets cut perks; you cannot budget away insured risk or the law
+  law:    { perk: 2, shield: 2, niche: 0.5, fallout: 2 }, // regulation contains fallout; exemptions escape it
+  ledger: { perk: 2, shield: 0.5, law: 0.5, fallout: 0.5 }, // a crash can overwhelm even a careful budget
+  fallout:{ perk: 2, ledger: 2, shield: 0.5, law: 0.5 }    // shocks erase perks and budgets; protection and law contain them
 };
 /** A creature's types: [type] or [type, type2]. `m.types` overrides (tests). */
 function monTypes(m) { if (m && m.types) return m.types; const s = m && SPECIES[m.sp]; return s ? (s.type2 ? [s.type, s.type2] : [s.type]) : []; }
@@ -2394,17 +2400,22 @@ const FOE_EFF_CAP = 2;
 function foeEff(atk, me) { return Math.min(FOE_EFF_CAP, typeEff(atk, me)); }
 /** True if any of the creature's types belongs to chapter ch. */
 function typeMatches(mon, ch) { return monTypes(mon).some(t => TYPES[t] && TYPES[t].ch === ch); }
+/** Damage multiplier from the level gap. Equal levels are ×1; every level is ECON.level.perGap, with forgiving caps. */
+function levelEdge(attacker, defender) {
+  if (!attacker || !defender) return 1;
+  return Math.max(ECON.level.min, Math.min(ECON.level.max, 1 + (attacker.lvl - defender.lvl) * ECON.level.perGap));
+}
 /** Attack damage. With an attack type: ×1.5 when that type's chapter is the question's, × the matrix against `def`.
-    Without one (leader short answers): ×1.5 when any of the creature's types matches the chapter. */
+    Without one (leader short answers): ×1.5 when any of the creature's types matches the chapter. A defender also applies the level edge. */
 function attackDmg(mon, ch, frac = 1, atkType, def) {
   const stab = atkType ? (TYPES[atkType].ch === ch ? 1.5 : 1) : (typeMatches(mon, ch) ? 1.5 : 1);
-  return Math.round((8 + 2 * mon.lvl) * stab * (atkType && def ? typeEff(atkType, def) : 1) * frac);
+  return Math.round((8 + 2 * mon.lvl) * stab * (atkType && def ? typeEff(atkType, def) : 1) * levelEdge(mon, def) * frac);
 }
-function foeDmg(foe) { return 4 + 2 * foe.lvl; }
-/* +1 XP per right answer; every 3 XP is a level (cap Lv 30): +4 max HP and +4 HP. Returns true on level up. */
+function foeDmg(foe, target) { return Math.max(1, Math.round((4 + 2 * foe.lvl) * levelEdge(foe, target))); }
+/* +1 XP per right answer; ECON.level.xpPerLevel XP is a level (cap Lv 30): +4 max HP and +4 HP. Returns true on level up. */
 function gainXP(mon) {
   if (mon.lvl >= MAX_LVL) return false;
-  if (++mon.xp < 3) return false;
+  if (++mon.xp < ECON.level.xpPerLevel) return false;
   mon.xp = 0; mon.lvl++; mon.max += 4; mon.hp = Math.min(mon.max, mon.hp + 4); return true;
 }
 /** Tags for all of a creature's types. */
@@ -2429,6 +2440,8 @@ const ECON = {
   tower: { questions: 10, seconds: 12, payRight: 15, streakBonus: 5 },
   benchMax: 30, poachCost: 300, itemMax: 99,
   shinyChance: 1 / 64,   // Release 2: a wild creature is shiny at this chance (looks only)
+  level: { perGap: 0.04, min: 0.70, max: 1.40, xpPerLevel: 3 }, // each level of advantage changes damage by 4%; caps prevent a runaway fight
+  train: { fare: 25, vipPay: 500, vipContracts: 1 },           // one low fare for every unlocked city and the VIP cabin
   fossil: { level: 20 },   // Legacy Dig: a restored fossil joins at this level
   draft: { level: 25, trainers: 7, rentals: 6, pick: 3, payBase: 150, payStep: 75 },   // Release 2: Draft Day (pay for win k = payBase + payStep × (k − 1))
   /* The League (spec 2026-12-01 §4.4–4.5): Elite Four pay per win, every attempt; the Champion's practice exam */
@@ -2496,7 +2509,7 @@ function answerHire(b, i, roll) {
   const q = b.q, foe = b.foes[b.fi], me = activeMon(), right = i === q.ans, chance = hireChance(foe);
   record(q, right); b.q = null; b.hire = false; b.turn = right ? "def" : "atk";   // a hire uses your attack turn (a wrong one was already hit)
   let taken = 0, signed = false, where = null;
-  if (!right) { b.noMiss = false; deckFor(b.ch).miss(q.base); taken = foeDmg(foe); me.hp = Math.max(0, me.hp - taken); }
+  if (!right) { b.noMiss = false; deckFor(b.ch).miss(q.base); taken = foeDmg(foe, me); me.hp = Math.max(0, me.hp - taken); }
   else if (roll < chance) { where = addHired(Object.assign(mkMon(foe.sp, foe.lvl), foe.shiny ? { shiny: true } : {})); signed = !!where; }
   return { right, signed, taken, where, chance, explain: q.e, ans: q.ans, opts: q.opts };
 }
@@ -3692,7 +3705,7 @@ function newSeed() { const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; f
 function newState() {
   return { v: 3, seed: newSeed(), map: "home", x: 3, y: 4, dir: "down", team: [], bag: {}, pages: { 12: Array(6).fill(false), 13: Array(6).fill(false), 14: Array(6).fill(false), 17: Array(6).fill(false), 18: Array(6).fill(false) },
            scraps: 0, scrapsByChapter: {13:0,14:0,17:0,18:0}, flags: {}, puzzles: {}, stats: {}, badge: 0, active: 0, starter: null, decks: {},
-           money: ECON.startMoney, journal: {seen:[],hired:[]}, bench: [], tower: { best: 0, runs: 0, draft: 0 },
+           money: ECON.startMoney, journal: {seen:[],hired:[]}, bench: [], tower: { best: 0, runs: 0, draft: 0 }, travel: { visited: [], return: "hollow", vipWins: 0 },
            league: { reached: false, wins: 0, best: 0, last: null, hof: [] } };
 }
 const G = newState();
@@ -4361,7 +4374,7 @@ function makeDeck(qs, st) {
 /** A League deck: the chapter's difficulty 2–3 questions, saved as G.decks["L" + ch]. */
 function leagueDeck(ch) { const D = G.decks || (G.decks = {}), k = "L" + ch; return makeDeck(POOLS[ch]().filter(q => q.d >= 2), D[k] || (D[k] = newDeckState(G.seed + "|" + k))); }
 /** The deck a battle draws from: League decks in Elite fights, the chapter deck elsewhere. */
-function battleDeck(b) { return b.kind === "elite" ? leagueDeck(b.ch) : deckFor(b.ch); }
+function battleDeck(b) { return b.kind === "elite" || b.leagueQuestions ? leagueDeck(b.ch) : deckFor(b.ch); }
 function deckFor(ch) { const D = G.decks || (G.decks = {}); return makeDeck(POOLS[ch](), D[ch] || (D[ch] = newDeckState(G.seed + "|deck" + ch))); }
 function prepQ(q, r) {
   if (q.kind === "tf") return { ...q, base: q, opts: ["True", "False"], ans: q.tf ? 0 : 1 };
@@ -4379,12 +4392,13 @@ function startBattle(o) {
   rememberCreature(o.foes[0].sp);
   saveGame(); // checkpoint the encounter tile before B disables saving
   G.active = Math.max(0, firstAlive());
-  const ch = o.kind === "elite" || o.kind === "draft" ? foeChapter(o.foes[0]) : o.ch || 12;
+  const ch = o.kind === "elite" || o.kind === "draft" || o.mixed ? foeChapter(o.foes[0]) : o.ch || 12;
   B = { kind: o.kind, foes: o.foes.map(f => ({ ...f })), fi: 0, ch, scene: typeof darkMap === "function" && darkMap(G.map) ? (G.map.startsWith("spire") ? "haunt" : "cave") : (MAPS[G.map] && MAPS[G.map].biome) || "meadow", onEnd: o.onEnd || null, noMiss: true, name: o.name || "",
         phase: "msg", q: null, sa: null, hand: null, fx: { wipe: 26, flash: 0, knock: 0, hurt: 0 },
         saDeck: o.kind === "leader" ? shuffle(SA_POOLS[ch](), rng("sa")) : null, saI: 0,
         fillDeck: o.kind === "leader" ? shuffle(GYM_FILLS[ch] || [], rng("fill")) : null, fillI: 0, leaderPromptN: 0,
         member: o.member, pay: o.pay || 0, contracts: o.contracts || 0, respawn: o.respawn || null, aceSA: null,
+        mixed: !!o.mixed, leagueQuestions: !!o.leagueQuestions,
         turn: "atk", atkType: null, foeType: null };   // card battles alternate: your attack, then the foe's (you defend)
   B.foes.forEach(f => delete f.shiny);   // trainer creatures are never shiny
   if (o.kind === "wild" && SHINY_ROLL() < ECON.shinyChance) { B.foes[0].shiny = true; B.fx.sparkle = 70; rememberShiny(B.foes[0].sp); checkpointJournal(); }
@@ -4403,7 +4417,7 @@ function answerMove(b, i) {
   if (!right) { b.noMiss = false; battleDeck(b).miss(q.base); }
   b.q = null;
   if (b.turn === "def") {   // the foe's attack: a right answer blocks it
-    const t = b.foeType || foeAttackType(foe), eff = foeEff(t, me), taken = right ? 0 : Math.max(1, Math.round(foeDmg(foe) * eff));
+    const t = b.foeType || foeAttackType(foe), eff = foeEff(t, me), taken = right ? 0 : Math.max(1, Math.round(foeDmg(foe, me) * eff));
     me.hp = Math.max(0, me.hp - taken); b.turn = "atk"; b.foeType = null;
     return { right, defend: true, dmg: 0, taken, atkType: t, eff, explain: q.e, ans: q.ans, opts: q.opts, lvl: false, match: false };
   }
@@ -4422,14 +4436,14 @@ function answerSA(b, text) {
   let dmg = 0, taken = 0, lvl = false;
   const notes = !!b.notesUsed; b.notesUsed = false; b.notesOpen = false;   // NOTES resets for the next question
   if (b.kind === "elite") b.aceSA = "done";
-  if (hit) { dmg = attackDmg(me, b.ch, score10 / 10 * (notes ? 0.5 : 1)); foe.hp = Math.max(0, foe.hp - dmg); lvl = gainXP(me); }
-  else { b.noMiss = false; taken = foeDmg(foe); me.hp = Math.max(0, me.hp - taken); }
+  if (hit) { dmg = attackDmg(me, b.ch, score10 / 10 * (notes ? 0.5 : 1), null, foe); foe.hp = Math.max(0, foe.hp - dmg); lvl = gainXP(me); }
+  else { b.noMiss = false; taken = foeDmg(foe, me); me.hp = Math.max(0, me.hp - taken); }
   b.sa = null;
   return { score10, hit, dmg, taken, items: g.items, words: g.words, model: sa.model, lvl, match: typeMatches(me, b.ch), notes, kind: sa.kind || "short" };
 }
 function useBook(b) {
   if (!b || b.kind === "leader") return false;
-  const me = activeMon(), foe = b.foes[b.fi], taken = foeDmg(foe);
+  const me = activeMon(), foe = b.foes[b.fi], taken = foeDmg(foe, me);
   me.hp = Math.max(0, me.hp - taken);
   const after = () => { b.fx.hurt = 14; hudUpdate(); bmsg([`While you read, ${monName(foe).toUpperCase()} hit ${monName(me).toUpperCase()} for ${taken}!`], () => me.hp <= 0 ? meFainted() : showQuestion()); };
   if (typeof openBook === "function") openBook(after, { battle: true }); else after();
@@ -4475,7 +4489,7 @@ function foeFainted() {
   const foe = B.foes[B.fi];
   if (B.fi + 1 < B.foes.length) {
     B.fi++; const nf = B.foes[B.fi]; rememberCreature(nf.sp); checkpointJournal(); hudUpdate(); rosterMarkNext(); B.turn = "atk"; B.foeType = null; B.atkType = null;
-    if (B.kind === "elite" || B.kind === "draft") B.ch = foeChapter(nf);
+    if (B.kind === "elite" || B.kind === "draft" || B.mixed) B.ch = foeChapter(nf);
     const lines = [`${monName(foe).toUpperCase()} is out of energy!`, `${B.name} sent out ${monName(nf).toUpperCase()}!`];
     if (notesLocked(B)) { B.notesOpen = false; lines.push(`${B.name}'s ${monName(nf).toUpperCase()} used NOTES LOCK! Your notes are sealed for the rest of this battle.`); }
     return bmsg(lines, () => { hudBuild(); nextTurn(); });
@@ -4485,13 +4499,14 @@ function foeFainted() {
 function meFainted() {
   const me = activeMon(), k = firstAlive(); B.turn = "atk"; B.foeType = null; B.atkType = null;
   if (k >= 0) { G.active = k; return bmsg([`${monName(me).toUpperCase()} is out of energy!`, `Go, ${monName(activeMon()).toUpperCase()}!`], () => { hudBuild(); nextTurn(); }); }
-  bmsg([`${monName(me).toUpperCase()} is out of energy!`, B.kind === "elite" ? "Your whole team needs a break. You return to the League lobby…" : B.kind === "draft" ? "Your rentals are out of energy. The Draft Day run is over." : "Your whole team needs a break. You hurry back to the Wellness Center…"], () => endBattle({ won: false }));
+  bmsg([`${monName(me).toUpperCase()} is out of energy!`, B.kind === "elite" ? "Your whole team needs a break. You return to the League lobby…" : B.kind === "draft" ? "Your rentals are out of energy. The Draft Day run is over." : B.kind === "vip" ? "Dr. S. Man laughs as the cabin attendant restores your team…" : "Your whole team needs a break. You hurry back to the Wellness Center…"], () => endBattle({ won: false }));
 }
 /* Pay for a trainer, rival, or leader win; trainers and rivals also drop a scrap while that chapter's page 5 is missing.
    Returns the lines to show. A scrap that completes page 5 is announced here, not by the wild-battle page popup. */
 function trainerWinLines() {
   if (B.kind === "draft") return draftWinLines();
   if (B.kind === "elite") { earn(B.pay); const reward = grantContracts(B.contracts); return [`${B.name} paid you $${B.pay} and ${reward.granted} contract${reward.granted === 1 ? "" : "s"}!`, ...reward.lines]; }
+  if (B.kind === "vip") { earn(B.pay); const reward = grantContracts(B.contracts); return [`VIP challenge cleared: $${B.pay} and ${reward.granted} contract${reward.granted === 1 ? "" : "s"}!`, ...reward.lines]; }
   const pay = trainerPay(B.foes, B.kind), lines = [`${B.name} paid you $${pay}!`]; earn(pay);
   if (B.kind !== "leader" && !G.pages[B.ch][4]) {
     addScrap(B.ch); lines.push(`${B.name} dropped a Chapter ${B.ch} handbook scrap! (${Math.min(chapterScraps(B.ch), 3)}/3)`);
@@ -4529,7 +4544,13 @@ function typeHandHTML(b) {
   const me = activeMon(), foe = b.foes[b.fi], ts = monTypes(me);
   return `<div class="types" id="typeHand"><span class="tl">Type card${ts.length > 1 ? " — tap one" : ""}:</span>${ts.map(t => {
     const e = typeEff(t, foe), m = TYPES[t].ch === b.ch;
-    return `<button type="button" class="tcard tt-${t}${b.atkType === t ? " sel" : ""}" data-type="${t}">${TYPES[t].icon} ${TYPES[t].name}${m ? " ×1.5" : ""}${e !== 1 ? ` ×${e === 0.5 ? "½" : e === 0.25 ? "¼" : e}` : ""}</button>`; }).join("")}${ts.length > 1 && !b.atkType ? `<span class="tl">random if none</span>` : ""}${ts.length > 1 && typeof isDesktop === "function" && $("app") && $("app").classList.contains("desk") ? `<span class="tl">T to switch</span>` : ""}</div>`;
+    return `<button type="button" class="tcard tt-${t}${b.atkType === t ? " sel" : ""}" data-type="${t}">${TYPES[t].icon} ${TYPES[t].name}${m ? " ×1.5" : ""}${e !== 1 ? ` ×${e === 0.5 ? "½" : e === 0.25 ? "¼" : e}` : ""}</button>`; }).join("")}${levelEdgeHTML(me, foe)}${ts.length > 1 && !b.atkType ? `<span class="tl">random if none</span>` : ""}${ts.length > 1 && typeof isDesktop === "function" && $("app") && $("app").classList.contains("desk") ? `<span class="tl">T to switch</span>` : ""}</div>`;
+}
+/** A compact, visible explanation of the current level advantage. */
+function levelEdgeHTML(me, foe, defense = false) {
+  const mult = defense ? levelEdge(foe, me) : levelEdge(me, foe);
+  if (Math.abs(mult - 1) < 0.001) return `<span class="lvledge">Levels even ×1.00</span>`;
+  return `<span class="lvledge ${mult > 1 ? "boost" : "guard"}">${defense && mult < 1 ? "Level guard" : mult > 1 ? "Level boost" : "Level gap"} ×${mult.toFixed(2)}</span>`;
 }
 /** The answer cards glow when the attack gets ×1.5: the chosen type card matches the chapter, or (none chosen) any type does. */
 function cardGlow() { return B.atkType ? TYPES[B.atkType].ch === B.ch : typeMatches(activeMon(), B.ch); }
@@ -4565,7 +4586,7 @@ function showQuestion(note) {
   const box = $("box"); if (box) box.onclick = null;
   const t = TYPES[CHAPTER_TYPE[B.ch]], def = B.turn === "def" && B.kind !== "exam" && !B.hire, foe = B.foes[B.fi];
   if (def && !B.foeType) B.foeType = foeAttackType(foe);
-  const defNote = def ? `<div class="note defn">⚔ ${escH(monName(foe).toUpperCase())} readies a ${TYPES[B.foeType].name.toUpperCase()} attack${effLabel(foeEff(B.foeType, me), "against you")}! Answer right to block it.</div>` : "";
+  const defNote = def ? `<div class="note defn">⚔ ${escH(monName(foe).toUpperCase())} readies a ${TYPES[B.foeType].name.toUpperCase()} attack${effLabel(foeEff(B.foeType, me), "against you")}! ${levelEdgeHTML(me, foe, true)} Answer right to block it.</div>` : "";
   boxHTML(`${defNote}${note ? `<div class="note">${note}</div>` : ""}<div class="bq"><span class="qch">${B.kind === "exam" ? `Q${EXAM.i + 1}/${EXAM.items.length} · ` : ""}Ch ${B.ch} · p.${q.p}</span>${escH(q.q)}</div>
     <div id="hand"></div>${def || B.hire || B.kind === "exam" ? "" : typeHandHTML(B)}<div class="res" id="res" hidden></div>
     <div class="bbar">${B.hire ? "" : `${def ? "" : hireButton()}<button data-act="team">TEAM</button><button data-act="bag">BAG</button>${B.kind === "exam" ? "" : `<button data-act="book">BOOK</button>`}${B.kind === "wild" ? `<button data-act="run">RUN</button>` : ""}${B.kind !== "exam" && !q.struck && bagCount("marker") && q.opts.length === 4 ? `<button data-act="marker">HIGHLIGHT ×${bagCount("marker")}</button>` : ""}`}</div>`);
@@ -4607,7 +4628,7 @@ function showSA() {
   const b = B, sa = b.sa || (b.sa = b.kind === "leader" ? nextLeaderPrompt(b) : b.saDeck[b.saI++ % b.saDeck.length]);
   const fill = sa.kind === "fill"; b.phase = "sa"; b.hand = null;
   const box = $("box"); if (box) box.onclick = null;
-  boxHTML(`<div class="bq"><span class="qch">${b.kind === "exam" ? `Q${EXAM.i + 1}/${EXAM.items.length} · ` : ""}Ch ${b.ch} · ${b.kind === "elite" ? "Elite ace" : b.kind === "exam" ? "Exam short answer" : fill ? "Leader · Fill in the blank" : "Leader · Short answer"} · p.${sa.p}</span>${escH(sa.q)}</div>
+  boxHTML(`${b.kind === "exam" ? "" : `<div class="levelrow">${levelEdgeHTML(activeMon(), b.foes[b.fi])}</div>`}<div class="bq"><span class="qch">${b.kind === "exam" ? `Q${EXAM.i + 1}/${EXAM.items.length} · ` : ""}Ch ${b.ch} · ${b.kind === "elite" ? "Elite ace" : b.kind === "exam" ? "Exam short answer" : fill ? "Leader · Fill in the blank" : "Leader · Short answer"} · p.${sa.p}</span>${escH(sa.q)}</div>
     ${fill ? '<input id="saText" type="text" autocomplete="off" spellcheck="true" placeholder="Type the missing term or phrase.">' : '<textarea id="saText" rows="5" placeholder="Explain the idea in your own words. A sentence or two (6+ words) is enough."></textarea>'}
     <div class="sarow"><span id="wc">${fill ? "Focused recall" : "0 words"}</span><button id="saGo" class="go">Answer ▶</button></div>
     <ul class="notes" id="notesList" hidden></ul>
@@ -4704,7 +4725,7 @@ function hudBuild() {
   let hud = $("hud"); if (!hud) { hud = document.createElement("div"); hud.id = "hud"; wrap.appendChild(hud); }
   const foe = B.foes[B.fi], me = activeMon();
   const plate = (m, who) => `<div class="plate ${who}"><div class="pn">${escH(monName(m))}${shinyMark(m)} <span>Lv${m.lvl}</span></div>${monTypeTags(m)}
-    <div class="hp"><i class="ghost"></i><i class="cur"></i></div>${who === "me" ? `<div class="hpn"><span class="hpv">${m.hp}</span>/${m.max}</div>` : ""}</div>`;
+    <div class="hp"><i class="ghost"></i><i class="cur"></i></div>${who === "me" ? `<div class="hpn"><span class="hpv">${m.hp}</span>/${m.max} · <span class="xpv">XP ${m.xp}/${ECON.level.xpPerLevel}</span></div>` : ""}</div>`;
   hud.innerHTML = plate(foe, "foe") + plate(me, "me") + battleRosters(B) + `<div id="dmg"></div>`;
   hudUpdate(true); rosterPlace(hud);
 }
@@ -4714,7 +4735,7 @@ function hudUpdate(instant) {
     const g = p.querySelector(".ghost"), c = p.querySelector(".cur");
     if (instant) { g.style.transition = c.style.transition = "none"; } else { g.style.transition = c.style.transition = ""; }
     c.style.width = w; g.style.width = w; c.classList.toggle("low", m.hp / m.max < 0.25);
-    const v = p.querySelector(".hpv"); if (v) v.textContent = m.hp; };
+    const v = p.querySelector(".hpv"); if (v) v.childNodes[0].nodeValue = m.hp; const xp = p.querySelector(".xpv"); if (xp) xp.textContent = `XP ${m.xp}/${ECON.level.xpPerLevel}`; };
   set(".plate.foe", B.foes[B.fi]); set(".plate.me", activeMon()); rosterUpdate(B);
 }
 function hudClear() { const h = $("hud"); if (h) h.remove(); }
@@ -4973,6 +4994,28 @@ const PAGE_HINTS = { 1: "Director Vesta, Onboarding Office", 2: "Wellness Center
                      4: "Beat Cliff on Probation Path", 5: "Scraps from wild creatures and trainers", 6: "Beat both Probation Path trainers" };
 const PLAYLOG = [];
 let SPOT = null, QUIZ = null, BOOK = null, TITLE_ON = false, scrapPageNew = false;
+/** Dr. S. Man's story beats, kept together so the mystery, confession, and ending cannot contradict one another. */
+const DR_S_MAN_STORY = Object.freeze({
+  opening: ["Welcome to ONBOARD HOLLOW!", "Last night, someone used the storm as cover to scatter the Total Rewards Handbook notes across the region.",
+    "Director Vesta needs a new hire to recover them before the exam. That's you.", "Head out the door and find the Onboarding Office — the big building to the north-east.",
+    "Controls: D-pad to walk, A to talk or read, START for TEAM / BOOK / SAVE."],
+  spireReveal: ["DR. S. MAN: At last. I used the storm as cover.", "DR. S. MAN: I scattered the handbook notes so you would fail the exam.",
+    "DR. S. MAN: My Financial Fallout will test both chapters you have reached. Survive, and perhaps you will earn a full-syllabus rematch."],
+  spireDefeat: ["DR. S. MAN: You survived my restructuring? Inconceivable.", "DR. S. MAN: You have already recovered too many of my scattered notes.",
+    "DR. S. MAN: Take $400 and three unsigned contracts. After you beat the Elite Four, find my VIP cabin on the Compensation Rail.",
+    "There I will quiz you on every chapter. You got $400 and 3 contracts!"],
+  spireAfter: ["DR. S. MAN: Enjoy the silence. Beat the Elite Four, then look for my VIP cabin on the train.",
+    "DR. S. MAN: I still expect those scattered notes to fail you when the whole syllabus arrives at once."],
+  vipChallenge: ["DR. S. MAN: I scattered your notes to make you fail. Yet you insist on reviewing them in every train car.",
+    "DR. S. MAN: Five creatures. Five chapters. Every car is a different kind of Financial Fallout."],
+  vipWinBeforeExam: ["DR. S. MAN: Impossible. You survived every chapter of my Financial Fallout!",
+    "DR. S. MAN: Perhaps hunting my notes taught you something. The Champion exam will settle it."],
+  vipAfterExam: ["DR. S. MAN: Your Champion result proved what I refused to see: collecting the notes made you study harder.",
+    "DR. S. MAN: Board my full-syllabus review again. This time, the challenge is deliberate."],
+  vipWinAfterExam: ["DR. S. MAN: Every rematch proves it. Scattering the notes created a stronger student, not a failing one."],
+  examEnding: ["A black-and-gold message flickers across the exam screen.", "DR. S. MAN: I scattered the handbook notes to make you fail.",
+    "DR. S. MAN: Collecting the notes forced you to study harder, and you aced the exam.", "DR. S. MAN: My sabotage defeated itself. I admit it."],
+});
 
 /** The Cafeteria Gym opens at ECON.gymPages of the six Chapter 12 pages (spec §5.3). */
 function gymDoorOpen() { return pagesHave() >= ECON.gymPages; }
@@ -4994,7 +5037,7 @@ function defineMaps() {
     warps: [{ x: 3, y: 4, to: "home", tx: 3, ty: 6 }, { x: 14, y: 4, to: "office", tx: 4, ty: 6 }, { x: 3, y: 11, to: "records", tx: 4, ty: 6 },
             { x: 16, y: 11, to: "wellness", tx: 4, ty: 6 }, { x: 9, y: 17, to: "path", tx: 5, ty: 1 }],
     signs: [{ x: 7, y: 7, text: ["ONBOARD HOLLOW — where every career starts.", "North-east: Onboarding Office. South-west: Records Shed. South-east: Wellness Center."] }],
-    npcs: [{ id: "villager1", x: 12, y: 8, spr: "villager1", dir: "down", text: ["The storm blew handbook pages everywhere. One landed in the Wellness Center storeroom!"] },
+    npcs: [{ id: "villager1", x: 12, y: 8, spr: "villager1", dir: "down", text: ["Those handbook pages were scattered too neatly for the storm to do it. One turned up in the Wellness Center storeroom!"] },
            { id: "villager2", x: 5, y: 14, spr: "villager2", dir: "right", text: ["Benefits are about 30 cents of every compensation dollar. My manager says that a lot."] },
            { id: "aide", x: 9, y: 16, spr: "aide", dir: "up", hideIf: () => G.team.length > 0,
              text: ["Hold up! Director Vesta wants to see you before you head out.", "The Onboarding Office is the big building to the north-east."] }] };
@@ -5158,7 +5201,7 @@ function askCards(q, title, onResult) {
 /* ---------------- people ---------------- */
 function monImg(sp, size = 96, pal) { const c = spriteCanvas(sp, pal ? { pal } : {}); return c ? `<img class="mon" src="${c.toDataURL()}" width="${size}" height="${size}" alt="">` : ""; }
 function talkVesta() {
-  if (!G.team.length) return say(["DIRECTOR VESTA: Welcome aboard! I'm Director Vesta.", "Last night's storm tore the Total Rewards Handbook apart. Its pages are all over the region.",
+  if (!G.team.length) return say(["DIRECTOR VESTA: Welcome aboard! I'm Director Vesta.", "Someone used last night's storm as cover to scatter the Total Rewards Handbook notes across the region.",
     "Your first assignment: rebuild Chapter 12, Employee Benefits. Collect four of its six pages, then prove it at the Cafeteria Gym.",
     "You'll need a partner. Three offer letters are on the counter. Pick one!"]);
   if (!gymDoorOpen()) return say([`DIRECTOR VESTA: You have ${pagesHave()}/6 Chapter 12 pages.`, "Check the BOOK (START ▸ BOOK). Every missing page tells you where to look."]);
@@ -5173,7 +5216,7 @@ function chooseStarter(sp) {
   const rv = rivalStarter(sp), fresh = grantPage(1, "vesta");
   say([`You hired ${SPECIES[sp].name.toUpperCase()}! ${monTypeTags({ sp })} ${SPECIES[sp].name} hits harder on Chapter ${monTypes({ sp }).map(t => TYPES[t].ch).join(" and ")} questions.`,
        `CLIFF: Then I'll take ${SPECIES[rv].name.toUpperCase()}!`, "CLIFF: See you on Probation Path. Last one to the gym does payroll!",
-       "DIRECTOR VESTA: Here's the one page I saved from the storm. Read it — every page you find goes in your BOOK.",
+       "DIRECTOR VESTA: Here's the one note I recovered after the storm. Read it — every page you find goes in your BOOK.",
        "DIRECTOR VESTA: Your four moves in a battle are four answers. Tap a card to raise it, tap again to play it."], () => {
     G.flags.cliffLeft = true; if (fresh) showPage(1);
   });
@@ -5274,6 +5317,7 @@ function bindWorld() {
   if (typeof bindInteriors === "function") bindInteriors();
   if (typeof bindAdditions === "function") bindAdditions();
   if (typeof bindGarden === "function") bindGarden();
+  if (typeof bindTrain === "function") bindTrain();
   bindDiscovery();
 }
 /* run after the current input/step finishes, so the text box opens on a clean frame */
@@ -5360,6 +5404,7 @@ function drawMapExtras(g, map, cx, cy) {
   if (typeof hazardMapExtras === "function") hazardMapExtras(g, map, T);
   if (typeof gardenMapExtras === "function") gardenMapExtras(g, map, T);
   if (typeof leagueMapExtras === "function") leagueMapExtras(g, map, T);
+  if (typeof trainMapExtras === "function") trainMapExtras(g, map, T);
   if (typeof drawSecrets === "function") drawSecrets(g, map, cx, cy);
   drawDiscovery(g,map,cx,cy);
   if (typeof drawFootprints === "function") drawFootprints(g, cx, cy);   // under the actors
@@ -5385,15 +5430,14 @@ function newGame(onCancel) {
 function beginNewGame() {
   Object.assign(G, newState()); TITLE_ON = false; applyDiscoveryLook();
   // setItem replaces the previous save atomically at the first successful checkpoint.
-  say(["Welcome to ONBOARD HOLLOW!", "Last night a storm tore the Total Rewards Handbook apart. Its pages are scattered across the region.",
-       "Director Vesta needs a new hire to rebuild it. That's you.", "Head out the door and find the Onboarding Office — the big building to the north-east.",
-       "Controls: D-pad to walk, A to talk or read, START for TEAM / BOOK / SAVE."]);
+  say(DR_S_MAN_STORY.opening);
 }
 function howToPlay(then) {
   say(["HOW TO PLAY", "Each chapter is a gym. Collect four of that chapter's six handbook pages to open the gym: solve puzzles, beat trainers and your rival, and win scraps from wild creatures.",
        "Battles take turns. On your turn, your four moves are four answers: tap a card to raise it, tap again to play it. A right answer hits; a wrong one misses.",
        "On the foe's turn it readies an attack. Answer right to block it; a wrong answer lets it hit. Every miss shows the right answer.",
-       "Types match chapters (✿ Perk = Ch 12). Pick a type card under the answers: a type that matches the question's chapter hits 1.5× harder, and types are strong (×2) or weak (×½) against each other. Check the Spreadsheet for each creature's matchups.", "Gym leaders alternate fill-in-the-blank recall with short explanations. NOTES and BOOK stay available as half-power study help."], then);
+       "Levels matter on both sides: every level of advantage changes damage dealt and received by 4%, up to the shown cap. Correct answers earn visible XP; three XP raises a level.",
+       "Types match chapters (✿ Perk = Ch 12). Pick a type card under the answers: a type that matches the question's chapter hits 1.5× harder, and types are strong (×2) or weak (×½) against each other. Financial Fallout is the ghostly Chapter 18 type. Check the Spreadsheet for matchups.", "Gym leaders alternate fill-in-the-blank recall with short explanations. NOTES and BOOK stay available as half-power study help."], then);
 }
 function startGame() {
   bindWorld(); startLoop(); bindDesktop(); applyLayout(); TITLE_ON = true;
@@ -5463,7 +5507,7 @@ function invKey(k) {
   if (d) { INV.focus = (INV.focus + d + rows.length) % rows.length; rows.forEach((b, i) => b.classList.toggle("on", i === INV.focus)); }
 }
 /* One creature as a line of text. */
-function monLine(m, i) { return `${escH(monName(m))}${shinyMark(m)} Lv${m.lvl} ${monTypeTags(m)} ${m.hp}/${m.max} HP${i === 0 ? " · <b>lead</b>" : ""}`; }
+function monLine(m, i) { return `${escH(monName(m))}${shinyMark(m)} Lv${m.lvl} · XP ${m.xp}/${ECON.level.xpPerLevel} ${monTypeTags(m)} ${m.hp}/${m.max} HP${i === 0 ? " · <b>lead</b>" : ""}`; }
 function drawInventory() {
   closeInvEl(); if (!INV) return;
   const el = document.createElement("div"); el.id = "inv"; const acts = [];
@@ -5920,24 +5964,24 @@ const SPIRE_WILD = { rate: 12, table: [["seveyerance", 9, 12, 34], ["pinkslip", 
 const SPIRE_LEGEND = Object.assign({}, IN_LEGEND, { "_": "spire_floor", ",": "haunt", "+": "grave", "o": "grave_round", "x": "grave_broken", "U": "stair_up", "N": "stair_down" });
 const SPIRE_SOLID = IN_SOLID + "+ox";
 
-/** Talk to (or be spotted by) a laid-off employee: a Chapter 13 battle; the boss also pays $400 and 3 contracts once. */
+/** Talk to (or be spotted by) a laid-off employee; Dr. S. Man mixes Chapters 12 and 13 and grants the boss reward once. */
 function startSpireTrainer(npc) {
   const t = npc.trainer;
+  if (npc.id === "drsman" && G.flags.spireCleared) return say(DR_S_MAN_STORY.spireAfter);
   if (G.flags[t.flag]) return say(t.after || [`${t.name}: Go on. The view from the top is all I have left.`]);
-  say(t.pre, () => startBattle({ kind: t.kind || "trainer", name: t.name, ch: 13, foes: trainerTeam(t), onEnd: res => {
+  const isBoss = npc.id === "drsman", foes = isBoss ? t.team.map(([sp, lvl, quizCh]) => Object.assign(mkMon(sp, lvl), { quizCh })) : trainerTeam(t);
+  say(t.pre, () => startBattle({ kind: t.kind || "trainer", mixed: isBoss, name: t.name, ch: 13, foes, onEnd: res => {
     if (!res.won) return;
     G.flags[t.flag] = true;
-    if (npc.id === "morrow") {
+    if (isBoss) {
       G.flags.spireCleared = true; earn(400); addItem("contract", 3); saveGame();   // reward first, then the lines
-      return say(["FORMER VP MORROW: …You answered like someone who reads the plan documents. I never did.",
-        "MORROW: Take my severance: $400 and three unsigned contracts. Hire someone who deserves a second chance.",
-        "You got $400 and 3 contracts!"]);
+      return say(DR_S_MAN_STORY.spireDefeat);
     }
     saveGame(); say(t.after || []);
   } }));
 }
 function ghostTrainer(id, x, y, dir, sight, flag, name, team, pre, after, kind) {
-  return { id, x, y, spr: id === "morrow" ? "analyst" : ["intern", "villager1", "villager2"][x % 3], dir, pal: "ghost", script: startSpireTrainer,
+  return { id, x, y, spr: id === "drsman" ? "drsman" : ["intern", "villager1", "villager2"][x % 3], dir, pal: id === "drsman" ? null : "ghost", script: startSpireTrainer,
            trainer: { sight, flag, name, team, pre, after, kind } };
 }
 function defineSpire() {
@@ -5965,12 +6009,15 @@ function defineSpire() {
     rows: ["##########", "#N__x____#", "#_####___#", "#_,,__#o_#", "###_#____#", "#___#_,,_#", "#_o_#____#", "#___###_+#", "#,,______#", "#__x_###_#", "#________#", "##########"],
     warps: [{ x: 1, y: 1, to: "spire2", tx: 1, ty: 2 }],
     signs: [{ x: 1, y: 1, text: ["STAIRS DOWN ↓ · 2F", "The upper office ends here."] }],
-    npcs: [ghostTrainer("morrow", 7, 6, "down", 2, "spireMorrow", "FORMER VP MORROW", [["cardboo", 13], ["seveyerance", 14]],
-      ["FORMER VP MORROW: I signed a hundred layoff notices from this office. Then they sent me one.", "MORROW: Prove you understand what a benefits plan promises, and to whom."],
-      ["MORROW: The spire is quiet now. Thank you."], "rival")] });
+    npcs: [ghostTrainer("drsman", 7, 6, "down", 2, "spireSMan", "DR. S. MAN", [["cardboo", 13, 12], ["seveyerance", 14, 13]],
+      DR_S_MAN_STORY.spireReveal, DR_S_MAN_STORY.spireAfter, "rival")] });
 }
 /** Objective extra: point to the spire after the first badge until its boss is beaten. */
-function objectiveExtras() { return G.badge >= 1 && !G.flags.spireCleared ? ["Optional: climb Severance Spire in Harbor of Plans."] : []; }
+function objectiveExtras() {
+  if (G.badge >= 1 && !G.flags.spireCleared) return ["Optional: climb Severance Spire in Harbor of Plans."];
+  if (G.league?.reached && G.flags.spireCleared && !(G.travel?.vipWins > 0)) return ["Optional: board the Compensation Rail for Dr. S. Man's VIP full-syllabus battle."];
+  return [];
+}
 defineSpire();
 
 /* ============ secrets: the Hollow Tunnel and hidden items — spec §5.14 ============
@@ -6672,6 +6719,7 @@ const ELITE = [
 function leagueOpen() { return G.badge >= 4; }
 /** The chapter a foe's questions come from: its type's chapter, or a random opened chapter if that one is not open. */
 function foeChapter(foe) {
+  if (foe && CHAPTER_ORDER.includes(foe.quizCh) && chapterHasContent(foe.quizCh)) return foe.quizCh;
   const t = SPECIES[foe.sp] && TYPES[SPECIES[foe.sp].type], open = openedChapters();
   if (t && open.includes(t.ch)) return t.ch;
   return open[Math.floor(rng("elitech")() * open.length)] || 12;
@@ -6754,6 +6802,142 @@ function leagueMapExtras(g, map, T) {
     script: () => say(["The League opens after four badges.", `You have ${G.badge}. Win the Statute Badge in the Docket Gym first.`]) });
   SOLID_HOOKS.push((id, x, y) => (id === LEAGUE_ENTRY.map && x === LEAGUE_ENTRY.x && y === LEAGUE_ENTRY.y && !leagueOpen()) ||
     (/^elite[1-4]$/.test(id) && x === 4 && y === 0 && LEAGUE_RUN.at < +id.slice(5)));
+}
+
+/* ============ Compensation Rail: visited-city fast travel and the post-Elite VIP challenge ============
+   Every city has a conductor. One fixed fare reaches any previously visited city. After the Elite Four, the VIP cabin
+   opens for a repeatable, full-syllabus battle with Dr. S. Man, first met at the top of Severance Spire. */
+
+const TRAIN_STOPS = [
+  { id: "hollow", name: "Onboard Hollow", x: 16, y: 15, cx: 17, cy: 15 },
+  { id: "falls", name: "Cafeteria Falls", x: 16, y: 16, cx: 17, cy: 16 },
+  { id: "harbor", name: "Harbor of Plans", x: 16, y: 15, cx: 17, cy: 15 },
+  { id: "town14", name: "Summit Row", x: 16, y: 15, cx: 17, cy: 15 },
+  { id: "town17", name: "Docket Square", x: 16, y: 15, cx: 17, cy: 15 },
+  { id: "town18", name: "Midpoint Market", x: 16, y: 15, cx: 17, cy: 15 }
+];
+const TRAIN_MAP_HOME = {
+  home: "hollow", office: "hollow", wellness: "hollow", storeroom: "hollow", records: "hollow", path: "hollow", tunnel: "hollow", grove12: "hollow",
+  gym: "falls", coverage: "falls",
+  leave13: "harbor", pension13: "harbor", gym13: "harbor", spire1: "harbor", spire2: "harbor", spire3: "harbor", crypt13: "harbor",
+  route14: "town14", paymix14: "town14", ladder14: "town14", gym14: "town14", vault14: "town14",
+  route17: "town17", wagehour17: "town17", eqpay17: "town17", gym17: "town17", frost17: "town17", crypt17: "town17", league: "town17",
+  route18: "town18", laborcost18: "town18", ranges18: "town18", gym18: "town18", dunes: "town18", mine: "town18", ossuary18: "town18"
+};
+
+/** The stop record for a city map id. */
+function trainStop(id) { return TRAIN_STOPS.find(s => s.id === id) || null; }
+/** The city associated with a map, including its nearby routes and interiors. */
+function cityForMap(id) { return trainStop(id)?.id || TRAIN_MAP_HOME[id] || null; }
+/** Record a city visit. `warpTo` saves immediately after the enter-map hook. */
+function visitCity(id) {
+  const city = cityForMap(id); if (!city) return false;
+  G.travel = G.travel || { visited: [], return: "hollow", vipWins: 0 };
+  if (G.travel.visited.includes(city)) return false;
+  G.travel.visited.push(city); return true;
+}
+/** Restore and validate train progress; badge milestones infer definite visits for older saves. */
+function normalizeTravel(raw, state) {
+  raw = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  const definite = ["hollow"];
+  if (state.badge >= 1) definite.push("falls");
+  if (state.badge >= 2) definite.push("harbor");
+  if (state.badge >= 3) definite.push("town14");
+  if (state.badge >= 4) definite.push("town17");
+  if (state.badge >= 5) definite.push("town18");
+  const current = cityForMap(state.map); if (current) definite.push(current);
+  const requested = Array.isArray(raw.visited) ? raw.visited.filter(id => !!trainStop(id)) : [];
+  const visited = [...new Set([...definite, ...requested])];
+  const ret = trainStop(raw.return) ? raw.return : current || visited[visited.length - 1] || "hollow";
+  const vipWins = Number.isInteger(raw.vipWins) && raw.vipWins >= 0 ? Math.min(raw.vipWins, 999999) : 0;
+  return { visited, return: ret, vipWins };
+}
+/** The VIP cabin becomes available as soon as the fourth Elite member is beaten. */
+function vipTrainOpen() { return !!(G.league && G.league.reached); }
+/** Current train choices as data, used by the UI and tests. */
+function trainChoices() {
+  const seen = new Set((G.travel && G.travel.visited) || []), out = TRAIN_STOPS.filter(s => seen.has(s.id) && s.id !== G.map).map(s => ({ kind: "city", stop: s, label: s.name }));
+  if (vipTrainOpen() && G.map !== "viptrain") out.push({ kind: "vip", label: "VIP cabin — Dr. S. Man" });
+  return out;
+}
+/** Pay the fixed fare and travel. Returns "ok", "short", "locked", or "bad". */
+function takeTrain(choice) {
+  if (!choice || !["city", "vip"].includes(choice.kind)) return "bad";
+  if (choice.kind === "vip" && !vipTrainOpen()) return "locked";
+  if (choice.kind === "city" && (!(G.travel?.visited || []).includes(choice.stop.id) || choice.stop.id === G.map)) return "locked";
+  if (!spend(ECON.train.fare)) return "short";
+  if (choice.kind === "vip") {
+    const home = cityForMap(G.map); if (home) G.travel.return = home;
+    warpTo("viptrain", 4, 11); return "ok";
+  }
+  warpTo(choice.stop.id, choice.stop.x, choice.stop.y); return "ok";
+}
+/** Open the station destination menu. */
+function talkTrain() {
+  visitCity(G.map);
+  const choices = trainChoices(), opts = choices.map(c => `${c.label} — $${ECON.train.fare}`).concat(["Stay here"]);
+  menu(opts, i => {
+    if (i < 0 || i >= choices.length) return;
+    const c = choices[i], result = takeTrain(c);
+    if (result === "short") return say([`A ticket costs $${ECON.train.fare}. You have $${G.money}.`]);
+    if (result !== "ok") return say(["That destination is not available yet."]);
+    say([c.kind === "vip" ? "The conductor clips a black-and-gold ticket. The VIP car rolls into a tunnel…" : `All aboard for ${c.stop.name}!`]);
+  }, `COMPENSATION RAIL · Fixed fare $${ECON.train.fare} · Pay $${G.money}`);
+}
+
+/** Build Dr. S. Man's five-opponent, five-chapter VIP team. */
+function drSManVipTeam() {
+  const rows = [["seveyerance", 27, 12], ["pinkslip", 28, 13], ["cardboo", 28, 14], ["parashade", 29, 17], ["seveyerance", 30, 18]];
+  return rows.map(([sp, lvl, quizCh]) => Object.assign(mkMon(sp, lvl), { quizCh }));
+}
+/** Start the repeatable full-syllabus VIP battle, or point the player to the Spire first. */
+function startVipBattle() {
+  if (!G.flags.spireCleared) return say(["DR. S. MAN: We have not been properly introduced at Severance Spire.", "Climb to my office at the top. Then I may consider a rematch."]);
+  G.team.forEach(m => m.hp = m.max);
+  const realized = !!G.flags.drsmanRealized;
+  say(realized ? DR_S_MAN_STORY.vipAfterExam : DR_S_MAN_STORY.vipChallenge, () =>
+    startBattle({ kind: "vip", mixed: true, leagueQuestions: true, name: "DR. S. MAN", foes: drSManVipTeam(), respawn: { map: "viptrain", x: 4, y: 11 },
+      pay: ECON.train.vipPay, contracts: ECON.train.vipContracts, onEnd: res => {
+        if (!res.won) return say(["DR. S. MAN: Markets fall. So did you. Review the explanations and try again."]);
+        G.travel.vipWins = (G.travel.vipWins || 0) + 1; saveGame();
+        say([...(realized ? DR_S_MAN_STORY.vipWinAfterExam : DR_S_MAN_STORY.vipWinBeforeExam), `VIP wins: ${G.travel.vipWins}. The challenge is always open for another review.`]);
+      } }));
+}
+/** Leave the cabin for the last city station. */
+function leaveVipTrain() {
+  const stop = trainStop(G.travel?.return) || trainStop("hollow");
+  warpTo(stop.id, stop.x, stop.y);
+}
+
+/** Define the station conductors and the moving VIP cabin. */
+function defineTrain() {
+  for (const s of TRAIN_STOPS) {
+    const m = MAPS[s.id]; if (!m) continue;
+    m.npcs.push({ id: "train_" + s.id, x: s.cx, y: s.cy, spr: "aide", dir: "left", script: talkTrain });
+    m.signs.push({ x: s.cx, y: Math.max(1, s.cy - 1), text: ["COMPENSATION RAIL", `One fixed $${ECON.train.fare} fare. Return to any city you have visited.`] });
+  }
+  MAPS.viptrain = { name: "Compensation Rail — VIP Cabin", ch: 18, w: 9, h: 14, grass: "", legend: IN_LEGEND, solid: IN_SOLID,
+    rows: ["#########", "#_______#", "#_______#", "#d_____d#", "#d_____d#", "#_______#", "#d_____d#", "#d_____d#", "#_______#", "#d_____d#", "#d_____d#", "#_______#", "#_______#", "#########"],
+    warps: [], signs: [{ x: 1, y: 1, text: ["VIP CABIN", "A private review car for trainers who reached the Champion."] }],
+    npcs: [{ id: "drsmanVip", x: 4, y: 2, spr: "drsman", dir: "down", script: startVipBattle },
+      { id: "vipExit", x: 4, y: 12, spr: "aide", dir: "up", script: () => say(["CONDUCTOR: Return to the last station?"], () => menu(["Leave the train", "Stay"], i => { if (i === 0) leaveVipTrain(); }, "Return to the city?")) }]
+  };
+}
+defineTrain();
+
+/** Draw fast scenery beyond the VIP cabin windows. */
+function trainMapExtras(g, map, T) {
+  if (map !== "viptrain") return;
+  for (const y of [3, 4, 6, 7, 9, 10]) for (const x of [0, 8]) {
+    const [px, py] = T(x, y); g.fillStyle = "#1f2440"; g.fillRect(px + 2, py + 2, 12, 12); g.fillStyle = "#8a5caf";
+    const off = REDUCED ? 0 : frameNo % 12; g.fillRect(px + ((off + y * 3) % 12), py + 5, 5, 2); g.fillStyle = "#f5efff"; g.fillRect(px + ((off * 2 + y) % 12), py + 9, 3, 1);
+  }
+}
+/** Extend enter-map hooks so stations unlock when their cities are reached. */
+function bindTrain() {
+  const base = HOOKS.enterMap;
+  HOOKS.enterMap = id => { if (base) base(id); visitCity(id); };
+  visitCity(G.map);
 }
 
 /* ============ The Champion: a full practice exam with a report card ============
@@ -6879,6 +7063,7 @@ function examFinish(left) {
     earn(R.pay); const reward = grantContracts(R.contracts); L.wins++; L.reached = true;
     lines.push(`${CHAMPION.name}: ${X.points} points. I concede. You are ready for the real exam.`, `You earned $${R.pay} and ${reward.granted} contract${reward.granted === 1 ? "" : "s"}!`, ...reward.lines);
     if (first) { L.hof.push({ date: new Date().toISOString().slice(0, 10), points: X.points, team: G.team.map(m => m.sp) }); L.hof = L.hof.slice(-20); lines.push("Your team enters the HALL OF FAME!"); }
+    if (!G.flags.drsmanRealized) { G.flags.drsmanRealized = true; lines.push(...DR_S_MAN_STORY.examEnding); }
   } else lines.push(X.practice ? "Practice complete. Study the missed pages, then come back for a new exam." : "You left the exam. The Champion will draw new questions next time.");
   L.best = Math.max(L.best || 0, X.practice ? 0 : X.points);
   L.last = normalizeExamReport(rep);
@@ -8286,7 +8471,7 @@ function normalizeSave(raw) {
   if (raw.team !== undefined && (!Array.isArray(raw.team) || raw.team.length > 6)) throw new Error("A save needs at most six teammates.");
   const cleanMon = m => {
     if (!m || !Object.hasOwn(SPECIES,m.sp) || !Number.isInteger(m.lvl) || m.lvl < 1 || m.lvl > MAX_LVL) throw new Error("Invalid creature in save.");
-    const mon = mkMon(m.sp,m.lvl); mon.hp = num(m.hp,0,mon.max,mon.max); mon.xp = num(m.xp,0,2,0); if (m.shiny === true) mon.shiny = true; return mon;
+    const mon = mkMon(m.sp,m.lvl); mon.hp = num(m.hp,0,mon.max,mon.max); mon.xp = num(m.xp,0,ECON.level.xpPerLevel-1,0); if (m.shiny === true) mon.shiny = true; return mon;
   };
   state.team = (raw.team || []).map(cleanMon);
   if (raw.bench !== undefined && (!Array.isArray(raw.bench) || raw.bench.length > ECON.benchMax)) throw new Error(`A save holds at most ${ECON.benchMax} bench creatures.`);
@@ -8307,6 +8492,7 @@ function normalizeSave(raw) {
   else { state.money = ECON.startMoney; state.bag.contract = Math.min(ECON.itemMax, state.bag.contract + ECON.startContracts); }
   state.league = normalizeLeague(raw.league);
   state.tower = {best:num(raw.tower?.best,0,ECON.tower.questions,0),runs:num(raw.tower?.runs,0,999999,0),draft:num(raw.tower?.draft,0,ECON.draft.trainers,0)};
+  state.travel = typeof normalizeTravel === "function" ? normalizeTravel(raw.travel, state) : state.travel;
   state.flags = Object.fromEntries(Object.entries(raw.flags || {}).filter(([k,v]) => /^[a-zA-Z][\w]{0,50}$/.test(k) && typeof v === "boolean"));
   // Only plain JSON survives; exclude prototype keys before retaining puzzle/deck data.
   const clean = x => JSON.parse(JSON.stringify(x || {}), (k,v) => ["__proto__","constructor","prototype"].includes(k) ? undefined : v);
@@ -9603,7 +9789,7 @@ test("economy", "hire spends a contract; a wrong answer gets hit", () => {
     econWild("deduckt", 3); const foe = B.foes[0], me = G.team[0], hp = me.hp;
     if (!startHire(B) || bagCount("contract") !== 1 || !B.hire || !B.q) return "hire did not start";
     const r = answerHire(B, (B.q.ans + 1) % B.q.opts.length, 0);
-    return !r.right && !r.signed && me.hp === hp - foeDmg(foe) && bagCount("contract") === 1 && !B.hire && G.team.length === 1 || "wrong hire result";
+    return !r.right && !r.signed && me.hp === hp - foeDmg(foe, me) && bagCount("contract") === 1 && !B.hire && G.team.length === 1 || "wrong hire result";
   } finally { econReset(); }
 });
 test("economy", "right answer and a good roll signs the creature", () => {
@@ -9975,13 +10161,13 @@ function econReach(fromMap, fx, fy, toMap, tx, ty) {
   }
   return false;
 }
-test("economy", "spire creatures exist with art and Chapter 13 type", () =>
-  ["seveyerance", "pinkslip", "cardboo"].every(id => SPECIES[id] && SPECIES[id].type === "shield" && SPECIES[id].dex && SPR[id] && SPR[id].w === 48 && lintSprite(SPR[id]).errors.length === 0) &&
+test("economy", "spire creatures exist with art and Financial Fallout type", () =>
+  ["seveyerance", "pinkslip", "cardboo"].every(id => SPECIES[id] && SPECIES[id].type === "fallout" && SPECIES[id].dex && SPR[id] && SPR[id].w === 48 && lintSprite(SPR[id]).errors.length === 0) &&
   ["t_spire_floor", "t_haunt", "t_grave", "t_grave_round", "t_grave_broken", "t_stair_up", "t_stair_down"].every(id => SPR[id] && lintSprite(SPR[id]).errors.length === 0) &&
   SPR.t_haunt.anim && PAL.ghost && PAL.ghost.length === 4 || "spire art or species missing");
 test("economy", "spire entrance, floors, and stairs connect", () => {
   econReset({ team: [mkMon("flexmunk", 12)], badge: 1 });
-  const w = MAPS.harbor.warps.find(w => w.to === "spire1"), boss = MAPS.spire3 && MAPS.spire3.npcs.find(n => n.id === "morrow");
+  const w = MAPS.harbor.warps.find(w => w.to === "spire1"), boss = MAPS.spire3 && MAPS.spire3.npcs.find(n => n.id === "drsman");
   return w && w.x === 3 && w.y === 15 && boss && econReach("harbor", 3, 16, "spire3", boss.x - 1, boss.y) && econReach("spire3", 1, 2, "harbor", 3, 16) || "spire not connected";
 });
 test("economy", "spire maps are Chapter 13 with only spooky wild creatures", () =>
@@ -10001,11 +10187,11 @@ test("economy", "spire floors have distinct layouts, stair directions, and varie
     chars.some(s => s.includes("U")) && chars.some(s => s.includes("N")) && /STAIRS.*UP/i.test(signs) && /STAIRS.*DOWN/i.test(signs) ||
     `dims ${dims.join(", ")}; signs ${signs}`;
 });
-test("economy", "laid-off employees draw in the ghost palette and battle on Chapter 13", () => {
+test("economy", "laid-off employees use the ghost palette while Dr. S. Man has his own sprite", () => {
   useFakeClock();
   try {
     const npcs = ["spire1", "spire2", "spire3"].flatMap(id => MAPS[id].npcs.filter(n => n.trainer));
-    if (npcs.length !== 4 || !npcs.every(n => n.pal === "ghost")) return "need four ghost-palette trainers";
+    if (npcs.length !== 4 || npcs.filter(n => n.id !== "drsman").some(n => n.pal !== "ghost") || !npcs.find(n => n.id === "drsman" && n.spr === "drsman")) return "trainer palettes or villain sprite wrong";
     econReset({ team: [mkMon("flexmunk", 12)], badge: 1, map: "spire1" }); bindWorld();
     HOOKS.spotted(npcs[0]); for (let i = 0; i < 10 && UI.mode === "text"; i++) advanceText();
     const ch = B && B.ch; return ch === 13 || "spotted spire trainer used chapter " + ch;
@@ -10015,7 +10201,7 @@ test("economy", "spire boss reward is granted once and saved first", () => {
   useFakeClock();
   try {
     econReset({ team: [mkMon("flexmunk", 14)], badge: 1, money: 0, bag: { contract: 0 }, map: "spire3", x: 4, y: 2 }); bindWorld();
-    const boss = MAPS.spire3.npcs.find(n => n.id === "morrow"); boss.script(boss);
+    const boss = MAPS.spire3.npcs.find(n => n.id === "drsman"); boss.script(boss);
     for (let i = 0; i < 10 && UI.mode === "text"; i++) advanceText();
     if (!B) return "boss battle did not start"; B.foes.forEach(f => f.hp = 1); econWin();
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}"), pay = trainerPay([mkMon("cardboo", 13), mkMon("seveyerance", 14)], "rival");
@@ -11415,7 +11601,8 @@ test("league", "the League opens at four badges", () => {
 
 test("league", "Elite Four questions follow the creature on the field", () => {
   if (typeof leagueOpen === "undefined") return "leagueOpen is not defined";
-  lgReset();
+  // Keep the ace alive past its separate opening short answer so its type-based card chapter is always observed.
+  lgReset({ team: [mkMon("flexmunk", 20), mkMon("coverdillo", 20), mkMon("ibexec", 20)] });
   startBattle({ kind: "elite", name: "TEST ELITE", member: 0, foes: [mkMon("flexmunk", 24), mkMon("coverdillo", 24), mkMon("quotapus", 24), mkMon("tallyram", 24), mkMon("equalynx", 25)] });
   const want = [12, 13, 14, 18, 17], seen = {}, easy = [];
   const out = lgPlay(true, b => { if (b.phase === "question" && b.q) { (seen[b.fi] = seen[b.fi] || new Set()).add(b.ch); if (b.q.d < 2) easy.push(b.q.id); if (b.q.ch !== b.ch) easy.push("wrong chapter " + b.q.id); } });
@@ -11426,7 +11613,7 @@ test("league", "Elite Four questions follow the creature on the field", () => {
 
 test("league", "each ace asks one short answer with NOTES locked", () => {
   if (typeof leagueOpen === "undefined") return "leagueOpen is not defined";
-  lgReset();
+  lgReset({ team: [mkMon("flexmunk", 25), mkMon("coverdillo", 25), mkMon("ibexec", 25)] });
   startBattle({ kind: "elite", name: "TEST ELITE", member: 0, foes: [mkMon("flexmunk", 24), mkMon("equalynx", 25)] });
   let sas = 0, checked = false, after = "";
   const out = lgPlay(true, b => {
@@ -11605,6 +11792,7 @@ test("exam", "35 points wins and 34.9 does not", () => {
     const m0 = G.money;
     e = exPlay((n, b) => b.phase === "sa" ? "s:10" : n < 8 ? exWrong(n, b) : exRight(n, b)); if (e) return e;
     if (EXAM.points !== 35 || EXAM.lost !== 8 || !EXAM.passed) return `35 run: points ${EXAM.points}, lost ${EXAM.lost}, passed ${EXAM.passed}`;
+    if (!G.flags.drsmanRealized || !/collecting the notes.*study harder.*aced the exam/i.test(EXAM.lines.join(" "))) return "Dr. S. Man's ending did not trigger: " + EXAM.lines.join(" ");
     if (G.money - m0 !== ECON.league.champFirst.pay || G.league.hof.length !== 1) return "first win reward " + (G.money - m0);
     exClose();
     lgReset({ league: { reached: true, wins: 0, best: 0, last: null, hof: [] } });
@@ -12794,17 +12982,18 @@ test("difficulty", "the battle button bar never overflows the text box, even wit
 
 /* ---- Task 1: the type matrix, dual types, damage ---- */
 test("types", "the matrix holds the approved values; unlisted pairs are 1", () => {
-  const want = { perk: { niche: 2, ledger: 0.5 }, shield: { ledger: 2, law: 0.5 }, niche: { law: 2, ledger: 2, perk: 0.5 },
-                 law: { perk: 2, shield: 2, niche: 0.5 }, ledger: { perk: 2, shield: 0.5, law: 0.5 } };
+  const want = { perk: { niche: 2, ledger: 0.5 }, shield: { ledger: 2, law: 0.5, fallout: 2 }, niche: { law: 2, ledger: 2, perk: 0.5 },
+                 law: { perk: 2, shield: 2, niche: 0.5, fallout: 2 }, ledger: { perk: 2, shield: 0.5, law: 0.5, fallout: 0.5 },
+                 fallout: { perk: 2, ledger: 2, shield: 0.5, law: 0.5 } };
   for (const a of Object.keys(TYPES)) for (const d of Object.keys(TYPES)) {
     const v = typeEff(a, { sp: "x", types: [d] }), w = (want[a] || {})[d] || 1;
     if (v !== w) return `${a} → ${d}: ${v}, want ${w}`;
   }
   return true;
 });
-test("types", "dual types multiply, and 20 species have a second type that differs from the first", () => {
+test("types", "dual types multiply, and 22 species have a second type that differs from the first", () => {
   const duals = Object.entries(SPECIES).filter(([k, s]) => s.type2 && !(typeof ACE_TYPES !== "undefined" && ACE_TYPES[k]) && k !== "whistlermine");   // Whistlermine: tests/snowpass.js   // League aces: tests/garden.js
-  if (duals.length !== 20 || duals.some(([, s]) => s.type2 === s.type || !TYPES[s.type2])) return "duals " + duals.map(([k]) => k);
+  if (duals.length !== 22 || duals.some(([, s]) => s.type2 === s.type || !TYPES[s.type2])) return "duals " + duals.map(([k]) => k);
   const bear = mkMon("smorgasbear", 10);   // perk / shield
   if (monTypes(bear).join() !== "perk,shield") return "smorgasbear " + monTypes(bear);
   return typeEff("ledger", bear) === 1 && typeEff("law", bear) === 4 && typeEff("shield", mkMon("tallyram", 5)) === 2 || "products wrong";
@@ -12838,7 +13027,7 @@ test("types", "defend turn: right blocks; wrong takes foe damage × the matrix; 
   const r1 = answerMove(B, B.q.ans), me = G.team[0];
   if (!r1.right || r1.taken !== 0 || me.hp !== me.max || B.turn !== "atk") return "block: " + JSON.stringify(r1);
   B.turn = "def"; B.foeType = "ledger"; B.q = drawQ(B);
-  const r2 = answerMove(B, tyWrong()), want = Math.max(1, Math.round(foeDmg(B.foes[0]) * foeEff("ledger", me)));   // ledger → law/ledger: ½
+  const r2 = answerMove(B, tyWrong()), want = Math.max(1, Math.round(foeDmg(B.foes[0], me) * foeEff("ledger", me)));   // ledger → law/ledger: ½, then the level edge
   return r2.taken === want && me.hp === me.max - want && B.turn === "atk" && r2.eff === 0.5 || "hit: " + JSON.stringify(r2);
 });
 test("types", "with no type card picked, the attack uses one of your types at random", () => {
@@ -12958,7 +13147,7 @@ test("polish", "a wrong exam card in practice still shakes the screen", () => {
 });
 
 /* League aces and the Garden of Champions — spec docs/superpowers/specs/2026-12-02-garden-design.md */
-const ACE_TYPES = { chipdrake: ["law", "ledger"], beneflare: ["perk", "shield"], bonustyr: ["niche", "perk"], payragon: ["niche", "ledger"], parashade: ["niche", "shield"] };
+const ACE_TYPES = { chipdrake: ["law", "ledger"], beneflare: ["perk", "shield"], bonustyr: ["niche", "perk"], payragon: ["niche", "ledger"], parashade: ["fallout", "niche"] };
 
 /* ---- Task 1: species and art ---- */
 test("garden", "five League aces with their types, clean sprites, and Garden field notes", () => {
@@ -13251,6 +13440,113 @@ Object.assign(DEMOS, {
     startBattle({ kind: "leader", name: "LEADER T", foes: ["deduckt", "smorgasbear", "vestpup", "buzzroll"].map(sp => mkMon(sp, 12)), ch: 12 });
     while (B && B.advance) B.advance(); B.foes[0].hp = 0; B.fi = 1; hudBuild();
   }
+});
+
+/* Level-edge progression, Financial Fallout, Compensation Rail, and Dr. S. Man. */
+
+function trReset(extra) {
+  econReset(Object.assign({ team: [mkMon("flexmunk", 30)], map: "hollow", x: 16, y: 15, money: 200,
+    travel: { visited: ["hollow"], return: "hollow", vipWins: 0 }, league: { reached: false, wins: 0, best: 0, last: null, hof: [] } }, extra || {}));
+  bindWorld(); useFakeClock();
+}
+
+test("train", "level gaps visibly change both sides of battle damage", () => {
+  const high = mkMon("flexmunk", 15), low = mkMon("deduckt", 10), even = mkMon("deduckt", 15);
+  const baseAttack = attackDmg(high, 12, 1, "perk", even), boosted = attackDmg(high, 12, 1, "perk", low);
+  if (levelEdge(high, low) !== 1.2 || levelEdge(low, high) !== 0.8) return `edges ${levelEdge(high, low)}, ${levelEdge(low, high)}`;
+  if (boosted !== Math.round(baseAttack * 1.2)) return `attack ${boosted}, base ${baseAttack}`;
+  if (!(foeDmg(low, high) < foeDmg(low, low) && foeDmg(high, low) > foeDmg(high, high))) return "incoming damage ignores levels";
+  trReset({ team: [high], map: "path" }); econBattle({ kind: "wild", ch: 12, foes: [low] });
+  const text = $("box").textContent + $("hud").textContent, line = monLine(high, 0); econReset();
+  return /Level boost ×1.20/.test(text) && /XP 0\/3/.test(text) && /XP 0\/3/.test(line) || `${text.slice(0, 180)} | ${line}`;
+});
+
+test("train", "level scaling is capped and equal-level battles keep the original balance", () => {
+  const lo = mkMon("flexmunk", 1), hi = mkMon("deduckt", 30), a = mkMon("flexmunk", 10), b = mkMon("deduckt", 10);
+  return levelEdge(hi, lo) === ECON.level.max && levelEdge(lo, hi) === ECON.level.min && levelEdge(a, b) === 1 &&
+    foeDmg(a, b) === 24 || JSON.stringify([levelEdge(hi, lo), levelEdge(lo, hi), foeDmg(a, b)]);
+});
+
+test("train", "Spire ghosts and Parashade use the Financial Fallout type and its matchups", () => {
+  const ghosts = ["seveyerance", "pinkslip", "cardboo", "parashade"];
+  if (!TYPES.fallout || TYPES.fallout.name !== "Financial Fallout" || TYPES.fallout.ch !== 18) return "type missing";
+  if (!ghosts.every(sp => SPECIES[sp].type === "fallout")) return ghosts.map(sp => sp + ":" + SPECIES[sp].type).join(" ");
+  return typeEff("fallout", { types: ["perk"] }) === 2 && typeEff("shield", { types: ["fallout"] }) === 2 &&
+    typeEff("fallout", { types: ["law"] }) === 0.5 || "matchups wrong";
+});
+
+test("train", "every city has a station and only visited cities are offered", () => {
+  trReset({ travel: { visited: ["hollow", "harbor"], return: "hollow", vipWins: 0 } });
+  for (const s of TRAIN_STOPS) {
+    if (!MAPS[s.id].npcs.some(n => n.id === "train_" + s.id)) return s.id + " has no conductor";
+    const start = MAPS[s.id].warps[0]; if (!econReach(s.id, start.x, start.y, s.id, s.cx - 1, s.cy)) return s.id + " station is unreachable";
+  }
+  const labels = trainChoices().map(c => c.label);
+  if (labels.join() !== "Harbor of Plans") return "choices " + labels;
+  const locked = takeTrain({ kind: "city", stop: trainStop("town18") });
+  if (locked !== "locked" || G.money !== 200 || G.map !== "hollow") return `locked ${locked}, money ${G.money}, map ${G.map}`;
+  const result = takeTrain({ kind: "city", stop: trainStop("harbor") });
+  return result === "ok" && G.map === "harbor" && G.money === 200 - ECON.train.fare || `${result}, ${G.map}, $${G.money}`;
+});
+
+test("train", "the conductor menu explains the fixed fare and lists visited destinations", () => {
+  trReset({ map: "harbor", x: 16, y: 15, dir: "right", travel: { visited: ["hollow", "harbor", "town14"], return: "harbor", vipWins: 0 } });
+  interact(); const text = $("box").textContent; pickMenu(true);
+  return /Fixed fare \$25/.test(text) && /Onboard Hollow — \$25/.test(text) && /Summit Row — \$25/.test(text) && !/Docket Square/.test(text) || text;
+});
+
+test("train", "city visits and train progress survive save normalization", () => {
+  trReset({ badge: 3, map: "town14", travel: { visited: ["hollow", "town14"], return: "town14", vipWins: 2 } });
+  visitCity("town17"); saveGame(); const state = normalizeSave(JSON.parse(localStorage.getItem(SAVE_KEY)));
+  if (!state.travel.visited.includes("town17") || state.travel.return !== "town14" || state.travel.vipWins !== 2) return JSON.stringify(state.travel);
+  const old = normalizeSave(Object.assign({}, state, { travel: undefined, badge: 4, map: "league" }));
+  return ["hollow", "falls", "harbor", "town14", "town17"].every(id => old.travel.visited.includes(id)) || JSON.stringify(old.travel);
+});
+
+test("train", "the VIP cabin unlocks after the Elite Four and requires the Spire introduction", () => {
+  trReset({ league: { reached: false, wins: 0, best: 0, last: null, hof: [] } });
+  if (trainChoices().some(c => c.kind === "vip")) return "VIP open before Elite Four";
+  G.league.reached = true;
+  if (!trainChoices().some(c => c.kind === "vip")) return "VIP missing after Elite Four";
+  takeTrain(trainChoices().find(c => c.kind === "vip"));
+  if (G.map !== "viptrain" || G.money !== 200 - ECON.train.fare) return `map ${G.map}, money ${G.money}`;
+  startVipBattle(); const line = $("box").textContent;
+  return !B && /Severance Spire/.test(line) || line;
+});
+
+test("train", "Dr. S. Man is the three-floor Spire boss and his VIP battle covers every chapter", () => {
+  trReset({ badge: 5, map: "viptrain", flags: { spireCleared: true }, travel: { visited: TRAIN_STOPS.map(s => s.id), return: "town17", vipWins: 0 },
+    league: { reached: true, wins: 1, best: 40, last: null, hof: [] } });
+  if (SPIRE_MAPS.length < 3 || SPIRE_MAPS.length > 5 || !MAPS.spire3.npcs.some(n => n.id === "drsman" && n.spr === "drsman")) return "Spire boss or floor count wrong";
+  startVipBattle(); for (let i = 0; i < 10 && !B && UI.mode === "text"; i++) advanceText();
+  if (!B || B.kind !== "vip" || !B.mixed || !B.leagueQuestions) return "VIP battle did not start";
+  const chapters = B.foes.map(f => f.quizCh);
+  if (chapters.join() !== CHAPTER_ORDER.join()) return "chapters " + chapters;
+  const out = lgPlay(true); if (out) return out; rgPump();
+  return G.travel.vipWins === 1 && G.money === 200 + ECON.train.vipPay && bagCount("contract") === ECON.train.vipContracts ||
+    `wins ${G.travel.vipWins}, money ${G.money}, contracts ${bagCount("contract")}`;
+});
+
+test("train", "Dr. S. Man's sabotage has an opening mystery, Spire reveal, and exam payoff", () => {
+  if (typeof DR_S_MAN_STORY === "undefined") return "DR_S_MAN_STORY is not defined";
+  const opening = DR_S_MAN_STORY.opening.join(" "), reveal = DR_S_MAN_STORY.spireReveal.join(" "), ending = DR_S_MAN_STORY.examEnding.join(" ");
+  if (!/someone used the storm as cover/i.test(opening) || /DR\. S\. MAN/i.test(opening)) return "opening gives away or misses the mystery: " + opening;
+  if (!/scattered.*notes.*fail the exam/i.test(reveal)) return "the Spire confession is incomplete: " + reveal;
+  if (!/collecting.*notes.*study harder.*aced the exam/i.test(ending)) return "the exam payoff is incomplete: " + ending;
+  return /sabotage defeated itself/i.test(ending) || "Dr. S. Man does not admit his plan backfired";
+});
+
+test("train", "an old Spire-clear save cannot claim Dr. S. Man's tower reward twice", () => {
+  trReset({ badge: 5, map: "spire3", x: 6, y: 6, dir: "right", flags: { spireCleared: true }, money: 400, bag: { contract: 3 },
+    league: { reached: true, wins: 0, best: 0, last: null, hof: [] } });
+  const boss = MAPS.spire3.npcs.find(n => n.id === "drsman"); boss.script(boss); const line = $("box").textContent;
+  return !B && G.money === 400 && bagCount("contract") === 3 && /VIP cabin/.test(line) || `${line} | $${G.money} c${bagCount("contract")}`;
+});
+
+Object.assign(DEMOS, {
+  trainstation() { bindWorld(); G.team = [mkMon("flexmunk", 20)]; G.money = 200; G.travel.visited = TRAIN_STOPS.map(s => s.id); G.map = "harbor"; G.x = 16; G.y = 15; G.dir = "right"; interact(); },
+  viptrain() { bindWorld(); G.team = [mkMon("flexmunk", 30)]; G.badge = 5; G.flags.spireCleared = true; G.league.reached = true; G.map = "viptrain"; G.x = 4; G.y = 5; G.dir = "up"; },
+  vipbattle() { bindWorld(); G.team = [mkMon("flexmunk", 30), mkMon("coverdillo", 30)]; G.flags.spireCleared = true; G.league.reached = true; G.map = "viptrain"; startVipBattle(); while (!B && UI.mode === "text") advanceText(); while (B && B.phase === "msg") B.advance(); }
 });
 
 /* ============ boot ============ */
