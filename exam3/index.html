@@ -4610,7 +4610,7 @@ function playCard(i) {
       res.innerHTML = hire && r.right ? (r.signed ? `✔ ${foeN} signed the contract!${r.where === "bench" ? " It went to the HQ bench." : ""}` : `✔ Right! But ${foeN} wants a better offer.`) + `<div class="why">${escH(r.explain)}</div>`
         : hire ? `✘ The offer fell through, and ${escH(monName(foe))} hits back for <b>${r.taken}</b>.<div class="why read"><b>Answer:</b> ${escH(r.opts[r.ans])}. ${escH(r.explain)}</div>`
         : !r.atkType ? (r.right ? `✔ ${NEXT_WORDS[Math.floor(rng("fx")() * NEXT_WORDS.length)]} ${escH(monName(me))} hits for <b>${r.dmg}</b>${r.match ? ' <span class="mult">×1.5</span>' : ""}.<div class="why">${escH(r.explain)}</div>`
-            : `✘ Not quite. ${escH(monName(foe))} hits back for <b>${r.taken}</b>.<div class="why read"><b>Answer:</b> ${escH(r.opts[r.ans])}. ${escH(r.explain)}</div>`)   // the Champion exam
+            : `✘ Not quite.${r.prep ? " <b>Study Circuit recall recovered 0.5 point.</b>" : ""} ${escH(monName(foe))} hits back for <b>${r.taken}</b>.<div class="why read"><b>Answer:</b> ${escH(r.opts[r.ans])}. ${escH(r.explain)}</div>`)   // the Champion exam
         : r.defend ? (r.right ? `🛡 Blocked! ${escH(monName(foe))}'s ${TYPES[r.atkType].name} attack does nothing.<div class="why">${escH(r.explain)}</div>`
             : `✘ Not quite. ${escH(monName(foe))}'s ${TYPES[r.atkType].name} attack hits for <b>${r.taken}</b>${effLabel(r.eff)}.<div class="why read"><b>Answer:</b> ${escH(r.opts[r.ans])}. ${escH(r.explain)}</div>`)
         : r.right ? `✔ ${NEXT_WORDS[Math.floor(rng("fx")() * NEXT_WORDS.length)]} ${escH(monName(me))} lands a ${TYPES[r.atkType].name} attack for <b>${r.dmg}</b>${r.match ? ' <span class="mult">×1.5</span>' : ""}${effLabel(r.eff)}.${r.lvl ? ` <b>${escH(monName(me))} grew to Lv ${me.lvl}!</b>` : ""}<div class="why">${escH(r.explain)}</div>`
@@ -5398,6 +5398,7 @@ function drawMapExtras(g, map, cx, cy) {
   if (map === "gym") for (const gt of ROOMS.gym.gates) if ((G.puzzles.gym || {})[gt.id]) { const [px, py] = T(gt.x, gt.y); drawSprite(g, "t_gate_open", px, py); }
   if (typeof regionMapExtras === "function") regionMapExtras(g, map, T);
   if (typeof gymThemeMapExtras === "function") gymThemeMapExtras(g, map, T);
+  if (typeof cityLifeMapExtras === "function") cityLifeMapExtras(g, map, T);
   if (typeof fossilMapExtras === "function") fossilMapExtras(g, map, T);
   if (typeof snowMapExtras === "function") snowMapExtras(g, map, T);
   if (typeof hideoutMapExtras === "function") hideoutMapExtras(g, map, T);
@@ -5539,6 +5540,7 @@ function drawInventory() {
   if(INV.tab === "bag" && !INV.pick && G.flags.shoes) body += `<h4>Key items</h4><p>Running Shoes — hold B (phone) or Shift (computer) while you walk.</p>`;
   if(INV.tab === "bag" && !INV.pick && G.flags.pick) body += `${G.flags.shoes ? "" : "<h4>Key items</h4>"}<div class="ibs">` + btn(`Audit Pick — ${G.flags.pickOn ? "Put away" : "Equip (A swings it)"}`, () => { G.flags.pickOn = !G.flags.pickOn; saveGame(); INV.msg = G.flags.pickOn ? "Audit Pick equipped. Press A to swing." : "Audit Pick put away."; drawInventory(); }) + `</div>`;
   if(INV.tab === "bag" && !INV.pick && G.flags.flashcards) body += `<div class="ibs">` + btn(`Flash Cards — study Chapter ${currentChapter()}`, () => { closeInventory(); coachMenu(currentChapter()); }) + `</div>`;
+  if(INV.tab === "bag" && !INV.pick && G.flags.cityStudyCertificate) body += `${G.flags.shoes || G.flags.pick ? "" : "<h4>Key items</h4>"}<p><b>Study Circuit Certificate</b> — the first missed multiple-choice or true/false item in the Champion exam earns 0.5 point. The miss still appears on the report.</p>`;
   if(INV.tab === "bag" && !INV.pick && G.flags.foundCamera) body += `${G.flags.shoes || G.flags.pick ? "" : "<h4>Key items</h4>"}<div class="ibs">` + btn(`Monochrome Camera — ${G.flags.monochrome ? "Return to color" : "Switch to black & white"}`, () => { toggleMonochrome(); INV.msg=G.flags.monochrome?"Grayscale on. Same game, different lens.":"Color restored."; drawInventory(); }) + `</div>`;
   el.innerHTML = `<div class="bk"><div class="bkhead"><span>🎒 Team & Bag</span><button class="x" aria-label="Close">✕</button></div><div class="bkbody">
     <nav class="tabs"><button class="go tab${INV.tab === "team" ? " cur" : ""}" data-tab="team">Team</button><button class="go tab${INV.tab === "bag" ? " cur" : ""}" data-tab="bag">Bag</button></nav>
@@ -7114,6 +7116,175 @@ function bindGymThemes() {
   };
 }
 
+/* ============ City identity and the four-stop Study Circuit ============
+   The post-Cafeteria gym towns keep their doors and route connections, but no longer reuse one green plaza. Each town
+   borrows the palette and shapes of its approach route, adds compensation-themed residents, and hosts one short retrieval
+   activity. Four stamps earn a modest Champion aid: half credit on the first missed objective item, never a hidden answer. */
+
+const CITY_STUDY = Object.freeze({
+  harbor: {
+    map: "harbor", ch: 13, biome: "mountain", game: "BENEFIT LIFEBOAT", stamp: "PLAN",
+    colors: ["#d8f1f5", "#5ca6bd", "#274f68"], plaque: "PLAN",
+    tiles: { ground: "alpine_ground", path: "alpine_trail", edge: "alpine_pine", feature: "alpine_boulder", roof: "alpine_scree", wall: "alpine_cliff", sign: "alpine_sign" },
+    study: { id: "study_harbor", x: 6, y: 9, spr: "aide", name: "PLAN NAVIGATOR NIA" },
+    flavor: { id: "flavor_harbor", x: 13, y: 9, spr: "analyst", name: "ACTUARY FINN", lines: [
+      "ACTUARY FINN: A benefit is a promise with a price tag. We model who is covered, when claims happen, and who carries the risk.",
+      "The blue PLAN flags mark our review quay. Nia runs the Benefit Lifeboat there."
+    ] },
+    questions: [
+      { prompt: "Ari has 14 months, 1,400 hours, and 60 coworkers within 40 miles. Assume a covered employer and qualifying reason. Sort the leave file.", options: ["Meets the listed FMLA conditions", "Does not meet them", "Only paid leave applies"], answer: 0, why: "Ari clears the listed duration, hours, and worksite conditions. Protected leave and paid leave are separate questions." },
+      { prompt: "A pension promises retirement income from a formula. Which lifeboat label fits?", options: ["Defined contribution", "Defined benefit", "Commission"], answer: 1, why: "A defined benefit plan defines the promised benefit, commonly with a formula." },
+      { prompt: "A 401(k) account rises or falls with contributions and investments. Who primarily carries investment risk?", options: ["The employer", "The sales force", "The employee"], answer: 2, why: "A 401(k) is defined contribution; the employee primarily bears investment risk." }
+    ]
+  },
+  town14: {
+    map: "town14", ch: 14, biome: "dunes", game: "PAY-MIX BAZAAR", stamp: "MIX",
+    colors: ["#fff0a8", "#dfa83a", "#8a4f25"], plaque: "MIX",
+    tiles: { ground: "dune_ground", path: "dune_trail", edge: "sandstone", feature: "cactus", roof: "dune_rock", wall: "sandstone", sign: "dune_sign" },
+    study: { id: "study_town14", x: 5, y: 9, spr: "intern", name: "PAY-MIX MERCHANT ZARA" },
+    flavor: { id: "flavor_town14", x: 14, y: 9, spr: "villager1", name: "BOARD LIAISON OMAR", lines: [
+      "BOARD LIAISON OMAR: Director pay should align judgment with shareholders without purchasing obedience. Independence still matters.",
+      "Our gold MIX flags climb toward Sterling's pay pyramid. Zara's bazaar tests which reward fits each job."
+    ] },
+    questions: [
+      { prompt: "A salesperson can strongly influence sales but also spends time on service. Which mix fits best?", options: ["Commission only, regardless of margin", "Base pay plus meaningful variable pay", "Long-term stock only"], answer: 1, why: "Base pay covers service; variable pay can reflect individual sales influence. Margin and attainable quotas still matter." },
+      { prompt: "The board wants executives focused on results several years out. Pick the strongest alignment tool.", options: ["Overtime premiums", "A lower range midpoint", "Long-term incentives"], answer: 2, why: "Long-term incentives can connect executive decisions with results over time." },
+      { prompt: "A senior engineer wants advancement without becoming a manager. Which stall should they visit?", options: ["Technical side of a dual career ladder", "Management path only", "Contingent-worker desk"], answer: 0, why: "A dual career ladder lets technical experts advance in status and pay without moving into management." }
+    ]
+  },
+  town17: {
+    map: "town17", ch: 17, biome: "snow", game: "DOCKET DASH", stamp: "LAW",
+    colors: ["#effcff", "#77bed8", "#325b82"], plaque: "LAW",
+    tiles: { ground: "snow_ground", path: "snow_path", edge: "icewall", feature: "snow_pine", roof: "snowdrift", wall: "icewall", sign: "snow_sign" },
+    study: { id: "study_town17", x: 4, y: 13, spr: "guard", name: "DOCKET CLERK IMANI" },
+    flavor: { id: "flavor_town17", x: 15, y: 13, spr: "analyst", name: "COURT REPORTER LUIS", lines: [
+      "COURT REPORTER LUIS: Legal conclusions need facts and qualifiers. Exempt status, substantially equal work, intent, and business necessity all matter.",
+      "Follow the blue LAW flags around the square. Imani runs a three-case Docket Dash."
+    ] },
+    questions: [
+      { prompt: "A covered nonexempt employee works 45 hours in one workweek. What does the wage docket generally require?", options: ["Five straight-time hours only", "Five overtime hours at least time-and-a-half", "No pay for the extra hours"], answer: 1, why: "Covered nonexempt hours over 40 in a workweek are generally paid at least one and one-half times the regular rate." },
+      { prompt: "Two employees of different sexes perform substantially equal work, but one is paid less. Which statute is directly implicated?", options: ["FMLA eligibility", "Defined benefit funding", "Equal Pay Act"], answer: 2, why: "The Equal Pay Act addresses sex-based pay differences for substantially equal work, subject to its defenses." },
+      { prompt: "A neutral, unrelated credential rule disproportionately harms a protected group. Which file is it?", options: ["Disparate impact", "Disparate treatment", "Compa-ratio"], answer: 0, why: "Disparate impact concerns a neutral practice that disproportionately harms a protected group; intent is not required." }
+    ]
+  },
+  town18: {
+    map: "town18", ch: 18, biome: "badlands", game: "RANGE RUNNER", stamp: "RANGE",
+    colors: ["#ffe0ad", "#df814b", "#7f3f35"], plaque: "RANGE",
+    tiles: { ground: "badland_ground", path: "badland_path", edge: "mesa", feature: "juniper", roof: "red_rock", wall: "mesa", sign: "badland_sign" },
+    study: { id: "study_town18", x: 5, y: 13, spr: "villager2", name: "RANGE RUNNER MAYA" },
+    flavor: { id: "flavor_town18", x: 14, y: 13, spr: "aide", name: "MARKET ANALYST DEV", lines: [
+      "MARKET ANALYST DEV: A sound pay decision uses the range, employee performance and position, the budget, and a process people can understand.",
+      "The rust RANGE flags outline the market lanes. Maya can stamp the last stop on your Study Circuit."
+    ] },
+    questions: [
+      { prompt: "A pay range runs from $50K to $70K. Where does $60K land?", options: ["Below the minimum", "At the midpoint", "Above the maximum"], answer: 1, why: "$60K is the midpoint: ($50K + $70K) ÷ 2." },
+      { prompt: "An employee earns $57K in a range with a $60K midpoint. Which compa-ratio is closest?", options: ["1.05", "1.20", "0.95"], answer: 2, why: "Compa-ratio = pay ÷ midpoint, so $57K ÷ $60K = 0.95." },
+      { prompt: "Managers must divide a fixed merit budget consistently. Which tool combines performance and range position?", options: ["Merit increase guidelines", "A defined benefit formula", "An overtime exemption"], answer: 0, why: "Merit guidelines or grids help give similar increases for similar performance and range position within a fixed budget." }
+    ]
+  }
+});
+
+const CITY_IDS = Object.keys(CITY_STUDY);
+const cityQuestionFlag = (map, i) => `cityStudy_${map}_${i}`;
+function cityStudyIndex(map) {
+  const d = CITY_STUDY[map]; if (!d) return -1;
+  return d.questions.findIndex((q, i) => !G.flags[cityQuestionFlag(map, i)]);
+}
+function cityStudyComplete(map) { return !!CITY_STUDY[map] && cityStudyIndex(map) < 0; }
+function cityStudyStampCount() { return CITY_IDS.filter(cityStudyComplete).length; }
+
+/** Score one Study Circuit prompt. A miss explains and retries the same prompt; correct progress is saved immediately. */
+function answerCityStudy(map, pick) {
+  const d = CITY_STUDY[map], i = cityStudyIndex(map); if (!d || i < 0) return { status: "done", lines: ["This city stamp is already secure."] };
+  const q = d.questions[i];
+  if (pick !== q.answer) return { status: "retry", lines: [`Not that file. ${q.why}`, "Try the same case again; a miss never removes a Study Circuit stamp."] };
+  G.flags[cityQuestionFlag(map, i)] = true;
+  const complete = cityStudyComplete(map); let awarded = false;
+  if (complete && CITY_IDS.every(cityStudyComplete) && !G.flags.cityStudyCertificate) { G.flags.cityStudyCertificate = true; awarded = true; }
+  saveGame();
+  if (!complete) return { status: "progress", lines: [`Correct. ${q.why}`, `${d.game}: ${i + 1}/${d.questions.length} cases cleared.`] };
+  const lines = [`Correct. ${q.why}`, `${d.study.name}: ${d.stamp} STAMP earned! Study Circuit: ${cityStudyStampCount()}/${CITY_IDS.length}.`];
+  if (awarded) lines.push("You earned the STUDY CIRCUIT CERTIFICATE!", "Champion benefit: the first multiple-choice or true/false item you miss earns 0.5 point. The miss and explanation still appear on your report.");
+  else if (!G.flags.cityStudyCertificate) lines.push("Collect the other city stamps for a modest Champion exam benefit.");
+  return { status: "complete", awarded, lines };
+}
+
+function cityStudyQuestion(map) {
+  const d = CITY_STUDY[map], i = cityStudyIndex(map); if (!d || i < 0) return;
+  const q = d.questions[i];
+  menu([...q.options, "Pause the activity"], pick => {
+    if (pick < 0 || pick >= q.options.length) return;
+    const r = answerCityStudy(map, pick), again = r.status === "retry" || r.status === "progress";
+    say(r.lines, again ? () => cityStudyQuestion(map) : null, r.status === "retry" ? { lockMs: ECON.readLockMs } : {});
+  }, `<b>${d.game} · ${i + 1}/${d.questions.length}</b><br>${escH(q.prompt)}`);
+}
+function talkCityStudy(map) {
+  const d = CITY_STUDY[map]; if (!d) return;
+  if (cityStudyComplete(map)) return say([`${d.study.name}: Your ${d.stamp} STAMP is secure. Study Circuit: ${cityStudyStampCount()}/${CITY_IDS.length}.`,
+    G.flags.cityStudyCertificate ? "Your certificate will recover half credit on the first missed objective item in the Champion exam. It does not hide the explanation." : "Find the other marked study hosts to complete the circuit."]);
+  const started = cityStudyIndex(map) > 0;
+  say(started ? [`${d.study.name}: Ready for the next ${d.game} case?`] : [
+    `${d.study.name}: Welcome to the ${d.game}, one stop on the four-city STUDY CIRCUIT.`,
+    "Clear three quick compensation cases for this city's stamp. Misses give an explanation and an immediate retry."
+  ], () => cityStudyQuestion(map));
+}
+
+/* ---------- reshape and recolor the four repeated town maps without moving a single doorway ---------- */
+function cityPaintLine(rows, x0, y0, x1, y1) {
+  const dx = Math.sign(x1 - x0), dy = Math.sign(y1 - y0); let x = x0, y = y0;
+  for (;;) { if (rows[y] && rows[y][x] === ".") rows[y][x] = ":"; if (x === x1 && y === y1) break; x += dx; y += dy; }
+}
+function cityPaintPath(rows, points) { for (let i = 1; i < points.length; i++) cityPaintLine(rows, ...points[i - 1], ...points[i]); }
+const CITY_PATHS = {
+  harbor: [[[2, 8], [17, 8]], [[4, 7], [4, 10]], [[15, 7], [15, 10]], [[3, 15], [17, 15]]],
+  town14: [[[4, 7], [4, 8], [6, 8], [6, 10]], [[15, 7], [15, 8], [13, 8], [13, 10]], [[3, 14], [7, 14], [7, 12], [10, 12]], [[10, 15], [17, 15]]],
+  town17: [[[3, 8], [17, 8], [17, 14], [3, 14], [3, 8]], [[4, 7], [4, 8]], [[15, 7], [15, 8]], [[10, 15], [17, 15]]],
+  town18: [[[2, 8], [17, 8]], [[2, 12], [17, 12]], [[2, 14], [17, 14]], [[4, 7], [4, 14]], [[15, 7], [15, 15], [17, 15]]]
+};
+const CITY_FEATURES = {
+  harbor: [[1, 2], [18, 2], [1, 7], [18, 7], [6, 13], [13, 14]],
+  town14: [[1, 2], [18, 2], [1, 7], [18, 7], [2, 13], [17, 13]],
+  town17: [[1, 2], [18, 2], [1, 7], [18, 7], [2, 15], [18, 15]],
+  town18: [[1, 2], [18, 2], [1, 7], [18, 7], [2, 13], [17, 13]]
+};
+function styleStudyCity(map) {
+  const d = CITY_STUDY[map], m = MAPS[map]; if (!d || !m) return;
+  const rows = m.rows.map(r => r.split(""));
+  for (const path of CITY_PATHS[map]) cityPaintPath(rows, path);
+  for (const [x, y] of CITY_FEATURES[map]) if (rows[y][x] === ".") rows[y][x] = "L";
+  m.rows = rows.map(r => r.join("")); m.biome = d.biome; m.cityTheme = d.stamp;
+  m.legend = { ...m.legend, ".": d.tiles.ground, ":": d.tiles.path, "T": d.tiles.edge, "L": d.tiles.feature,
+    "R": d.tiles.roof, "W": d.tiles.wall, "S": d.tiles.sign };
+  if (!m.solid.includes("L")) m.solid += "L";
+  m.npcs.push({ ...d.study, dir: "down", script: () => talkCityStudy(map) },
+    { ...d.flavor, dir: "down", script: () => say(d.flavor.lines) });
+  const citySign = m.signs && m.signs[0];
+  if (citySign) citySign.text = [...citySign.text, `${d.game}: find ${d.study.name} beneath the ${d.stamp} flags.`];
+}
+CITY_IDS.forEach(styleStudyCity);
+
+/* ---------- flags, civic emblems, and distinct plaza silhouettes ---------- */
+function drawCityFlag(g, T, x, y, colors, flip) {
+  const [px, py] = T(x, y); g.fillStyle = "#493c35"; g.fillRect(px + 7, py - 5, 2, 21);
+  g.fillStyle = colors[1]; g.beginPath(); g.moveTo(px + 8, py - 4); g.lineTo(px + (flip ? -2 : 18), py); g.lineTo(px + 8, py + 5); g.fill();
+  g.fillStyle = colors[0]; g.fillRect(px + (flip ? 3 : 10), py - 1, 4, 2);
+}
+function drawCityPennants(g, T, d) {
+  const [ax, ay] = T(4, 8), [bx] = T(15, 8); g.strokeStyle = d.colors[2]; g.lineWidth = 1; g.beginPath(); g.moveTo(ax + 8, ay - 7); g.lineTo(bx + 8, ay - 7); g.stroke();
+  for (let k = 0; k < 8; k++) { const x = ax + 14 + k * 18, y = ay - 7; g.fillStyle = d.colors[k % 2]; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 7, y); g.lineTo(x + 3, y + 6); g.fill(); }
+}
+function cityLifeMapExtras(g, map, T) {
+  const d = CITY_STUDY[map]; if (!d) return;
+  [[7, 3], [12, 3], [2, 6], [17, 6]].forEach(([x, y], i) => drawCityFlag(g, T, x, y, d.colors, i % 2));
+  drawCityPennants(g, T, d);
+  const [px, py] = T(10, 2), w = tinyW(d.plaque); g.fillStyle = d.colors[2]; g.fillRect(px + 8 - w / 2 - 2, py + 4, w + 4, 8);
+  tinyText(g, d.plaque, px + 8 - w / 2, py + 6, d.colors[0]);
+  if (map === "harbor") for (const x of [3, 8, 13, 17]) { const [qx, qy] = T(x, 8); g.fillStyle = d.colors[2]; g.fillRect(qx + 3, qy + 11, 4, 5); g.fillStyle = d.colors[1]; g.fillRect(qx + 2, qy + 10, 6, 2); }
+  if (map === "town14") { const [qx, qy] = T(10, 8); g.fillStyle = d.colors[1]; g.beginPath(); g.moveTo(qx - 8, qy + 15); g.lineTo(qx + 8, qy + 2); g.lineTo(qx + 24, qy + 15); g.fill(); g.fillStyle = d.colors[0]; g.fillRect(qx + 7, qy + 9, 3, 6); }
+  if (map === "town17") { const [qx, qy] = T(10, 8); g.fillStyle = d.colors[2]; g.fillRect(qx + 7, qy + 2, 2, 13); g.fillRect(qx + 2, qy + 5, 12, 1); g.fillStyle = d.colors[1]; g.fillRect(qx, qy + 6, 5, 2); g.fillRect(qx + 11, qy + 6, 5, 2); }
+  if (map === "town18") for (const x of [3, 7, 12, 16]) { const [qx, qy] = T(x, 12); g.fillStyle = d.colors[2]; g.fillRect(qx + 1, qy + 4, 14, 3); g.fillStyle = d.colors[1]; g.fillRect(qx + 2, qy + 7, 3, 6); g.fillRect(qx + 11, qy + 7, 3, 6); }
+}
+
 /* ============ The Champion: a full practice exam with a report card ============
    Spec 2026-12-01-chapters-league-design.md §4.5 (plan Task 9). 30 multiple choice → 10 true/false → 3 short answers,
    spread evenly over every chapter with content. MC/TF = 1 point; a short answer = its score / 10. 35 of 43 wins.
@@ -7178,7 +7349,7 @@ function startChampionExam() {
 }
 function beginExam() {
   G.team.forEach(m => m.hp = m.max);
-  EXAM = { items: buildExam(rngFor(G.seed || "CPM3", "exam|" + Date.now() + "|" + (G.league.wins || 0))).items, i: 0, points: 0, lost: 0, log: [], practice: false, passed: false, shown: {} };
+  EXAM = { items: buildExam(rngFor(G.seed || "CPM3", "exam|" + Date.now() + "|" + (G.league.wins || 0))).items, i: 0, points: 0, lost: 0, log: [], practice: false, passed: false, shown: {}, prepUsed: false };
   startBattle({ kind: "exam", name: CHAMPION.name, foes: CHAMPION.team.map(([sp, l]) => mkMon(sp, l)), respawn: LEAGUE_LOBBY, onEnd: examAfter });
 }
 
@@ -7215,8 +7386,10 @@ function examApply(pts, right) {
 }
 function examAnswerCard(b, i) {
   const q = b.q, right = i === q.ans; record(q, right);
-  const r = examApply(examScore(q.kind, right), right); b.q = null;
-  return { right, dmg: r.dmg, taken: r.taken, explain: q.e, ans: q.ans, opts: q.opts, lvl: false, match: false };
+  const prep = !right && !EXAM.practice && !EXAM.prepUsed && !!G.flags.cityStudyCertificate && (q.kind === "mc" || q.kind === "tf");
+  if (prep) EXAM.prepUsed = true;
+  const r = examApply(prep ? 0.5 : examScore(q.kind, right), right); b.q = null;
+  return { right, prep, dmg: r.dmg, taken: r.taken, explain: q.e, ans: q.ans, opts: q.opts, lvl: false, match: false };
 }
 function examAnswerSA(b, text) {
   const sa = b.sa, g = gradeSA(sa, text), score10 = Math.round(g.score * 10), hit = score10 >= 6;
@@ -13830,6 +14003,89 @@ Object.assign(DEMOS, {
     const map = GYM_THEMES[QS.get("map")] ? QS.get("map") : "gym14", t = GYM_THEMES[map];
     bindWorld(); G.team = [mkMon("flexmunk", 24)]; G.pages[t.ch].fill(true); G.flags["gate" + t.ch] = true;
     G.map = map; G.x = 4; G.y = 5; G.dir = "up"; fade = 0;
+  }
+});
+
+/* Route-matched cities, notable residents, Study Circuit activities, and the Champion certificate. */
+
+function clReset(extra) {
+  econReset(Object.assign({ team: [mkMon("flexmunk", 28)], badge: 5, map: "harbor", x: 10, y: 16, dir: "up" }, extra || {}));
+  for (const ch of [13, 14, 17, 18]) G.pages[ch].fill(true);
+  bindWorld(); useFakeClock();
+}
+
+test("citylife", "the four later gym cities have distinct route-matched palettes and layouts", () => {
+  if (typeof CITY_STUDY === "undefined") return "CITY_STUDY is not defined";
+  const sig = new Set(), paths = new Set();
+  for (const [map, d] of Object.entries(CITY_STUDY)) {
+    const m = MAPS[map];
+    if (!m || m.biome !== d.biome || m.cityTheme !== d.stamp) return `${map}: theme metadata is missing`;
+    if (m.legend["."] !== d.tiles.ground || m.legend[":"] !== d.tiles.path || m.legend.L !== d.tiles.feature) return `${map}: route palette was not inherited`;
+    if (!m.rows.join("").includes("L") || !m.solid.includes("L")) return `${map}: civic landscaping is missing or walk-through`;
+    if (!m.npcs.some(n => n.id === d.study.id) || !m.npcs.some(n => n.id === d.flavor.id)) return `${map}: notable residents are missing`;
+    sig.add([m.legend["."], m.legend[":"], m.legend.T, m.legend.R, m.legend.W].join("|"));
+    paths.add(m.rows.map(r => r.replace(/[^:]/g, "")).join("/"));
+  }
+  if (sig.size !== 4 || paths.size !== 4) return `palette signatures ${sig.size}; path signatures ${paths.size}`;
+  return (!MAPS.falls.cityTheme && MAPS.falls.legend["."] === "grass") || "the first gym city was changed";
+});
+
+test("citylife", "all original doors, exits, stations, and notable residents remain reachable", () => {
+  clReset();
+  const starts = { harbor: [10, 16], town14: [1, 10], town17: [1, 10], town18: [1, 10] };
+  for (const [map, d] of Object.entries(CITY_STUDY)) {
+    const [sx, sy] = starts[map], targets = [[4, 7], [15, 7], [10, 4], [16, 15], [d.study.x, d.study.y + 1], [d.flavor.x, d.flavor.y + 1]];
+    if (map === "harbor") targets.push([3, 16], [18, 10]);
+    if (map === "town17") targets.push([10, 16], [18, 10]);
+    for (const [x, y] of targets) if (!econReach(map, sx, sy, map, x, y)) return `${map}: cannot reach ${x},${y}`;
+  }
+  return true;
+});
+
+test("citylife", "each activity teaches three compensation cases and misses retry without erasing progress", () => {
+  clReset(); let compensationCopy = "";
+  for (const [map, d] of Object.entries(CITY_STUDY)) {
+    const first = d.questions[0], bad = answerCityStudy(map, (first.answer + 1) % first.options.length);
+    if (bad.status !== "retry" || cityStudyIndex(map) !== 0 || cityStudyComplete(map)) return `${map}: a miss advanced or reset incorrectly`;
+    for (let i = 0; i < d.questions.length; i++) {
+      const at = cityStudyIndex(map), q = d.questions[at], r = answerCityStudy(map, q.answer);
+      compensationCopy += " " + q.prompt + " " + q.why + " " + r.lines.join(" ");
+    }
+    if (!cityStudyComplete(map)) return `${map}: three correct cases did not earn its stamp`;
+  }
+  if (cityStudyStampCount() !== 4 || !G.flags.cityStudyCertificate) return `stamps ${cityStudyStampCount()}, certificate ${G.flags.cityStudyCertificate}`;
+  if (!/FMLA|defined benefit/i.test(compensationCopy) || !/variable pay|career ladder/i.test(compensationCopy) || !/overtime|Equal Pay Act/i.test(compensationCopy) || !/compa-ratio|merit/i.test(compensationCopy)) return "activities drifted away from the four compensation chapters";
+  if (!loadGame() || !G.flags.cityStudyCertificate || cityStudyStampCount() !== 4) return "the certificate or stamps did not survive reload";
+  return true;
+});
+
+test("citylife", "a real study host runs the activity through dialogue and menus", () => {
+  clReset(); const d = CITY_STUDY.town14;
+  G.map = d.map; G.x = d.study.x; G.y = d.study.y + 1; G.dir = "up"; interact();
+  const seen = rgPump(() => { const i = cityStudyIndex(d.map); return i < 0 ? 0 : d.questions[i].answer; });
+  if (/STUCK|TOO LONG/.test(seen)) return seen.slice(-240);
+  if (!cityStudyComplete(d.map)) return "the menu activity did not earn the MIX stamp";
+  return (/PAY-MIX BAZAAR/i.test(seen) && /base pay|long-term|career ladder/i.test(seen)) || seen;
+});
+
+test("citylife", "the certificate gives half credit once and preserves the missed-answer report", () => {
+  clReset({ flags: { cityStudyCertificate: true } });
+  const items = buildExam(rngFor("city-credit", "exam")).items.slice(0, 2), makeQ = n => prepQ(items[n].q, rngFor("city-credit", "opts" + n));
+  B = { kind: "exam", foes: [mkMon("advershell", 28)], fi: 0, q: makeQ(0) };
+  EXAM = { items, i: 0, points: 0, lost: 0, log: [], practice: false, passed: false, shown: {}, prepUsed: false };
+  const first = examAnswerCard(B, (B.q.ans + 1) % B.q.opts.length);
+  if (!first.prep || EXAM.points !== 0.5 || EXAM.lost !== 0.5 || !EXAM.prepUsed) { const got = { prep: first.prep, points: EXAM.points, lost: EXAM.lost }; B = null; EXAM = null; return `first miss: ${JSON.stringify(got)}`; }
+  B.q = makeQ(1); const second = examAnswerCard(B, (B.q.ans + 1) % B.q.opts.length), rep = examReport(EXAM);
+  const ok = !second.prep && EXAM.points === 0.5 && EXAM.lost === 1.5 && rep.missed.length === 2 && rep.missed[0].pts === 0.5 && rep.missed[1].pts === 0;
+  B = null; EXAM = null;
+  return ok || `second miss/report: ${JSON.stringify({ second: second.prep, rep })}`;
+});
+
+Object.assign(DEMOS, {
+  citylife(QS) {
+    const map = CITY_STUDY[QS.get("map")] ? QS.get("map") : "town14", d = CITY_STUDY[map];
+    bindWorld(); G.team = [mkMon("flexmunk", 24)]; G.badge = 5; G.pages[d.ch].fill(true); G.map = map;
+    G.x = d.study.x; G.y = d.study.y + 1; G.dir = "up"; fade = 0;
   }
 });
 
