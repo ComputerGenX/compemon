@@ -2468,6 +2468,7 @@ const ECON = {
   fossil: { level: 20 },   // Legacy Dig: a restored fossil joins at this level
   draft: { level: 25, trainers: 7, rentals: 6, pick: 3, payBase: 150, payStep: 75 },   // Release 2: Draft Day (pay for win k = payBase + payStep × (k − 1))
   /* The League (spec 2026-12-01 §4.4–4.5): Elite Four pay per win, every attempt; the Champion's practice exam */
+  popQuiz: { questions: 4, bonus: 0.05 },   // Elite ace pop quiz: +5% attack per right card, only if the short answer reaches 6/10
   league: { memberPay: [600, 700, 800, 900], memberContracts: 1, champFirst: { pay: 3000, contracts: 5 }, champAgain: { pay: 1500, contracts: 2 }, passPoints: 35, margin: 8, exam: { mc: 30, tf: 10, sa: 3 } }
 };
 
@@ -4473,11 +4474,12 @@ function answerSA(b, text) {
   record({ ch: b.ch, p: sa.p }, hit && !b.notesUsed);   // a hit made with NOTES open does not count as mastered
   let dmg = 0, taken = 0, lvl = false;
   const notes = !!b.notesUsed; b.notesUsed = false; b.notesOpen = false;   // NOTES resets for the next question
+  const quiz = b.popQuiz && b.popQuiz.done ? { right: b.popQuiz.right, mult: popQuizMult(b) } : null; b.popQuiz = null;
   if (b.kind === "elite") b.aceSA = "done";
-  if (hit) { dmg = attackDmg(me, b.ch, score10 / 10 * (notes ? 0.5 : 1), null, foe); foe.hp = Math.max(0, foe.hp - dmg); lvl = gainXP(me); }
+  if (hit) { dmg = attackDmg(me, b.ch, score10 / 10 * (notes ? 0.5 : 1) * (quiz ? quiz.mult : 1), null, foe); foe.hp = Math.max(0, foe.hp - dmg); lvl = gainXP(me); }
   else { b.noMiss = false; taken = foeDmg(foe, me); me.hp = Math.max(0, me.hp - taken); }
   b.sa = null;
-  return { score10, hit, dmg, taken, items: g.items, words: g.words, model: sa.model, lvl, match: typeMatches(me, b.ch), notes, kind: sa.kind || "short" };
+  return { score10, hit, dmg, taken, items: g.items, words: g.words, model: sa.model, lvl, match: typeMatches(me, b.ch), notes, quiz, kind: sa.kind || "short" };
 }
 function useBook(b) {
   if (!b || b.kind === "leader") return false;
@@ -4512,7 +4514,7 @@ function nextTurn() {
   if (me.hp <= 0) return meFainted();
   if (B.kind === "leader") return showSA();
   if (B.kind === "elite" && B.fi === B.foes.length - 1) {
-    if (!B.aceSA) {   // the ace opens with one short answer from a random opened chapter; NOTES work at half power
+    if (!B.aceSA) {   // the ace opens with one short answer from a random opened chapter; POP QUIZ replaces NOTES
       const open = openedChapters(), r = rng("elitesa"), ch = open[Math.floor(r() * open.length)], pool = SA_POOLS[ch]();
       B.ch = ch; B.aceSA = "pending"; B.saDeck = [pool[Math.floor(r() * pool.length)]]; B.saI = 0;
       return showSA();
@@ -4672,7 +4674,7 @@ function showSA() {
     <ul class="notes" id="notesList" hidden></ul>
     <div class="bbar"><button data-act="team">TEAM</button><button data-act="bag">BAG</button>${b.kind === "leader" ? '<button data-act="book">BOOK</button>' : ""}${notesButton(b)}${b.kind === "leader" && bagCount("tutor") && !b.tutorTip ? `<button data-act="tutor">TUTOR ×${bagCount("tutor")}</button>` : ""}</div>
     ${b.tutorTip ? `<div class="note tutor">📞 GYM TUTOR: ${escH(b.tutorTip)}</div>` : ""}
-    <div class="note">${b.kind === "exam" ? `Each short answer earns its score / 10 exam points. ${EXAM.practice ? "Practice mode preserves team HP." : "Any lost fraction reduces your team HP."}` : fill ? "Recall the missing concept. NOTES and BOOK stay available; either makes this an assisted half-power answer." : "Explain the idea in your own words. NOTES and BOOK stay available; assisted answers hit at half power."}</div>`);
+    <div class="note">${b.kind === "exam" ? `Each short answer earns its score / 10 exam points. ${EXAM.practice ? "Practice mode preserves team HP." : "Any lost fraction reduces your team HP."}` : fill ? "Recall the missing concept. NOTES and BOOK stay available; either makes this an assisted half-power answer." : b.kind === "elite" ? `Explain the idea in your own words. POP QUIZ first: each right card adds +${Math.round(ECON.popQuiz.bonus * 100)}% power if your answer scores 6/10.` : "Explain the idea in your own words. NOTES and BOOK stay available; assisted answers hit at half power."}</div>`);
   const ta = $("saText"), wc = $("wc");
   ta.value = b.saDraft || "";
   ta.oninput = () => { b.saDraft = ta.value; const n = ta.value.trim().split(/\s+/).filter(Boolean).length; if (!fill) wc.textContent = n + (n === 1 ? " word" : " words"); if (b.notesOpen) drawNotes(ta.value); };
@@ -4689,7 +4691,7 @@ function submitSA(text) {
   boxHTML(`<div class="sascore"><span id="sc">0</span>/10 ${exam ? `— ${r.score10 / 10}/1 point earned; ${round1(1 - r.score10 / 10)} point lost.` : r.hit ? "— hit!" : "— not enough to land a hit."}</div>
     <ul class="rub">${r.items.map(it => `<li class="${it.ok >= it.p ? "y" : it.ok > 0 ? "h" : "n"}">${it.ok >= it.p ? "✔" : it.ok > 0 ? "◐" : "✘"} ${escH(it.l)} <span>${it.ok}/${it.p}</span></li>`).join("")}</ul>
     ${r.kind !== "fill" && r.words < 6 ? `<div class="note">Under 6 words: capped at 3.5/10.</div>` : ""}
-    <div class="res ${r.hit ? "ok" : "no"}">${exam ? `Champion lost <b>${r.dmg}</b> HP. Team lost <b>${r.taken}</b> HP.${EXAM.practice ? " Practice mode: team HP is preserved." : ""}` : r.hit ? `${escH(monName(me))} hits for <b>${r.dmg}</b>${r.match ? ' <span class="mult">×1.5</span>' : ""}.${r.notes ? " <i>(NOTES: half power)</i>" : ""}` : `${escH(monName(foe))} hits back for <b>${r.taken}</b>.`}${r.lvl ? ` <b>${escH(monName(me))} grew to Lv ${me.lvl}!</b>` : ""}</div>
+    <div class="res ${r.hit ? "ok" : "no"}">${exam ? `Champion lost <b>${r.dmg}</b> HP. Team lost <b>${r.taken}</b> HP.${EXAM.practice ? " Practice mode: team HP is preserved." : ""}` : r.hit ? `${escH(monName(me))} hits for <b>${r.dmg}</b>${r.match ? ' <span class="mult">×1.5</span>' : ""}.${r.notes ? " <i>(NOTES: half power)</i>" : ""}${r.quiz && r.quiz.right ? ` <i>(Pop quiz ${r.quiz.right}/${ECON.popQuiz.questions}: +${Math.round((r.quiz.mult - 1) * 100)}% power)</i>` : ""}` : `${escH(monName(foe))} hits back for <b>${r.taken}</b>.`}${r.lvl ? ` <b>${escH(monName(me))} grew to Lv ${me.lvl}!</b>` : ""}</div>
     <details${(exam ? !partial : r.hit) ? "" : " open"}><summary>${r.kind === "fill" ? "Correct fill" : "Model answer"}</summary><p>${escH(r.model)}</p></details><div class="tap" id="tapline"></div>`);
   countUp($("sc"), 0, r.score10, 500); readCountdown($("tapline"), b.lock, "Tap here or press A ▶");
   b.phase = "result"; b.cont = gated(b.lock, () => { b.cont = null; b.lock = null; nextTurn(); });
@@ -4699,6 +4701,7 @@ function battleAction(act) {
   if (!B || !["question", "sa"].includes(B.phase)) return;
   if (B.phase === "sa") B.saDraft = $("saText").value;
   if (act === "notes") return toggleNotes();
+  if (act === "popquiz") return startPopQuiz(B);
   if (act === "tutor") return useTutor();
   if (act === "marker") return useMarker();
   if (act === "book" && B.kind === "leader") {
@@ -4843,17 +4846,19 @@ PAL.flash = ["#ffffff", "#ffffff", "#f2ecd6", "#f2ecd6"];
 /* ============ NOTES: assisted feedback in gym leader fights — spec §4.2 ============
    NOTES gives live progress without printing answer phrases that can be pasted into the response. On a cloze prompt it points
    to the relevant handbook page. NOTES and the searchable BOOK remain available for the whole gym fight at half power;
-   NOTES also work on an Elite ace's short answer (user, 2026-12-05). Only the Champion exam is locked. */
+   on an Elite ace's short answer a POP QUIZ button takes NOTES' place (src/popquiz.js). Only the Champion exam is locked. */
 
 /** True when NOTES cannot be used in battle `b`: only the Champion exam. Gym leaders and the Elite Four never lock NOTES. */
 function notesLocked(b) { return !!b && b.kind === "exam"; }
 /** The NOTES button for the leader bar. */
 function notesButton(b) {
+  if (b.kind === "elite") return popQuizButton(b);
   return `<button data-act="notes" id="notesBtn" class="${b.notesOpen ? "on" : ""}">${notesLocked(b) ? "🔒 NOTES" : b.notesOpen ? "NOTES ▲" : "NOTES"}</button>`;
 }
 /** Open or close NOTES for the current question. Returns false if NOTES cannot be used now. */
 function toggleNotes() {
-  const b = B; if (!b || (b.kind !== "leader" && b.kind !== "elite") || b.phase !== "sa" || notesLocked(b)) return false;
+  const b = B; if (b && b.kind === "elite") return startPopQuiz(b);   // the Elite ace gets a pop quiz in place of NOTES
+  if (!b || b.kind !== "leader" || b.phase !== "sa" || notesLocked(b)) return false;
   b.notesOpen = !b.notesOpen; if (b.notesOpen) b.notesUsed = true;
   drawNotes($("saText") ? $("saText").value : ""); return true;
 }
@@ -6736,7 +6741,7 @@ const LEAGUE_ENTRY = { map: "town17", x: 10, y: 17 };
 /* ============ The League: lobby, a repeatable Elite Four, and the Champion's room ============
    Spec 2026-12-01-chapters-league-design.md §4.4 (plan Task 8). The League sits south of Docket Square and opens at
    four badges. Each member's questions follow the creature on the field (Perk → 12, Shield → 13, Niche → 14, Law → 17,
-   Ledger → 18), drawn from difficulty 2–3 League decks; each ace asks one short answer first; NOTES work at half power (user, 2026-12-05).
+   Ledger → 18), drawn from difficulty 2–3 League decks; each ace asks one short answer first; a POP QUIZ (src/popquiz.js) replaces NOTES there.
    Every member pays every time (ECON.league). A loss returns you to the lobby with your money kept. */
 
 /** Where a League loss or a reload inside the League puts you. */
@@ -6752,7 +6757,7 @@ const ELITE = [
     pre: ["BARNABY: Plans vest, herds follow, midpoints hold. Let's see if your answers do."],
     win: ["BARNABY: You held your midpoint. Go on through."] },
   { room: "elite3", x: 4, y: 3, spr: "elite3", name: "ELITE SOLANGE", team: [["floorbadger", 25], ["capybudget", 26], ["buzzroll", 26], ["bonustyr", 28]],
-    pre: ["SOLANGE: Floors, budgets, and bonuses. My ace will want a full answer. Notes help, but they halve your hit."],
+    pre: ["SOLANGE: Floors, budgets, and bonuses. My ace wants a full answer. Ace my pop quiz first and you hit harder."],
     win: ["SOLANGE: A full answer under pressure. One more door."] },
   { room: "elite4", x: 4, y: 3, spr: "elite4", name: "ELITE THADDEUS", team: [["deduckt", 26], ["equalynx", 26], ["tallyram", 27], ["payragon", 28]],
     pre: ["THADDEUS: I am the last test before the Champion. Every chapter, no easy questions."],
@@ -8552,6 +8557,50 @@ function krillionKey(key) {
   else if (KRILLION.phase === "question") $("krAnswer")?.focus();
   else if (KRILLION.phase === "result") nextKrillionQuestion();
   else if (KRILLION.phase === "finish") closeCompensationDive();
+}
+
+/* ============ Pop quiz: the Elite ace's study help (user, 2026-12-05) ============
+   On an Elite ace's short answer, a POP QUIZ button takes the place of NOTES. It asks ECON.popQuiz.questions key-idea cards
+   built from that short answer's own rubric (one idea per card, distractors from the chapter's other answers that score
+   nothing here), so the player learns what the answer is looking for. Each right card adds ECON.popQuiz.bonus to the attack,
+   but only if the short answer itself still reaches 6/10. One quiz per prompt; the Champion exam stays closed-book. */
+
+/** The prepared quiz cards for short answer `sa` of chapter `ch`, or null when the answer has no usable key ideas. */
+function popQuizCards(sa, ch, r) {
+  const ideas = sa.rub.map(cardText).filter(Boolean), wrong = validDistractors(sa), n = ECON.popQuiz.questions;
+  if (!ideas.length || wrong.length < 3) return null;
+  return Array.from({ length: n }, (_, i) => {
+    const idea = ideas[i % ideas.length];
+    return prepQ({ id: `pop-${sa.id}-${i}`, ch, kind: "mc", p: sa.p, d: 2,
+      q: `Pop quiz ${i + 1}/${n}. Which idea belongs in a strong answer to: “${sa.q}”`,
+      a: [idea, ...shuffle(wrong, r).slice(0, 3)],
+      e: `Key idea: ${idea}. Put it in your own words in the answer. Study: Ch ${ch} p.${sa.p}.` }, r);
+  });
+}
+/** The attack multiplier the quiz earned in battle `b` (1 when no quiz was taken). */
+function popQuizMult(b) { return b && b.popQuiz && b.popQuiz.done ? 1 + b.popQuiz.right * ECON.popQuiz.bonus : 1; }
+/** The POP QUIZ button that replaces NOTES on an Elite ace; after the quiz it shows the score. */
+function popQuizButton(b) {
+  const q = b.popQuiz;
+  return q && q.done ? `<button data-act="popquiz" class="on" disabled>QUIZ ${q.right}/${ECON.popQuiz.questions} · +${Math.round(q.right * ECON.popQuiz.bonus * 100)}%</button>`
+                     : `<button data-act="popquiz" id="popBtn">📝 POP QUIZ</button>`;
+}
+/** Run the pop quiz for battle `b`, then return to the same short answer with the draft kept. False if not allowed now. */
+function startPopQuiz(b) {
+  if (!b || b.kind !== "elite" || b.phase !== "sa" || b.popQuiz) return false;
+  const sa = b.sa; if (!sa) return false;
+  const cards = popQuizCards(sa, b.ch, rng("popquiz")); if (!cards) return false;
+  b.saDraft = $("saText") ? $("saText").value : b.saDraft;
+  b.popQuiz = { right: 0, done: false };
+  const title = `📝 POP QUIZ · each right card adds +${Math.round(ECON.popQuiz.bonus * 100)}% power if your answer scores 6/10`;
+  const ask = i => {
+    if (i >= cards.length) { b.popQuiz.done = true; b.phase = "sa"; setCustom({ key: battleKey, tick: battleTick }); return showSA(); }
+    b.phase = "quiz";
+    askCards(cards[i], title, right => { if (right) b.popQuiz.right++; ask(i + 1); });
+    const c = UI.custom, cardTick = c.tick;   // keep the battle scene's effects running under the cards (else the intro wipe freezes)
+    c.tick = () => { battleTick(); if (cardTick) cardTick(); };
+  };
+  ask(0); return true;
 }
 
 /* ============ A living world (user, 2026-12-03; research notes in docs/HANDOFF.md) ============
@@ -12207,7 +12256,7 @@ test("league", "Elite Four questions follow the creature on the field", () => {
   return !easy.length || "easy or off-chapter questions: " + easy.slice(0, 3);
 });
 
-test("league", "each ace asks one short answer and NOTES open on it", () => {
+test("league", "each ace asks one short answer with a POP QUIZ in place of NOTES", () => {
   if (typeof leagueOpen === "undefined") return "leagueOpen is not defined";
   lgReset({ team: [mkMon("flexmunk", 25), mkMon("coverdillo", 25), mkMon("ibexec", 25)] });
   startBattle({ kind: "elite", name: "TEST ELITE", member: 0, foes: [mkMon("flexmunk", 24), mkMon("equalynx", 25)] });
@@ -12216,11 +12265,7 @@ test("league", "each ace asks one short answer and NOTES open on it", () => {
     if (b.phase === "sa" && !b._seen) {
       b._seen = true; sas++;
       if (b.fi !== b.foes.length - 1) after = "short answer before the ace";
-      if (notesLocked(b)) after = "NOTES locked at the ace";
-      battleAction("notes");
-      if (!b.notesOpen) after = "NOTES did not open at the ace";
-      if (/🔒/.test(($("notesBtn") || {}).textContent || "")) after = "the NOTES button shows a lock";
-      if (($("notesList") || {}).hidden !== false) after = "the NOTES list stayed hidden";
+      if (!$("popBtn") || $("notesBtn")) after = "no POP QUIZ button in place of NOTES";
       checked = true;
     }
     if (checked && b.phase === "question" && !after) after = "ok";
@@ -14414,6 +14459,87 @@ Object.assign(DEMOS, {
     bindWorld(); G.team = [mkMon("flexmunk", 24)]; G.badge = 5; G.pages[d.ch].fill(true); G.map = map;
     G.x = d.study.x; G.y = d.study.y + 1; G.dir = "up"; fade = 0;
   }
+});
+
+/* Elite ace pop quiz in place of NOTES (user, 2026-12-05) — src/popquiz.js. */
+
+/** An Elite battle whose only creature is the ace, stopped at its opening short answer. */
+function pqAce() {
+  lgReset();
+  startBattle({ kind: "elite", name: "TEST ELITE", member: 0, foes: [mkMon("equalynx", 25)] });
+  for (let i = 0; i < 30 && B && B.phase !== "sa"; i++) { passRead(); if (B.phase === "msg") B.advance(); }
+  return !!B && B.phase === "sa";
+}
+/** Answer the open pop-quiz card right or wrong and continue past the read lock. */
+function pqAnswer(right) {
+  const k = right ? QUIZ.q.ans : (QUIZ.q.ans + 1) % QUIZ.q.opts.length;
+  QUIZ.hand.select(k); QUIZ.hand.select(k); passRead(); QUIZ.cont();
+}
+
+test("popquiz", "every short answer gets four cards tied to its own key ideas", () => {
+  for (const ch of CHAPTER_ORDER.filter(chapterHasContent)) for (const sa of CHAPTERS[ch].sa) {
+    const cards = popQuizCards(sa, ch, rng("pqtest")), ideas = sa.rub.map(cardText).filter(Boolean);
+    if (!cards || cards.length !== ECON.popQuiz.questions) return sa.id + ": " + (cards ? cards.length : 0) + " cards";
+    const rights = cards.map(c => c.opts[c.ans]);
+    if (rights.some(t => !ideas.includes(t))) return sa.id + ": a right card is not one of its key ideas";
+    if (new Set(rights).size !== Math.min(ECON.popQuiz.questions, ideas.length)) return sa.id + ": key ideas repeat";
+    const unscoped = { ...sa, rub: sa.rub.map(({ scope, ...rest }) => rest) };
+    const leak = cards.flatMap(c => c.opts.filter((_, i) => i !== c.ans)).find(t => gradeSA(unscoped, t).items.some(it => it.ok > 0));
+    if (leak) return sa.id + ": wrong card scores: " + leak;
+  }
+  return true;
+});
+
+test("popquiz", "the Elite ace shows POP QUIZ where NOTES were; gyms keep NOTES; the exam stays locked", () => {
+  if (!pqAce()) return "no ace short answer";
+  if (!$("popBtn") || $("notesBtn")) return "no POP QUIZ button in place of NOTES";
+  if (/NOTES and BOOK/.test($("box").textContent)) return "Elite hint still offers NOTES and BOOK";
+  battleAction("popquiz"); B.fx.wipe = 5; for (let i = 0; i < 10; i++) UI.custom.tick();
+  if (B.fx.wipe !== 0) return "battle effects froze during the quiz";
+  while (QUIZ) pqAnswer(true);
+  if (/POP QUIZ/.test(notesButton({ kind: "leader" })) || !/NOTES/.test(notesButton({ kind: "leader" }))) return "gym lost NOTES";
+  return /🔒/.test(notesButton({ kind: "exam" })) || "exam NOTES not locked";
+});
+
+test("popquiz", "3 of 4 right returns to the same answer with the draft and adds +15% on a 6/10 answer", () => {
+  if (!pqAce()) return "no ace short answer";
+  const sa = B.sa; $("saText").value = "my draft";
+  battleAction("popquiz");
+  if (!QUIZ || B.phase !== "quiz") return "quiz did not open";
+  pqAnswer(true); pqAnswer(true); pqAnswer(true); pqAnswer(false);
+  if (QUIZ) return "quiz did not end after four cards";
+  if (!B || B.phase !== "sa" || B.sa !== sa) return "did not return to the same short answer";
+  if ($("saText").value !== "my draft") return "draft lost";
+  if (!/3\/4/.test(($("box").textContent || ""))) return "button does not show 3/4";
+  const me = activeMon(), foe = B.foes[B.fi], score10 = Math.round(gradeSA(sa, sa.model).score * 10);
+  const plain = attackDmg(me, B.ch, score10 / 10, null, foe), boosted = attackDmg(me, B.ch, score10 / 10 * 1.15, null, foe), hp0 = foe.hp;
+  submitSA(sa.model);
+  if (hp0 - foe.hp !== Math.min(hp0, boosted)) return `damage ${hp0 - foe.hp}, expected ${boosted} (plain ${plain})`;
+  if (boosted <= plain) return "the bonus changed nothing";
+  return /\+15% power/.test($("box").textContent) || "result does not show +15% power";
+});
+
+test("popquiz", "a missed short answer earns no bonus, and the quiz runs once per prompt", () => {
+  if (!pqAce()) return "no ace short answer";
+  battleAction("popquiz"); for (let i = 0; i < 4; i++) pqAnswer(true);
+  if (startPopQuiz(B) !== false || QUIZ) return "quiz ran twice";
+  const foe = B.foes[B.fi], hp0 = foe.hp;
+  submitSA("no idea");
+  if (foe.hp !== hp0) return "a miss did damage";
+  return B.popQuiz === null || "quiz state kept after the answer";
+});
+
+test("popquiz", "the NOTES key opens the pop quiz on the Elite ace", () => {
+  if (!pqAce()) return "no ace short answer";
+  battleKey("notes");
+  const ok = !!QUIZ && B.phase === "quiz";
+  while (QUIZ) pqAnswer(true);
+  return ok || "NOTES key did not open the quiz";
+});
+
+Object.assign(DEMOS, {
+  /** The Elite ace's short answer (`step=sa`) or its first pop-quiz card (default). */
+  popquiz(p) { pqAce(); if ((p.get("step") || "") !== "sa") battleAction("popquiz"); }
 });
 
 /* ============ boot ============ */
