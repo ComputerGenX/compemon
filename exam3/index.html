@@ -5310,6 +5310,7 @@ function bindWorld() {
   };
   bindChapter13();
   if (typeof bindRegions === "function") bindRegions();
+  if (typeof bindGymThemes === "function") bindGymThemes();
   if (typeof bindSecrets === "function") bindSecrets();
   if (typeof bindFossils === "function") bindFossils();
   if (typeof bindSnowPass === "function") bindSnowPass();
@@ -5396,6 +5397,7 @@ function drawMapExtras(g, map, cx, cy) {
   if (map === "gym13" && G.flags.gate13) { const [px,py]=T(4,6); drawSprite(g,"t_gate_open",px,py); }
   if (map === "gym") for (const gt of ROOMS.gym.gates) if ((G.puzzles.gym || {})[gt.id]) { const [px, py] = T(gt.x, gt.y); drawSprite(g, "t_gate_open", px, py); }
   if (typeof regionMapExtras === "function") regionMapExtras(g, map, T);
+  if (typeof gymThemeMapExtras === "function") gymThemeMapExtras(g, map, T);
   if (typeof fossilMapExtras === "function") fossilMapExtras(g, map, T);
   if (typeof snowMapExtras === "function") snowMapExtras(g, map, T);
   if (typeof hideoutMapExtras === "function") hideoutMapExtras(g, map, T);
@@ -5661,7 +5663,8 @@ function openCase13(id,index) {
 function talkLeader13() {
   if(G.flags.badge13)return say(["LEADER BASTION: Your HARBOR BADGE is secure. Use your team in friend battles, or review the book."],()=>openBook(null,{ch:13,report:true}));
   if(!gym13Open())return say(["Collect four Chapter 13 pages before this challenge."]);
-  say(["LEADER BASTION: A plan is a promise. Explain what it protects and who carries the risk.","Short answers only. Six out of ten hits. Your book stays closed."],()=>startBattle({kind:"leader",name:"LEADER BASTION",ch:13,foes:[mkMon("vestpup",12),mkMon("coverdillo",14)],onEnd:res=>{
+  if(typeof gymThemeSolved==="function"&&!gymThemeSolved("gym13"))return say(gymThemeHint("gym13"));
+  say(["LEADER BASTION: You crossed the slate pass and lit both plan beacons. A plan is a promise: explain what it protects, who qualifies, and who carries the risk.","Short answers only. Six out of ten hits. Your book stays closed."],()=>startBattle({kind:"leader",name:"LEADER BASTION",ch:13,foes:[mkMon("vestpup",12),mkMon("coverdillo",14)],onEnd:res=>{
     if(!res.won)return;G.flags.badge13=true;G.badge=Math.max(G.badge,2);PLAYLOG.push({type:"badge",ch:13});saveGame();
     say(["You earned the HARBOR BADGE!", "Your adventure is saved. Ladder Pass to the east is open! Explore the next chapter, or challenge a friend from START."],()=>openBook(null,{ch:13,report:true}));
   }}));
@@ -5673,7 +5676,7 @@ function bindChapter13() {
     base.enterMap?.(id);
     if(MAPS[id]?.ch===13 && !G.flags["seen_"+id]){
       G.flags["seen_"+id]=true;
-      const lines={coverage:["COVERAGE CAUSEWAY. Slate switchbacks climb past pines and a cold river. Guide Rowan waits by the entrance; Harbor of Plans is north."],harbor:["HARBOR OF PLANS. Visit the Leave Office to the west and Pension Archive to the east. A nurse waits near the plaza."],leave13:["Read each of the four case files along the north wall.","Rule card: covered employer, qualifying reason, 12 months employed, 1,250 hours in the preceding 12 months, and 50+ employees within 75 miles."],pension13:["Four files need sorting. DB promises a benefit formula; the employer bears investment risk. DC defines account contributions; the employee bears investment risk."],gym13:["A plan-review gate protects the leader. Face it and press A. The nurse can heal your team."]};
+      const lines={coverage:["COVERAGE CAUSEWAY. Slate switchbacks climb past pines and a cold river. Guide Rowan waits by the entrance; Harbor of Plans is north."],harbor:["HARBOR OF PLANS. Visit the Leave Office to the west and Pension Archive to the east. A nurse waits near the plaza."],leave13:["Read each of the four case files along the north wall.","Rule card: covered employer, qualifying reason, 12 months employed, 1,250 hours in the preceding 12 months, and 50+ employees within 75 miles."],pension13:["Four files need sorting. DB promises a benefit formula; the employer bears investment risk. DC defines account contributions; the employee bears investment risk."],gym13:["The Harbor Gym is an alpine plan bastion. Answer the familiar study gate, then light the ELIGIBILITY and RISK beacons in either order.","Both reviews are short and have no failure penalty. The nurse can heal your team."]};
       if(lines[id])setTimeout0(()=>say(lines[id]));
     }
   };
@@ -6433,6 +6436,7 @@ function talkRegionLeader(ch) {
   const r = REGIONS[ch], L = r.gym.leader, flag = "badge" + ch;
   if (G.flags[flag]) return say([`${L.name}: ${L.after}`], () => openBook(null, { ch, report: true }));
   if (!regionGymOpen(ch)) return say([`Collect ${ECON.gymPages} Chapter ${ch} pages before this challenge.`]);
+  if (typeof gymThemeSolved === "function" && !gymThemeSolved(r.gym.id)) return say(gymThemeHint(r.gym.id));
   say(L.pre, () => startBattle({ kind: "leader", name: L.name, ch, foes: L.team.map(([sp, l]) => mkMon(sp, l)), onEnd: res => {
     if (!res.won) return;
     G.flags[flag] = true; G.badge = Math.max(G.badge, CHAPTER_INFO[ch].badge); PLAYLOG.push({ type: "badge", ch }); saveGame();
@@ -6584,13 +6588,13 @@ defineRegion({
               { label: "Director", answer: 1, why: "Management path: Engineer → Team manager → Director." }] }],
   gym: { id: "gym14", name: "Summit Gym", gateTitle: "SUMMIT GATE — which key idea belongs in the leader's answer?",
     leader: { title: "Leader Sterling", name: "LEADER STERLING", x: 4, y: 2, spr: "lead14", team: [["herdvisor", 16], ["quotapus", 17], ["optowl", 19]],
-      pre: ["LEADER STERLING: Every group at this summit is paid differently, for a reason. Tell me the reasons.", "Short answers only. Six out of ten hits. Your book stays closed."],
+      pre: ["LEADER STERLING: You built the pay pyramid from base pay through variable and long-term rewards. Now tell me why each special group is paid differently.", "Short answers only. Six out of ten hits. Your book stays closed."],
       win: ["LEADER STERLING: You explained the special groups like a compensation committee. The Summit Badge is yours."],
       after: "Your SUMMIT BADGE is earned. Review the weak-spot report, or keep climbing." } },
   coach: { name: "COACH TAMSIN", spr: "villager1" },
   firstVisit: { route14: ["LADDER PASS. Wind-rippled dunes climb between sandstone shelves. Guide Priya waits at the start; Summit Row is east."], town14: ["SUMMIT ROW. The Pay Mix Desk is west and the Career Ladder Office is east. A nurse waits in the plaza."],
     paymix14: ["Read each file at a cabinet and match it to a special group. One wrong match resets this room."], ladder14: ["Sort each job step onto the technical or the management path. One wrong sort resets this room."],
-    gym14: ["The Summit Gym. Answer the gate, then face Leader Sterling. Coach Tamsin has a study sheet."] }
+    gym14: ["Sterling's Summit Gym is a sandstone pay pyramid. Answer the familiar study gate, then press BASE PAY → VARIABLE PAY → LONG-TERM REWARDS.", "The three-panel review resets harmlessly if you miss the order. Coach Tamsin has a study sheet."] }
 });
 
 /* ---------------- Chapter 17: Statute Trail, Docket Square, and the Docket Gym ---------------- */
@@ -6628,13 +6632,13 @@ defineRegion({
               { label: "A manager believes the job is worth more when a man does it.", answer: 1, why: "That is a factor based on sex, not a defense. The four are seniority, merit, quantity or quality of production, and a factor other than sex." }] }],
   gym: { id: "gym17", name: "Docket Gym", gateTitle: "DOCKET GATE — which key idea belongs in the leader's answer?",
     leader: { title: "Leader Verity", name: "LEADER VERITY", x: 4, y: 2, spr: "lead17", team: [["overtimber", 20], ["floorbadger", 21], ["equalynx", 23]],
-      pre: ["LEADER VERITY: The law sets the floor and forbids unfair pay. Explain the rules, and their limits.", "Short answers only. Six out of ten hits. Your book stays closed."],
+      pre: ["LEADER VERITY: You crossed the snow and opened the Ice Court with minimum wage, overtime, and equal pay. Now explain those rules and their limits.", "Short answers only. Six out of ten hits. Your book stays closed."],
       win: ["LEADER VERITY: You argued like counsel, with the qualifiers intact. The Statute Badge is yours."],
       after: "Your STATUTE BADGE is earned. The League is south of Docket Square." } },
   coach: { name: "COACH ODELL", spr: "analyst" },
   firstVisit: { route17: ["STATUTE TRAIL. Snowdrifts and ice walls narrow the road. Guide Omar waits at the start; Docket Square is east."], town17: ["DOCKET SQUARE. The Wage & Hour Desk is west and Equal Pay Review is east. The League gate is south."],
     wagehour17: ["Read each file at a cabinet: is it one of the FLSA's basic standards? One wrong sort resets this room."], eqpay17: ["Read each file at a cabinet: is it one of the four Equal Pay Act defenses? One wrong sort resets this room."],
-    gym17: ["The Docket Gym. Answer the gate, then face Leader Verity. Coach Odell has a study sheet."] }
+    gym17: ["The Docket Gym is a frozen Ice Court. Answer the familiar study gate, then walk MINIMUM WAGE → OVERTIME → EQUAL PAY.", "The three seals reset harmlessly if you step out of order. Coach Odell has a study sheet."] }
 });
 
 /* ---------------- Chapter 18: Budget Bypass, Midpoint Market, and the Midpoint Gym (plan amendment A) ---------------- */
@@ -6672,13 +6676,13 @@ defineRegion({
               { label: "A veteran is paid $71,500.", answer: 0, why: "$71,500 is above the $70,000 maximum: a red circle rate." }] }],
   gym: { id: "gym18", name: "Midpoint Gym", gateTitle: "MIDPOINT GATE — which key idea belongs in the leader's answer?",
     leader: { title: "Leader Mercer", name: "LEADER MERCER", x: 4, y: 2, spr: "lead18", team: [["tallyram", 24], ["midpointer", 25], ["capybudget", 27]],
-      pre: ["LEADER MERCER: A pay plan is only as good as its management. Show me how you would make it work.", "Short answers only. Six out of ten hits. Your book stays closed."],
+      pre: ["LEADER MERCER: You crossed the badlands and balanced the Canyon Range Vault at its midpoint. Now show me how you would manage costs, budgets, ranges, and communication.", "Short answers only. Six out of ten hits. Your book stays closed."],
       win: ["LEADER MERCER: Costs, budgets, controls, and communication: you can run a pay function. The Ledger Badge is yours."],
       after: "Your LEDGER BADGE is earned. The League waits south of Docket Square." } },
   coach: { name: "COACH PEARL", spr: "villager1" },
   firstVisit: { route18: ["BUDGET BYPASS. The road cuts through red mesas and dry scrub. Guide Hana waits at the start; Midpoint Market is east."], town18: ["MIDPOINT MARKET. The Labor Cost Lab is west and the Range Review Office is east. A nurse waits in the plaza."],
     laborcost18: ["Read each file at a cabinet: which labor-cost strategy is it? One wrong sort resets this room."], ranges18: ["Read each file at a cabinet: red circle, green circle, or inside the range? One wrong sort resets this room."],
-    gym18: ["The Midpoint Gym. Answer the gate, then face Leader Mercer. Coach Pearl has a study sheet."] }
+    gym18: ["The Midpoint Gym is a badlands pay-range vault. Answer the familiar study gate, then choose the midpoint of the $50K–$70K range.", "A wrong marker has no penalty. Coach Pearl has a study sheet."] }
 });
 
 /* The League entrance: the south edge of Docket Square (the warp and its guard come with the League itself). */
@@ -6938,6 +6942,176 @@ function bindTrain() {
   const base = HOOKS.enterMap;
   HOOKS.enterMap = id => { if (base) base(id); visitCity(id); };
   visitCity(G.map);
+}
+
+/* ============ Route-matched gyms: short themed reviews before each leader ============
+   Gym 1 stays unchanged. Gyms 2–5 reuse their route's visual language and add one forgiving, saved review puzzle after the
+   existing key-idea gate. Every solution is one to three actions, wrong attempts have no battle or reset cost, and the words
+   reinforce the compensation chapter instead of becoming detached fantasy trivia. */
+
+/** Theme and puzzle data for the four post-Cafeteria gyms. */
+const GYM_THEMES = Object.freeze({
+  gym13: {
+    map: "gym13", ch: 13, biome: "mountain", name: "Harbor Gym — Alpine Bastion",
+    floor: "alpine_ground", wall: "alpine_cliff", barrier: "alpine_boulder", accent: "#78b7cc", door: { x: 4, y: 4 },
+    puzzle: { kind: "all", trigger: "interact", solution: ["eligibility", "risk"],
+      clue: "PLAN BASTION: Light both review beacons — ELIGIBILITY and RISK — to lower the bridge.",
+      success: "Both plan beacons shine. Eligibility identifies who is covered; risk identifies who carries the promise. The review bridge lowers.",
+      retry: "Both review beacons must be lit. There is no penalty and either order works.",
+      panels: [
+        { id: "eligibility", x: 2, y: 4, label: "ELIG", lines: ["ELIGIBILITY BEACON: A benefit plan must define who is covered and under what conditions."] },
+        { id: "risk", x: 7, y: 4, label: "RISK", lines: ["RISK BEACON: In a DB plan the employer bears investment risk; in a DC plan the employee does."] }
+      ] }
+  },
+  gym14: {
+    map: "gym14", ch: 14, biome: "dunes", name: "Summit Gym — Sterling's Pay Pyramid",
+    floor: "dune_ground", wall: "sandstone", barrier: "dune_rock", accent: "#e2b64f", door: { x: 4, y: 4 },
+    puzzle: { kind: "sequence", trigger: "interact", solution: ["base", "variable", "longterm"],
+      clue: "PAY PYRAMID: Build the reward mix from its base upward — BASE PAY → VARIABLE PAY → LONG-TERM REWARDS.",
+      success: "The pay pyramid aligns: stable base pay, performance-linked variable pay, then long-term rewards. Sterling's chamber opens.",
+      retry: "The sandstone panels reset harmlessly. Build from BASE PAY to VARIABLE PAY to LONG-TERM REWARDS.",
+      panels: [
+        { id: "base", x: 2, y: 4, label: "BASE", lines: ["SUN PANEL — BASE PAY: the stable foundation of the pay mix."] },
+        { id: "variable", x: 4, y: 4, label: "VAR", lines: ["SCALE PANEL — VARIABLE PAY: performance must earn this layer again."] },
+        { id: "longterm", x: 6, y: 4, label: "LONG", lines: ["CROWN PANEL — LONG-TERM REWARDS: align decisions with results over time."] }
+      ] }
+  },
+  gym17: {
+    map: "gym17", ch: 17, biome: "snow", name: "Docket Gym — Ice Court",
+    floor: "frost_floor", wall: "icewall", barrier: "snowdrift", accent: "#83cce8", door: { x: 4, y: 4 },
+    puzzle: { kind: "sequence", trigger: "step", solution: ["minimum", "overtime", "equal"],
+      clue: "ICE COURT: Walk the statute seals in order — MINIMUM WAGE → OVERTIME → EQUAL PAY.",
+      success: "The Ice Court records all three protections: a wage floor, overtime for covered nonexempt work, and equal pay. The docket opens.",
+      retry: "The frost clears with no penalty. Follow MINIMUM WAGE → OVERTIME → EQUAL PAY.",
+      panels: [
+        { id: "minimum", x: 4, y: 5, label: "MIN", lines: ["MINIMUM WAGE seal: the law establishes a pay floor."] },
+        { id: "overtime", x: 2, y: 5, label: "1.5X", lines: ["OVERTIME seal: covered nonexempt hours over 40 are generally paid at least time and a half."] },
+        { id: "equal", x: 7, y: 5, label: "EQ", lines: ["EQUAL PAY seal: substantially equal work cannot be paid differently because of sex, subject to the statutory defenses."] }
+      ] }
+  },
+  gym18: {
+    map: "gym18", ch: 18, biome: "badlands", name: "Midpoint Gym — Canyon Range Vault",
+    floor: "badland_path", wall: "mesa", barrier: "red_rock", accent: "#df8a4b", door: { x: 4, y: 4 },
+    puzzle: { kind: "choice", trigger: "interact", solution: ["midpoint"], correct: "midpoint",
+      clue: "RANGE VAULT: The pay range runs from $50K to $70K. Choose its midpoint.",
+      success: "$60K balances the pay range: ($50K + $70K) ÷ 2. The Canyon Range Vault opens.",
+      retry: "That marker does not balance the range. Midpoint = (minimum + maximum) ÷ 2. Try again — there is no penalty.",
+      panels: [
+        { id: "minimum", x: 2, y: 4, label: "50", lines: ["$50K is the pay range minimum, not its midpoint."] },
+        { id: "midpoint", x: 4, y: 4, label: "60", lines: ["$60K is halfway between the minimum and maximum: the pay range midpoint."] },
+        { id: "maximum", x: 6, y: 4, label: "70", lines: ["$70K is the pay range maximum, not its midpoint."] }
+      ] }
+  }
+});
+
+const gymThemeFor = map => GYM_THEMES[map] || null;
+const gymThemeDoneFlag = t => "gymTheme" + t.ch;
+const gymThemePanelFlag = (t, id) => gymThemeDoneFlag(t) + "_" + id;
+
+/** True once the theme puzzle is solved; earned badges bypass it for compatible old saves. */
+function gymThemeSolved(map) {
+  const t = gymThemeFor(map); if (!t) return true;
+  return !!G.flags[gymThemeDoneFlag(t)] || G.badge >= CHAPTER_INFO[t.ch].badge;
+}
+/** Compensation-focused reminder shown if a leader is approached before the themed review is complete. */
+function gymThemeHint(map) { const t = gymThemeFor(map); return t ? [t.puzzle.clue, "It is a short review with no battle or failure penalty."] : []; }
+/** An interactable theme panel at a map tile, excluding floor-step puzzles. */
+function gymThemePanelAt(map, x, y) {
+  const t = gymThemeFor(map); return t && t.puzzle.trigger === "interact" ? t.puzzle.panels.find(p => p.x === x && p.y === y) || null : null;
+}
+
+/** Apply one puzzle action and return {status, lines}; wrong actions only reset the tiny sequence. */
+function resolveGymTheme(map, id) {
+  const t = gymThemeFor(map), pz = t && t.puzzle, panel = pz && pz.panels.find(p => p.id === id);
+  if (!t || !panel) return { status: "none", lines: [] };
+  if (gymThemeSolved(map)) return { status: "done", lines: [pz.success] };
+  const flag = gymThemePanelFlag(t, id), prefix = panel.lines || [];
+  if (G.flags[flag]) return { status: "already", lines: [`${panel.label} is already lit. Continue the compensation review.`] };
+  let complete = false, right = true;
+  if (pz.kind === "all") {
+    G.flags[flag] = true; complete = pz.solution.every(k => G.flags[gymThemePanelFlag(t, k)]);
+  } else if (pz.kind === "sequence") {
+    const expected = pz.solution.find(k => !G.flags[gymThemePanelFlag(t, k)]);
+    if (id !== expected) {
+      right = false; pz.solution.forEach(k => G.flags[gymThemePanelFlag(t, k)] = false);
+      if (id === pz.solution[0]) { G.flags[flag] = true; right = true; }
+    } else G.flags[flag] = true;
+    complete = pz.solution.every(k => G.flags[gymThemePanelFlag(t, k)]);
+  } else if (pz.kind === "choice") complete = id === pz.correct;
+  if (complete) G.flags[gymThemeDoneFlag(t)] = true;
+  saveGame();
+  if (complete) return { status: "done", lines: [...prefix, pz.success] };
+  if (!right || pz.kind === "choice") return { status: "retry", lines: [...prefix, pz.retry] };
+  const n = pz.solution.filter(k => G.flags[gymThemePanelFlag(t, k)]).length;
+  return { status: "progress", lines: [...prefix, `${n}/${pz.solution.length} review seals are active.`] };
+}
+
+/** Activate a wall panel, save progress, and explain the compensation concept. */
+function activateGymTheme(map, id, defer = false) {
+  const out = resolveGymTheme(map, id);
+  if (out.lines.length) (defer ? setTimeout0(() => say(out.lines)) : say(out.lines));
+  return out.status;
+}
+/** Activate a floor seal if this tile belongs to a step puzzle. */
+function gymThemeStep(map, x, y, defer = false) {
+  const t = gymThemeFor(map); if (!t || t.puzzle.trigger !== "step" || gymThemeSolved(map)) return false;
+  const p = t.puzzle.panels.find(v => v.x === x && v.y === y); if (!p) return false;
+  if (G.flags[gymThemePanelFlag(t, p.id)]) return "already";   // crossing an already-lit seal never breaks the sequence
+  return activateGymTheme(map, p.id, defer);
+}
+
+/** Replace the repeated green rooms with the route palette and a second, puzzle-controlled review seal. */
+function applyGymThemes() {
+  for (const t of Object.values(GYM_THEMES)) {
+    const m = MAPS[t.map]; if (!m) continue;
+    m.name = t.name; m.biome = t.biome;
+    m.legend = { ...m.legend, g: t.floor, "#": t.wall, C: t.barrier, X: t.barrier, P: t.barrier };
+    if (!m.solid.includes("X")) m.solid += "X";
+    const rows = m.rows.map(r => r.split(""));
+    for (let x = 1; x < m.w - 1; x++) rows[t.door.y][x] = x === t.door.x ? "P" : "X";
+    m.rows = rows.map(r => r.join(""));
+  }
+}
+applyGymThemes();
+SOLID_HOOKS.push((map, x, y) => { const t = gymThemeFor(map); return !!t && x === t.door.x && y === t.door.y && !gymThemeSolved(map); });
+
+/** Draw the themed aisle, panels, and open review seal using the existing route palettes. */
+function gymThemeMapExtras(g, map, T) {
+  const t = gymThemeFor(map); if (!t) return;
+  g.save(); g.globalAlpha = 0.34; g.fillStyle = t.accent;
+  for (let y = 1; y <= 10; y++) { const [px, py] = T(4, y); g.fillRect(px + 7, py + 1, 2, 14); }
+  if (t.ch === 14) {
+    const [cx, cy] = T(4, 2);   // a stepped pyramid mosaic and two obelisks behind Sterling
+    for (let n = 0; n < 3; n++) g.fillRect(cx - 22 + n * 7, cy + 17 - n * 6, 60 - n * 14, 2);
+    for (const ox of [-43, 43]) { g.fillRect(cx + ox, cy + 1, 5, 29); g.fillRect(cx + ox + 1, cy - 2, 3, 3); }
+  }
+  if (t.ch === 18) for (let y = 5; y < 11; y++) { const [px, py] = T(4, y); g.fillRect(px + 3, py, 2, 16); g.fillRect(px + 11, py, 2, 16); g.fillRect(px + 3, py + 7, 10, 2); }
+  g.restore();
+  const solved = gymThemeSolved(map);
+  if (solved) {
+    const [px, py] = T(t.door.x, t.door.y); drawTile(g, t.floor, px, py);
+    g.fillStyle = t.accent; g.fillRect(px + 1, py + 1, 2, 14); g.fillRect(px + 13, py + 1, 2, 14); g.fillRect(px + 1, py + 1, 14, 2);
+  }
+  for (const p of t.puzzle.panels) {
+    if (solved && p.x === t.door.x && p.y === t.door.y) continue;
+    const [px, py] = T(p.x, p.y), lit = solved || !!G.flags[gymThemePanelFlag(t, p.id)];
+    g.fillStyle = "#2d2730"; g.fillRect(px + 1, py + 2, 14, 11);
+    g.fillStyle = lit ? t.accent : "#6b6670"; g.fillRect(px + 3, py + 4, 10, 7);
+    const label = p.label, w = tinyW(label); tinyText(g, label, px + 8 - w / 2, py + 5, lit ? "#fff8d6" : "#d8d6da");
+  }
+}
+
+/** Add theme interactions after the chapter hooks while preserving every existing gate and room action. */
+function bindGymThemes() {
+  const interactBase = HOOKS.interact, stepBase = HOOKS.afterStep;
+  HOOKS.interact = (map, x, y) => {
+    const p = gymThemePanelAt(map, x, y); if (p) { activateGymTheme(map, p.id); return true; }
+    return interactBase ? interactBase(map, x, y) : false;
+  };
+  HOOKS.afterStep = (map, x, y) => {
+    const hit = gymThemeStep(map, x, y, true); if (hit) return true;
+    return stepBase ? stepBase(map, x, y) : false;
+  };
 }
 
 /* ============ The Champion: a full practice exam with a report card ============
@@ -7836,6 +8010,7 @@ function facedAction() {
   if (npcAt(m, x, y)) return { x, y, kind: "talk" };
   if (m.signs.some(s => s.x === x && s.y === y)) return { x, y, kind: "read" };
   if (typeof furnitureAt === "function" && furnitureAt(G.map, x, y)) return { x, y, kind: "use" };
+  if (typeof gymThemePanelAt === "function" && gymThemePanelAt(G.map, x, y)) return { x, y, kind: "use" };
   const h = typeof hideoutAt === "function" && hideoutAt(G.map);
   if (h && h.chests.some(c => c.x === x && c.y === y && !G.flags["chest_" + h.id + c.id])) return { x, y, kind: "open" };
   if (typeof fossilRock === "function") { const r = fossilRock(G.map, x, y); if (r && !rockBroken(r) && G.flags.pick) return { x, y, kind: "dig" }; }
@@ -9528,7 +9703,9 @@ function playChapter13(seed='ROUTE13') {
     for(let i=0;i<4;i++){use('leave13',[2,4,6,8][i],2,'up');use('pension13',[2,4,6,8][i],2,'up');}
     for(let i=0;i<300&&!G.pages[13][4];i++){walkTo('coverage',4,5);step('right');step('left');}
     if(!chapter13Complete())throw Error('Missing pages: '+JSON.stringify(G.pages[13]));
-    use('harbor',11,12,'right');use('gym13',4,7,'up');use('gym13',4,3,'up');
+    use('harbor',11,12,'right');use('gym13',4,7,'up');
+    use('gym13',2,5,'up');use('gym13',7,5,'up');   // eligibility + risk beacons lower the Alpine Bastion bridge
+    use('gym13',4,3,'up');
     if(G.badge!==2)throw Error('Second badge not won');
     saveGame();const exported=exportSaveText();Object.assign(G,newState());importSaveText(exported);
     if(G.badge!==2||!G.flags.badge13||!chapter13Complete())throw Error('Completion lost on reload');
@@ -10620,7 +10797,7 @@ test("sahelp", "drill repeats with the read lock on misses", () => {
 });
 test("sahelp", "coaches stand where they block no route", () => {
   try {
-    econReset({ team: [mkMon("flexmunk", 8)], badge: 1 }); G.puzzles.gym = { gate1: true, gate2: true }; G.flags.gate13 = true; G.pages[13].fill(true);
+    econReset({ team: [mkMon("flexmunk", 8)], badge: 1 }); G.puzzles.gym = { gate1: true, gate2: true }; G.flags.gate13 = true; G.flags.gymTheme13 = true; G.pages[13].fill(true);
     const c12 = MAPS.gym.npcs.find(n => n.id === "coach12"), c13 = MAPS.gym13.npcs.find(n => n.id === "coach13");
     if (!c12 || !c13) return "coach missing";
     return econReach("gym", 4, 12, "gym", 4, 3) && econReach("gym13", 4, 10, "gym13", 4, 3) &&
@@ -11375,6 +11552,16 @@ function rgPump(pick, max = 800) {
 }
 /** Stand on a tile facing a direction and press A. */
 function rgFace(map, x, y, dir) { G.map = map; G.x = x; G.y = y; G.dir = dir; interact(); }
+/** Complete one gym's deliberately short themed review through its real interaction functions. */
+function rgSolveGymTheme(map) {
+  const t = GYM_THEMES[map]; if (!t) return "no gym theme for " + map;
+  for (const id of t.puzzle.solution) {
+    const p = t.puzzle.panels.find(v => v.id === id);
+    if (t.puzzle.trigger === "step") gymThemeStep(map, p.x, p.y); else rgFace(map, p.x, p.y + 1, "up");
+    const out = rgPump(); if (/STUCK|TOO LONG/.test(out)) return out;
+  }
+  return gymThemeSolved(map) ? "" : "theme puzzle did not open";
+}
 /** Drive one page source from regionSources(ch). */
 function rgDoSource(ch, s) {
   if (s.kind === "talk") { rgFace(s.map, s.x, s.y, s.dir); return rgPump(); }
@@ -11422,7 +11609,7 @@ for (const ch of [14, 17, 18]) {
   test("regions", `chapter ${ch} region is reachable`, () => {
     if (!R()) return `REGIONS[${ch}] missing`;
     const pages = full(); pages[ch] = [true, true, true, true, false, false];
-    rgReset({ badge: open(), pages, flags: { ["gate" + ch]: true } });
+    rgReset({ badge: open(), pages, flags: { ["gate" + ch]: true, ["gymTheme" + ch]: true } });
     const L = R().gym.leader, need = [["route", R().route.id], ["town", R().town.id], ["gym", R().gym.id]];
     for (const [what, id] of need) if (!MAPS[id]) return what + " map " + id + " missing";
     for (const room of R().rooms) if (!econReach("harbor", 10, 12, room.id, 4, 2)) return "cannot reach the cabinets in " + room.id;
@@ -11480,6 +11667,7 @@ for (const ch of [14, 17, 18]) {
     if (!QUIZ || !QUIZ.q || !new RegExp("^sa" + ch + "-").test(QUIZ.q.sa)) return `gate is not a Chapter ${ch} key-idea card`;
     rgPump();
     if (!G.flags["gate" + ch]) return "right gate answer did not open the gate";
+    const themed = rgSolveGymTheme(R().gym.id); if (themed) return "theme puzzle: " + themed;
     const L = R().gym.leader;
     rgFace(R().gym.id, L.x, L.y + 1, "up");
     for (let i = 0; i < 20 && !B; i++) { passRead(); if (UI.mode === "text") advanceText(); }
@@ -11914,6 +12102,7 @@ test("exam", "the bot reaches badge 4 and passes the exam", () => {
   const fightLeader = ch => {
     const R = REGIONS[ch], L = R.gym.leader;
     rgFace(R.gym.id, R.gym.gate.x, R.gym.gate.y + 1, "up"); rgPump();
+    rgSolveGymTheme(R.gym.id);
     rgFace(R.gym.id, L.x, L.y + 1, "up");
     for (let i = 0; i < 20 && !B; i++) { passRead(); if (UI.mode === "text") advanceText(); }
     for (let i = 0; i < 800 && B; i++) { passRead(); if (B.phase === "msg") B.advance(); else if (B.phase === "sa") submitSA(rgAnswer(B.sa)); else if (B.phase === "result") B.cont(); else if (B.phase === "menu") B.menuPick(B.menuN - 1); }
@@ -13547,6 +13736,101 @@ Object.assign(DEMOS, {
   trainstation() { bindWorld(); G.team = [mkMon("flexmunk", 20)]; G.money = 200; G.travel.visited = TRAIN_STOPS.map(s => s.id); G.map = "harbor"; G.x = 16; G.y = 15; G.dir = "right"; interact(); },
   viptrain() { bindWorld(); G.team = [mkMon("flexmunk", 30)]; G.badge = 5; G.flags.spireCleared = true; G.league.reached = true; G.map = "viptrain"; G.x = 4; G.y = 5; G.dir = "up"; },
   vipbattle() { bindWorld(); G.team = [mkMon("flexmunk", 30), mkMon("coverdillo", 30)]; G.flags.spireCleared = true; G.league.reached = true; G.map = "viptrain"; startVipBattle(); while (!B && UI.mode === "text") advanceText(); while (B && B.phase === "msg") B.advance(); }
+});
+
+/* Route-matched gyms: visual identity, easy puzzles, and compensation-class dialogue. */
+
+function gtReset(map, extra) {
+  const ch = MAPS[map].ch, pages = newState().pages; pages[ch].fill(true);
+  econReset(Object.assign({ team: [mkMon("flexmunk", 24)], badge: CHAPTER_INFO[ch].opensAt, map, x: 4, y: 7, dir: "up", pages,
+    flags: { ["gate" + ch]: true } }, extra || {}));
+  bindWorld(); useFakeClock();
+}
+
+test("gymthemes", "gyms 2–5 inherit four distinct route themes while the first gym stays intact", () => {
+  if (typeof GYM_THEMES === "undefined") return "GYM_THEMES is not defined";
+  if ((MAPS.gym.rows.join("").match(/[XP]/g) || []).length) return "the first gym was changed";
+  const signatures = new Set();
+  for (const t of Object.values(GYM_THEMES)) {
+    const m = MAPS[t.map];
+    if (!m || m.biome !== t.biome || m.legend.g !== t.floor || m.legend["#"] !== t.wall) return `${t.map}: theme was not applied`;
+    if (m.rows[t.door.y][t.door.x] !== "P" || !m.rows[t.door.y].includes("X")) return `${t.map}: themed seal is missing`;
+    signatures.add([m.biome, m.legend.g, m.legend["#"], m.legend.X].join("|"));
+  }
+  return signatures.size === 4 || "the gyms repeat a visual theme";
+});
+
+test("gymthemes", "each original study gate remains easy and the theme puzzle takes at most three safe actions", () => {
+  for (const t of Object.values(GYM_THEMES)) {
+    gtReset(t.map, { flags: {} });
+    const gate = REGIONS[t.ch]?.gym.gate || { x: 4, y: 6 };
+    if (canMove(MAPS[t.map], gate.x, gate.y)) return `${t.map}: study gate starts open`;
+    G.flags["gate" + t.ch] = true;
+    if (!canMove(MAPS[t.map], gate.x, gate.y)) return `${t.map}: study gate did not open`;
+    if (canMove(MAPS[t.map], t.door.x, t.door.y)) return `${t.map}: theme seal starts open`;
+    const solution = t.puzzle.solution;
+    if (!solution.length || solution.length > 3) return `${t.map}: solution takes ${solution.length} actions`;
+    for (const id of solution) {
+      const p = t.puzzle.panels.find(v => v.id === id);
+      const result = t.puzzle.trigger === "step" ? gymThemeStep(t.map, p.x, p.y) : activateGymTheme(t.map, id);
+      if (result === "battle" || B) return `${t.map}: puzzle punished the player with a battle`;
+    }
+    if (!gymThemeSolved(t.map) || !canMove(MAPS[t.map], t.door.x, t.door.y)) return `${t.map}: short solution did not open the seal`;
+    const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (!saved.flags["gymTheme" + t.ch]) return `${t.map}: solution was not saved`;
+  }
+  return true;
+});
+
+test("gymthemes", "the real interaction and step hooks solve every theme without harming the player", () => {
+  const clear = () => { for (let i = 0; i < 20 && UI.mode === "text"; i++) { passRead(); advanceText(); } };
+  for (const t of Object.values(GYM_THEMES)) {
+    gtReset(t.map); const hp = G.team[0].hp, money = G.money;
+    if (t.puzzle.kind === "sequence") {
+      const wrong = t.puzzle.panels.find(p => p.id === t.puzzle.solution.at(-1));
+      const status = t.puzzle.trigger === "step" ? gymThemeStep(t.map, wrong.x, wrong.y) : activateGymTheme(t.map, wrong.id);
+      clear(); if (status !== "retry" || B || G.team[0].hp !== hp || G.money !== money) return `${t.map}: wrong order was punitive`;
+    } else if (t.puzzle.kind === "choice") {
+      const wrong = t.puzzle.panels.find(p => p.id !== t.puzzle.correct), status = activateGymTheme(t.map, wrong.id);
+      clear(); if (status !== "retry" || B || G.team[0].hp !== hp || G.money !== money) return `${t.map}: wrong marker was punitive`;
+    }
+    for (const id of t.puzzle.solution) {
+      const p = t.puzzle.panels.find(v => v.id === id);
+      if (t.puzzle.trigger === "step") { G.map = t.map; G.x = p.x; G.y = p.y; HOOKS.afterStep(t.map, p.x, p.y); }
+      else { G.x = p.x; G.y = p.y + 1; G.dir = "up"; interact(); }
+      clear();
+    }
+    if (!gymThemeSolved(t.map)) return `${t.map}: real hooks did not solve the puzzle`;
+  }
+  return true;
+});
+
+test("gymthemes", "puzzle clues and leader lines stay specific to compensation class", () => {
+  const terms = { 13: /plan|benefit|risk/i, 14: /base pay|variable pay|long-term/i, 17: /minimum wage|overtime|equal pay/i, 18: /midpoint|pay range|budget/i };
+  for (const t of Object.values(GYM_THEMES)) {
+    const r = REGIONS[t.ch], leader = t.ch === 13 ? ["A plan is a promise. Explain what it protects and who carries the risk."] : r.gym.leader.pre;
+    const copy = [t.puzzle.clue, t.puzzle.success, ...t.puzzle.panels.flatMap(p => p.lines || []), ...leader].join(" ");
+    if (!terms[t.ch].test(copy)) return `${t.map}: dialogue drifted off course: ${copy}`;
+  }
+  return true;
+});
+
+test("gymthemes", "solved themed gyms remain walkable to every leader and back out", () => {
+  for (const t of Object.values(GYM_THEMES)) {
+    gtReset(t.map, { flags: { ["gate" + t.ch]: true, ["gymTheme" + t.ch]: true } });
+    const leader = MAPS[t.map].npcs.find(n => n.id === "leader" + t.ch), entrance = MAPS[t.map].warps[0];
+    if (!leader || !econReach(t.map, entrance.x, entrance.y - 1, t.map, leader.x, leader.y + 1)) return `${t.map}: leader is unreachable`;
+    if (!econReach(t.map, leader.x, leader.y + 1, t.map, entrance.x, entrance.y - 1)) return `${t.map}: exit is unreachable`;
+  }
+  return true;
+});
+
+Object.assign(DEMOS, {
+  gymtheme(QS) {
+    const map = GYM_THEMES[QS.get("map")] ? QS.get("map") : "gym14", t = GYM_THEMES[map];
+    bindWorld(); G.team = [mkMon("flexmunk", 24)]; G.pages[t.ch].fill(true); G.flags["gate" + t.ch] = true;
+    G.map = map; G.x = 4; G.y = 5; G.dir = "up"; fade = 0;
+  }
 });
 
 /* ============ boot ============ */
